@@ -1,4 +1,4 @@
-"""Inputs from files or inline JSON: series, watershed parameters, stations (spec 6.5).
+"""Inputs from files or inline JSON: series, hydrographs, watersheds, stations.
 
 Long data must not be pasted by agents, so every operation that takes a series, a set
 of stations or a watershed accepts either inline values or a file. This module turns
@@ -12,6 +12,15 @@ both into the objects the library works with:
 * :func:`load_stations` -- inline records *or* a ``stations_file`` (columns ``name``,
   ``x``, ``y``, ``precipitation_mm``, optional ``elevation_m``) -> list of
   :class:`~hydrolog.precipitation.Station`;
+* :func:`load_hydrograph` -- inline ``times_min`` + ``discharge_m3s`` *or* an
+  ``input_file`` with a ``time_column`` and a ``value_column`` (defaults ``time_min``
+  and ``discharge_m3s``) -> :class:`~hydrolog.routing.Hydrograph`, the regular-step
+  table that the ``route`` commands take;
+* :func:`load_rating` -- inline ``storage_m3`` + ``outflow_m3s`` (+ ``stage_m``) *or* a
+  ``rating_file`` -> :class:`Rating`, the storage-outflow table of ``route level-pool``;
+* :func:`table_hydrograph` -- one column of a table that is already read as a
+  hydrograph, for a file that holds several (``route network``: a column per source);
+* :func:`read_json` -- a JSON document of a file (the network of ``route network``);
 * :func:`read_table` / :func:`load_records` -- the generic file reader behind them,
   for operations that need other columns (rating curve pairs, network segments...).
 
@@ -55,23 +64,33 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import MISSING, dataclass, fields
 from pathlib import Path
-from typing import Any, NoReturn, get_args, get_type_hints
+from typing import Any, NamedTuple, NoReturn, get_args, get_type_hints
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.precipitation.interpolation import Station
+from hydrolog.routing._checks import one_complete_group
+from hydrolog.routing.hydrograph import Hydrograph, check_table
+from hydrolog.routing.level_pool import check_rating, rating_arrays
 
 __all__ = [
+    "DISCHARGE_COLUMN",
+    "TIME_COLUMN",
+    "Rating",
     "Series",
     "Table",
+    "load_hydrograph",
+    "load_rating",
     "load_records",
     "load_series",
     "load_stations",
     "load_watershed",
+    "read_json",
     "read_table",
+    "table_hydrograph",
 ]
 
 _NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
@@ -428,16 +447,17 @@ def _table_from_json(path: Path, document: Any) -> Table:
                 source=path, columns=("values",), data={"values": list(document)}
             )
         source.fail(f"unsupported list content; expected {shapes}", reason="shape")
-    if isinstance(document, Mapping) and document:
-        if all(isinstance(value, list) for value in document.values()):
-            lengths = {len(value) for value in document.values()}
-            if len(lengths) != 1:
-                source.fail(
-                    "the columns have different lengths", reason="ragged_columns"
-                )
-            columns = tuple(str(key) for key in document)
-            data = {str(key): list(value) for key, value in document.items()}
-            return Table(source=path, columns=columns, data=data)
+    if (
+        isinstance(document, Mapping)
+        and document
+        and all(isinstance(value, list) for value in document.values())
+    ):
+        lengths = {len(value) for value in document.values()}
+        if len(lengths) != 1:
+            source.fail("the columns have different lengths", reason="ragged_columns")
+        columns = tuple(str(key) for key in document)
+        data = {str(key): list(value) for key, value in document.items()}
+        return Table(source=path, columns=columns, data=data)
     source.fail(f"unsupported JSON structure; expected {shapes}", reason="shape")
 
 
@@ -470,6 +490,33 @@ def read_table(path: str | os.PathLike[str]) -> Table:
     return _table_from_csv(resolved, text)
 
 
+def read_json(path: str | os.PathLike[str]) -> Any:
+    """Read a JSON file, whatever its suffix.
+
+    Parameters
+    ----------
+    path : str or os.PathLike
+        File to read: UTF-8, with or without a BOM. ``NaN`` and ``Infinity`` are not
+        JSON and are rejected.
+
+    Returns
+    -------
+    object
+        The parsed document: a ``dict``, a ``list`` or a scalar.
+
+    Raises
+    ------
+    NotFoundError
+        If the file does not exist.
+    InputDataError
+        If the file cannot be read, is not UTF-8 or is not valid JSON
+        (``details.path`` and ``details.reason``; ``details.line`` and
+        ``details.column`` for a syntax error).
+    """
+    resolved = _file_path(path)
+    return _parse_json(resolved, _read_text(resolved))
+
+
 def load_records(path: str | os.PathLike[str]) -> list[dict[str, Any]]:
     """Read a CSV or JSON file as a list of records.
 
@@ -497,7 +544,7 @@ def load_records(path: str | os.PathLike[str]) -> list[dict[str, Any]]:
 
 
 def _to_float(cell: object) -> float:
-    """Number of a cell (``NaN`` for a missing value); ``ValueError`` if malformed."""
+    """Parse the number of a cell (``NaN`` if missing); ``ValueError`` if malformed."""
     if cell is None:
         return math.nan
     if isinstance(cell, bool):
@@ -596,6 +643,7 @@ class Series:
     source: str
 
     def __len__(self) -> int:
+        """Return the number of values."""
         return len(self.values)
 
     @property
@@ -762,6 +810,276 @@ def load_series(
     return Series(values=numbers_array, dates=date_array, source="inline")
 
 
+# --- hydrograph -----------------------------------------------------------------------
+
+TIME_COLUMN = "time_min"
+"""Default time column of a hydrograph file."""
+DISCHARGE_COLUMN = "discharge_m3s"
+"""Default discharge column of a hydrograph file."""
+
+
+def table_hydrograph(
+    table: Table, time_column: str | None = None, value_column: str | None = None
+) -> Hydrograph:
+    """Read a hydrograph from two columns of a table.
+
+    Parameters
+    ----------
+    table : Table
+        A table that is already read (:func:`read_table`); it may hold many discharge
+        columns, one per hydrograph.
+    time_column : str, optional
+        Column of the times [min]; default ``time_min``.
+    value_column : str, optional
+        Column of the discharges [m3/s]; default ``discharge_m3s``.
+
+    Returns
+    -------
+    Hydrograph
+        The validated table (the rules of :func:`load_hydrograph`).
+
+    Raises
+    ------
+    InputDataError
+        If a column is missing or ambiguous, a cell is not a number, or the table
+        breaks a rule of :func:`hydrolog.routing.hydrograph.check_table`
+        (``details.path``, ``details.reason``, ``details.column`` and the 1-based data
+        ``details.row``).
+    """
+    times_name = table.resolve_column(time_column or TIME_COLUMN, option="time_column")
+    values_name = table.resolve_column(
+        value_column or DISCHARGE_COLUMN, option="value_column"
+    )
+    times = table.numbers(times_name, option="time_column")
+    values = table.numbers(values_name, option="value_column")
+    problem = check_table(times, values)
+    if problem is not None:
+        details = dict(problem.details)
+        if "index" in details:
+            details["row"] = details.pop("index") + 1
+        _Source(path=table.source).fail(
+            problem.message,
+            reason=problem.reason,
+            column=times_name if problem.option == "times_min" else values_name,
+            **details,
+        )
+    return Hydrograph(times, values)
+
+
+def load_hydrograph(
+    *,
+    times_min: ArrayLike | None = None,
+    discharge_m3s: ArrayLike | None = None,
+    input_file: str | os.PathLike[str] | None = None,
+    time_column: str | None = None,
+    value_column: str | None = None,
+) -> Hydrograph:
+    """Load a discharge hydrograph from inline lists or from a file.
+
+    Exactly one source is used: the inline lists ``times_min`` and ``discharge_m3s``,
+    or ``input_file`` with the optional names of its two columns. The table must obey
+    the rules of :func:`hydrolog.routing.hydrograph.check_table` (ADR-0008): at least
+    two ordinates, a strictly increasing regular time step, finite values, discharges
+    not negative; there is no resampling and no repair.
+
+    Parameters
+    ----------
+    times_min : sequence of float, optional
+        Inline times of the ordinates [min].
+    discharge_m3s : sequence of float, optional
+        Inline discharges [m3/s], one per time.
+    input_file : str or os.PathLike, optional
+        CSV or JSON file (see :func:`read_table`); the file that a ``route`` command
+        writes with ``output`` is one.
+    time_column : str, optional
+        Column of the times [min]; default ``time_min``.
+    value_column : str, optional
+        Column of the discharges [m3/s]; default ``discharge_m3s``.
+
+    Returns
+    -------
+    Hydrograph
+        The validated table.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the source is ambiguous or missing, one inline list lacks the other, a
+        column option is given with inline lists, or the inline table breaks a rule
+        (``details.option`` ``times_min`` or ``discharge_m3s``, ``details.reason`` as
+        in :func:`~hydrolog.routing.hydrograph.check_table`).
+    NotFoundError
+        If ``input_file`` does not exist.
+    InputDataError
+        If the file is malformed, lacks a column, has a bad number, or its table
+        breaks a rule (``details.reason`` as above, ``details.column`` and the
+        1-based data ``details.row``).
+    """
+    inline = times_min is not None or discharge_m3s is not None
+    if inline == (input_file is not None):
+        raise InvalidParameterError(
+            "Give either the inline lists 'times_min' and 'discharge_m3s' or "
+            "'input_file'",
+            details={
+                "option": "input_file" if input_file is not None else "times_min",
+                "reason": "one_of",
+                "groups": [["times_min", "discharge_m3s"], ["input_file"]],
+            },
+        )
+    if input_file is not None:
+        return table_hydrograph(read_table(input_file), time_column, value_column)
+    for column_option, column in (
+        ("time_column", time_column),
+        ("value_column", value_column),
+    ):
+        if column is not None:
+            raise InvalidParameterError(
+                f"Option {column_option!r} applies to 'input_file', not to inline "
+                "values",
+                details={"option": column_option, "reason": "conflict"},
+            )
+    if times_min is None or discharge_m3s is None:
+        absent, other = (
+            ("times_min", "discharge_m3s")
+            if times_min is None
+            else ("discharge_m3s", "times_min")
+        )
+        raise InvalidParameterError(
+            f"Option {absent!r} is required: give it together with {other!r}",
+            details={"option": absent, "reason": "required"},
+        )
+    return Hydrograph(times_min, discharge_m3s)
+
+
+# --- storage-outflow table ------------------------------------------------------------
+
+
+class Rating(NamedTuple):
+    """A storage-outflow table: what a reservoir or a reach with storage is routed by.
+
+    Attributes
+    ----------
+    storage_m3 : numpy.ndarray
+        Storage of each row [m3].
+    outflow_m3s : numpy.ndarray
+        Outflow of each row [m3/s].
+    stage_m : numpy.ndarray or None
+        Water level of each row [m]; ``None`` when the table has none.
+    """
+
+    storage_m3: NDArray[np.float64]
+    outflow_m3s: NDArray[np.float64]
+    stage_m: NDArray[np.float64] | None
+
+
+def _stage_column(table: Table) -> str | None:
+    """Return the name of the optional stage column of a rating file, if it has one."""
+    try:
+        return table.resolve_column("stage_m", option="rating_file")
+    except InputDataError as exc:
+        if exc.details.get("reason") != "missing_column":
+            raise
+        return None
+
+
+def _rating_from_table(table: Table) -> Rating:
+    columns = {
+        "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
+        "outflow_m3s": table.resolve_column("outflow_m3s", option="rating_file"),
+    }
+    stage_name = _stage_column(table)
+    if stage_name is not None:
+        columns["stage_m"] = stage_name
+    values = {
+        name: table.numbers(column, option="rating_file")
+        for name, column in columns.items()
+    }
+    problem = check_rating(
+        values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
+    )
+    if problem is not None:
+        details = dict(problem.details)
+        if "index" in details:
+            details["row"] = details.pop("index") + 1
+        _Source(path=table.source).fail(
+            problem.message,
+            reason=problem.reason,
+            column=columns[problem.option],
+            **details,
+        )
+    return Rating(values["storage_m3"], values["outflow_m3s"], values.get("stage_m"))
+
+
+def load_rating(
+    *,
+    storage_m3: ArrayLike | None = None,
+    outflow_m3s: ArrayLike | None = None,
+    stage_m: ArrayLike | None = None,
+    rating_file: str | os.PathLike[str] | None = None,
+) -> Rating:
+    """Load a storage-outflow table from inline lists or from a file.
+
+    Exactly one source is used: the inline lists ``storage_m3`` and ``outflow_m3s``
+    (with an optional ``stage_m``), or ``rating_file``. The table must obey the rules
+    of :func:`hydrolog.routing.level_pool.check_rating`: at least two rows, finite
+    values, storage and outflow not negative, no column decreasing and no row
+    repeating the one before it.
+
+    Parameters
+    ----------
+    storage_m3 : sequence of float, optional
+        Inline storage of each row [m3].
+    outflow_m3s : sequence of float, optional
+        Inline outflow of each row [m3/s].
+    stage_m : sequence of float, optional
+        Inline water level of each row [m]; only with the inline lists.
+    rating_file : str or os.PathLike, optional
+        CSV or JSON file (see :func:`read_table`) with the columns ``storage_m3`` and
+        ``outflow_m3s`` and, when the table has one, ``stage_m``.
+
+    Returns
+    -------
+    Rating
+        The validated columns.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the source is ambiguous or incomplete (``details.reason`` ``one_of``),
+        ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
+        or the inline table breaks a rule (``details.option`` the column,
+        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`).
+    NotFoundError
+        If ``rating_file`` does not exist.
+    InputDataError
+        If the file is malformed, lacks a column, has a bad number, or its table
+        breaks a rule (``details.reason`` as above, ``details.column`` and the
+        1-based data ``details.row``).
+    """
+    given = [
+        name
+        for name, value in (
+            ("storage_m3", storage_m3),
+            ("outflow_m3s", outflow_m3s),
+            ("rating_file", rating_file),
+        )
+        if value is not None
+    ]
+    one_complete_group(
+        given, (("storage_m3", "outflow_m3s"), ("rating_file",)), "The reservoir"
+    )
+    if rating_file is not None:
+        if stage_m is not None:
+            raise InvalidParameterError(
+                "Option 'stage_m' applies to the inline table, not to 'rating_file', "
+                "whose own column stage_m is used when it has one",
+                details={"option": "stage_m", "reason": "conflict"},
+            )
+        return _rating_from_table(read_table(rating_file))
+    assert storage_m3 is not None and outflow_m3s is not None  # the group is complete
+    return Rating(*rating_arrays(storage_m3, outflow_m3s, stage_m))
+
+
 # --- watershed ------------------------------------------------------------------------
 
 
@@ -772,7 +1090,7 @@ def _base_type(hint: object) -> object:
 
 @functools.cache
 def _watershed_fields() -> tuple[tuple[str, ...], frozenset[str], frozenset[str]]:
-    """Required field names (declaration order), numeric fields, text fields."""
+    """Return required field names (declaration order), numeric fields, text fields."""
     hints = get_type_hints(WatershedParameters)
     required = tuple(
         item.name
@@ -888,7 +1206,7 @@ def load_watershed(
 def _cell_number(
     record: Mapping[str, Any], field_name: str, row: int, source: _Source
 ) -> float:
-    """Number of a record field (``NaN`` when empty or absent)."""
+    """Parse the number of a record field (``NaN`` when empty or absent)."""
     value = record.get(field_name)
     try:
         return _to_float(value)
