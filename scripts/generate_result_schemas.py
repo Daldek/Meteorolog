@@ -120,6 +120,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
     ),
     "hydrolog-commands-batch/1": ("results",),
     "hydrolog-report-generate/1": ("markdown",),
+    "hydrolog-route-network/1": ("schematic_svg",),
 }
 """Fields added to a document after its first version, by id: never ``required``."""
 
