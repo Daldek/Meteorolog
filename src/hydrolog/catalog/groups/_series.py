@@ -158,3 +158,23 @@ HALF_YEAR_FILE = Option(
         "`parameter`."
     ),
 )
+
+HALF_YEARS = Option(
+    name="half_years",
+    type="object_list",
+    description_pl=(
+        "Rekordy pliku `half_year_file` w JSON podane wprost, zamiast niego: obiekty z "
+        "polami `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, "
+        "`<P>_max` i opcjonalnie datami `<P>_min_start`, `<P>_max_start` zmiennej "
+        "`parameter`; wynik jest taki sam jak z pliku."
+    ),
+    description=(
+        "The records of a JSON `half_year_file` given inline, instead of it: objects "
+        "with `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, "
+        "`<P>_max`, optionally with the dates `<P>_min_start`, `<P>_max_start`, of "
+        "the variable `parameter`; the result is the file's."
+    ),
+)
+
+HALF_YEAR_ONE_OF: tuple[tuple[str, ...], ...] = (("half_year_file",), ("half_years",))
+"""IMGW-PIB's half-years: a file, or its records inline."""
