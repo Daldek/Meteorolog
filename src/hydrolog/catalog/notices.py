@@ -357,6 +357,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "The run took longer than {timeout_s:g} s and was stopped.",
         ("timeout_s",),
     ),
+    NoticeSpec(
+        "job_cancelled",
+        "info",
+        "The job was cancelled at its client's request.",
+    ),
     _own_text(
         "user_warning",
         "warning",

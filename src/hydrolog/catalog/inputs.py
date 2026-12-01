@@ -25,8 +25,8 @@ both into the objects the library works with:
   ``precip pmaxtp``) -> the depth-duration curve of an Euler II storm;
 * :func:`read_json` -- a JSON document of a file (the network of ``route network``);
 * :func:`load_half_years` -- IMGW-PIB's half-year characteristics of one variable from
-  Obserwator's export of ``pl.imgw.hydro_semiannual`` ->
-  :class:`~hydrolog.statistics.HalfYearValues`;
+  Obserwator's export of ``pl.imgw.hydro_semiannual`` *or* its records inline
+  (``half_years``) -> :class:`~hydrolog.statistics.HalfYearValues`;
 * :func:`parse_dates` -- a list of inline ISO dates, not necessarily increasing;
 * :func:`read_table` / :func:`load_records` -- the generic file reader behind them,
   for operations that need other columns (rating curve pairs, network segments...).
@@ -1308,17 +1308,56 @@ def _extreme_date(cell: object, source: _Source, column: str, row: int) -> str |
     )
 
 
-def _optional_column(table: Table, name: str) -> str | None:
+def _optional_column(table: Table, name: str, option: str) -> str | None:
     """Return the column ``name`` of a table, or ``None`` when it has none."""
     try:
-        return table.resolve_column(name, option="half_year_file")
+        return table.resolve_column(name, option=option)
     except InputDataError as exc:
         if exc.details.get("reason") == "missing_column":
             return None
         raise
 
 
-def load_half_years(path: str | os.PathLike[str], parameter: str) -> HalfYearValues:
+def _inline_table(records: object, option: str) -> Table:
+    """Return inline records as the table of a JSON file holding them.
+
+    The table is the one :func:`read_table` makes of a JSON list of records; its
+    ``source`` is the option's name, which :func:`_as_option` takes off the failures.
+    """
+    source = _Source(option=option)
+    if (
+        isinstance(records, str | bytes | Mapping)
+        or not isinstance(records, Sequence)
+        or not all(isinstance(record, Mapping) for record in records)
+    ):
+        source.fail("expected a list of objects", reason="type")
+    if not records:
+        source.fail("no records given", reason="empty")
+    return _table_from_json(Path(option), list(records))
+
+
+def _as_option(error: InputDataError, option: str) -> InvalidParameterError:
+    """Return the failure of the table of an inline option as that option's error.
+
+    A table names its file in the message and ``details.path``; inline records have
+    none, so the option takes their place (``validation_error``, ``details.option``).
+    """
+    prefix = f"{option}: "
+    text = str(error)
+    message = text[len(prefix) :] if text.startswith(prefix) else text
+    details = {key: value for key, value in error.details.items() if key != "path"}
+    details["option"] = option
+    return InvalidParameterError(
+        f"Option {option!r}: {message}", details=details, hint=error.hint
+    )
+
+
+def load_half_years(
+    path: str | os.PathLike[str] | None,
+    parameter: str,
+    *,
+    records: Sequence[Mapping[str, Any]] | None = None,
+) -> HalfYearValues:
     """Read IMGW-PIB's half-year characteristics of one variable.
 
     The file is Obserwator's export of ``pl.imgw.hydro_semiannual`` (CSV or JSON): a
@@ -1329,14 +1368,17 @@ def load_half_years(path: str | os.PathLike[str], parameter: str) -> HalfYearVal
     of each extreme. The ``annual`` row gives the annual mean; its extremes are taken
     from the half-years by
     :func:`hydrolog.statistics.characteristic_values_from_half_years`. Other columns
-    are ignored.
+    are ignored. ``records`` are the rows inline, the records of a JSON file, read the
+    same way.
 
     Parameters
     ----------
-    path : str or os.PathLike
-        The file.
+    path : str or os.PathLike or None
+        The file (option ``half_year_file``); ``None`` with ``records``.
     parameter : str
         The variable: ``"Q"``, ``"H"`` or ``"T"``.
+    records : sequence of Mapping, optional
+        The rows inline (option ``half_years``), instead of ``path``.
 
     Returns
     -------
@@ -1345,6 +1387,9 @@ def load_half_years(path: str | os.PathLike[str], parameter: str) -> HalfYearVal
 
     Raises
     ------
+    InvalidParameterError
+        If neither or both of ``path`` and ``records`` are given, or ``records`` fail
+        as a file would (``details.option`` ``half_years``, the same reasons).
     NotFoundError
         If the file does not exist.
     InputDataError
@@ -1353,18 +1398,37 @@ def load_half_years(path: str | os.PathLike[str], parameter: str) -> HalfYearVal
         (``bad_period``), a year and period appear twice (``duplicate_period``) or a
         cell is not a number or a date.
     """
+    if (path is None) == (records is None):
+        raise InvalidParameterError(
+            "Give exactly one of 'half_year_file' or 'half_years'",
+            details={
+                "option": "half_years" if records is not None else "half_year_file",
+                "reason": "one_of",
+                "groups": [["half_year_file"], ["half_years"]],
+            },
+        )
+    if path is not None:
+        return _half_years_of_table(read_table(path), parameter, "half_year_file")
+    table = _inline_table(records, "half_years")
+    try:
+        return _half_years_of_table(table, parameter, "half_years")
+    except InputDataError as exc:
+        raise _as_option(exc, "half_years") from None
+
+
+def _half_years_of_table(table: Table, parameter: str, option: str) -> HalfYearValues:
+    """Read the half-year characteristics of :func:`load_half_years` from a table."""
     from hydrolog.statistics.characteristic import HalfYearPart, HalfYearValues
 
-    table = read_table(path)
     source = _Source(path=table.source)
-    year_column = table.resolve_column("year", option="half_year_file")
-    period_column = table.resolve_column("period", option="half_year_file")
+    year_column = table.resolve_column("year", option=option)
+    period_column = table.resolve_column("period", option=option)
     numbers = {
-        stat: table.numbers(f"{parameter}_{stat}", option="half_year_file")
+        stat: table.numbers(f"{parameter}_{stat}", option=option)
         for stat in ("min", "mean", "max")
     }
     starts = {
-        stat: _optional_column(table, f"{parameter}_{stat}_start")
+        stat: _optional_column(table, f"{parameter}_{stat}_start", option)
         for stat in ("min", "max")
     }
     rows: dict[tuple[int, str], int] = {}
