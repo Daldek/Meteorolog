@@ -10,10 +10,14 @@ the top-level properties with their types, the properties that every example has
 (AGI-4.1). A field added to a document after its first version is never ``required``,
 whatever the examples hold: the documents of earlier releases lack it and keep the
 version, so they must still validate. :data:`_ADDED_FIELDS` lists those fields by
-document id; a new field of an existing document goes there. The plan document
-``hydrolog-plan/1`` and the command list are written by hand below, and so are the
-network ``hydrolog-network/1`` that ``route network`` reads (its fields come from the
-options of the catalog), the schematic of a network ``hydrolog-network-schematic/1``,
+document id; a new field of an existing document goes there. A field that a document
+carries under a deprecated name beside its new one
+(``Command.deprecated_result_fields``, ADR-0077) is never ``required`` either, and is
+marked ``deprecated``: the release that removes the name keeps the version. The plan
+document ``hydrolog-plan/1`` and the command list are written by hand below, and so
+are the network ``hydrolog-network/1`` that ``route network`` reads (its fields come
+from the options of the catalog), the schematic of a network
+``hydrolog-network-schematic/1``,
 which ``route network`` returns in its result and draws as SVG and ``route schematic``
 returns as its result, ``hydrolog-gui-serve/1``, whose only example is a plan (the
 server blocks until it is stopped), and ``hydrolog-precip-pmaxtp/1``, whose example
@@ -33,12 +37,14 @@ import os
 import sys
 import tempfile
 import typing
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from hydrolog._deprecation import REMOVED_IN
 from hydrolog.catalog import data_commands, run_command
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
-from hydrolog.catalog.groups.precip import HIETOGRAM_OPTIONS
+from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.groups.route import (
     DISCHARGE_M3S,
     EXTEND_MIN,
@@ -50,9 +56,10 @@ from hydrolog.catalog.groups.route import (
 )
 from hydrolog.catalog.spec import Command, Option
 from hydrolog.morphometry.watershed_params import WatershedParameters
-from hydrolog.routing import HIETOGRAMS, RAINFALL_KINDS, RUNOFF_MODELS
+from hydrolog.routing import HYETOGRAPHS, RAINFALL_KINDS, RUNOFF_MODELS
 from hydrolog.routing._layout import LABEL_SIDES
 from hydrolog.routing.network import MAX_DESCRIPTION_CHARS, MAX_ID_CHARS, MAX_POSITION
+from hydrolog.routing.rainfall import _FORMER_TYPE
 from hydrolog.routing.schematic import SCHEMA as SCHEMATIC_SCHEMA
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,6 +82,8 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "uh_times_min",
         "uh_discharge_m3s_per_mm",
         "nash_estimation",
+        # hietogram_type before Hydrolog 0.11.1 (ADR-0077)
+        "hyetograph_type",
     ),
     "hydrolog-stats-flood-frequency/1": ("fit_method", "source"),
     "hydrolog-stats-low-flow/1": ("source",),
@@ -148,8 +157,17 @@ def _merge_types(types: set[str]) -> str | list[str]:
     return ordered[0] if len(ordered) == 1 else ordered
 
 
-def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
-    """Return the loose schema of ``documents``, all results of one command."""
+def infer(
+    schema_id: str,
+    documents: list[dict[str, Any]],
+    deprecated: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    """Return the loose schema of ``documents``, all results of one command.
+
+    ``deprecated`` maps a field's deprecated name to its new one: never required, and
+    marked ``deprecated``.
+    """
+    former = deprecated or {}
     types: dict[str, set[str]] = {}
     for document in documents:
         for key, value in document.items():
@@ -158,7 +176,9 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
     required = [
         key
         for key in types
-        if key not in added and all(key in document for document in documents)
+        if key not in added
+        and key not in former
+        and all(key in document for document in documents)
     ]
     properties: dict[str, Any] = {}
     for key, found in types.items():
@@ -170,6 +190,15 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
             properties[key] = {}
         else:
             properties[key] = {"type": _merge_types(found)}
+        if key in former:
+            properties[key] = {
+                **properties[key],
+                "deprecated": True,
+                "description": (
+                    f"Deprecated name of `{former[key]}`, with its value; Hydrolog "
+                    f"{REMOVED_IN} removes it."
+                ),
+            }
     stem = schema_id.replace("/", "-")
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -302,20 +331,29 @@ def _runoff_schema() -> dict[str, Any]:
 def _rainfall_schema() -> dict[str, Any]:
     """Return the schema of a ``rainfall``: one variant per kind of the registry."""
     assert RAINFALL_KINDS.names == ("design", "series"), "a rainfall has no schema"
-    shape = {option.name: option for option in HIETOGRAM_OPTIONS}
+    shape = {option.name: option for option in HYETOGRAPH_OPTIONS}
     design_fields = _node_fields(
-        tuple(shape[name] for name in ("hietogram_type", "total_mm", "duration_min"))
+        tuple(shape[name] for name in ("hyetograph_type", "total_mm", "duration_min"))
         + tuple(
             shape[name]
             for name in ("alpha", "beta", "peak_position", "depth_duration_mm")
         )
     )
-    design_fields["hietogram_type"] = {
-        **design_fields["hietogram_type"],
-        "enum": list(HIETOGRAMS.names),
+    design_fields["hyetograph_type"] = {
+        **design_fields["hyetograph_type"],
+        "enum": list(HYETOGRAPHS.names),
         "description": (
             "Temporal distribution of the rainfall; `alpha`, `beta` apply to beta, "
             "`peak_position` to triangular, `depth_duration_mm` to euler_ii."
+        ),
+    }
+    # the name before Hydrolog 0.11.1, still read, with the notice deprecated (ADR-0077)
+    former = {
+        **design_fields["hyetograph_type"],
+        "deprecated": True,
+        "description": (
+            "Deprecated name of `hyetograph_type` (Hydrolog 0.11.0 and older), read "
+            "with the notice `deprecated`; given beside it, both must be the same."
         ),
     }
     # a document always gives the total: for euler_ii it is h(duration_min)
@@ -330,8 +368,17 @@ def _rainfall_schema() -> dict[str, Any]:
         "title": "design storm",
         "description": "A depth over a duration, in the shape of a hyetograph.",
         "type": "object",
-        "required": ["kind", "hietogram_type", "total_mm", "duration_min"],
-        "properties": {"kind": {"const": "design"}, **design_fields},
+        "required": ["kind", "total_mm", "duration_min"],
+        "anyOf": [
+            {"required": ["hyetograph_type"]},
+            {"required": [_FORMER_TYPE]},
+        ],
+        "properties": {
+            "kind": {"const": "design"},
+            "hyetograph_type": design_fields.pop("hyetograph_type"),
+            _FORMER_TYPE: former,
+            **design_fields,
+        },
         "additionalProperties": False,
     }
     series = {
@@ -1007,7 +1054,9 @@ def build() -> dict[str, dict[str, Any]]:
                     raise SystemExit(f"{schema_id} is declared by two commands")
                 seen[schema_id] = command
                 schemas[schema_id] = infer(
-                    schema_id, _documents(command, Path(scratch))
+                    schema_id,
+                    _documents(command, Path(scratch)),
+                    dict(command.deprecated_result_fields),
                 )
         finally:
             os.chdir(previous)
