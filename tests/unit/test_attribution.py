@@ -419,7 +419,7 @@ class TestResults:
             area_km2=37.22,
             cn=65,
             tc_min=180,
-            hietogram_type="beta",
+            hyetograph_type="beta",
             total_mm=101.82,
             duration_min=720,
             attribution=[PMAXTP_SOURCE, PMAXTP_PROCESSED, PMAXTP_MONOGRAPH],
@@ -436,8 +436,8 @@ class TestResults:
         code = main(
             [
                 "precip",
-                "hietogram",
-                "--hietogram-type",
+                "hyetograph",
+                "--hyetograph-type",
                 "block",
                 "--total-mm",
                 "40",
@@ -672,7 +672,7 @@ class TestFilesOfCommands:
             area_km2=12.0,
             cn=72,
             tc_min=90,
-            hietogram_type="beta",
+            hyetograph_type="beta",
             total_mm=50,
             duration_min=60,
             attribution=[PMAXTP_SOURCE],
@@ -695,7 +695,7 @@ class TestFilesOfCommands:
             area_km2=12.0,
             cn=72,
             tc_min=90,
-            hietogram_type="beta",
+            hyetograph_type="beta",
             total_mm=50,
             duration_min=60,
         )

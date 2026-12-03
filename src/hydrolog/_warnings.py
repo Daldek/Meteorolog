@@ -14,7 +14,8 @@ is made from its details, the values that its English message holds::
 its code, message and details; the registry :data:`hydrolog.catalog.notices.NOTICES`
 lists every code with its level, template and detail keys.
 
-The module is a leaf: the library imports it, and it imports nothing of Hydrolog.
+The library imports it. Of Hydrolog it imports only :mod:`hydrolog._deprecation`, for
+the old name of a class renamed in 0.11.1, which imports this module only when it warns.
 """
 
 from __future__ import annotations
@@ -24,11 +25,14 @@ import warnings
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any, ClassVar, Final, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal
+
+from hydrolog._deprecation import renamed_attributes
 
 __all__ = [
     "LIBRARY_WARNINGS",
     "MAX_LISTED",
+    "Deprecated",
     "DistributionLeftOut",
     "HydrologWarning",
     "IncompleteYears",
@@ -44,7 +48,7 @@ __all__ = [
     "SmallSample",
     "UhModelMismatch",
     "UhSubsteps",
-    "UnknownHietogramType",
+    "UnknownHyetographType",
     "UnreferencedFormula",
     "render",
     "typical_range_fields",
@@ -592,17 +596,17 @@ class IncompleteYears(HydrologWarning):
     keys = ("skipped", "total", "years", "days_with_data", "days_in_year")
 
 
-class UnknownHietogramType(HydrologWarning):
+class UnknownHyetographType(HydrologWarning):
     """A report is configured with a hyetograph type that is not known.
 
-    Details: ``hietogram_type`` (the configured one) and the ``allowed`` types.
+    Details: ``hyetograph_type`` (the configured one) and the ``allowed`` types.
     """
 
     template = (
-        "ReportConfig.hietogram_type={hietogram_type!r} is not one of {allowed}. "
+        "ReportConfig.hyetograph_type={hyetograph_type!r} is not one of {allowed}. "
         "Report may contain incorrect distribution labels."
     )
-    keys = ("hietogram_type", "allowed")
+    keys = ("hyetograph_type", "allowed")
 
 
 class UhModelMismatch(HydrologWarning):
@@ -676,6 +680,32 @@ class PositionsIgnored(HydrologWarning):
     keys = ("reason", "node_id")
 
 
+class Deprecated(HydrologWarning, DeprecationWarning):
+    """A deprecated name was given and taken as the name that replaces it.
+
+    Hydrolog 0.11.1 renamed its public names that held the Polish word ``hietogram``
+    (``hyetograph``; Nogat ECO-101): through the 0.11.x line each old name still works
+    as its replacement, with this warning. It is a ``DeprecationWarning`` as well, so
+    Python's filters treat it as one: hidden by default outside ``__main__``, an error
+    under ``-W error::DeprecationWarning``. Details: ``name`` (the old name, as given),
+    ``replacement`` (the name to use) and ``removed_in`` (the version that removes the
+    old name, or null when none is decided: the field of a network document, which
+    people keep in their files).
+    """
+
+    template = (
+        "{name!r} is deprecated: use {replacement!r}; Hydrolog {removed_in} removes it."
+    )
+    keys = ("name", "replacement", "removed_in")
+
+    @classmethod
+    def message_of(cls, details: Mapping[str, Any]) -> str:
+        """Return the message; without ``removed_in`` it names no version."""
+        if details.get("removed_in") is None:
+            return render("{name!r} is deprecated: use {replacement!r}.", details)
+        return render(cls.template, details)
+
+
 LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     OutsideApplicability,
     OutsideUnverifiedRange,
@@ -687,11 +717,17 @@ LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     NegativeQuantiles,
     IntervalNotComputed,
     IncompleteYears,
-    UnknownHietogramType,
+    UnknownHyetographType,
     UhModelMismatch,
     UhSubsteps,
     IuhPeakUndefined,
     PositionsIgnored,
     UnreferencedFormula,
+    Deprecated,
 )
 """Every warning class of the library, one per code."""
+
+
+if not TYPE_CHECKING:
+    # UnknownHietogramType, with a warning; any other name is missing at once
+    __getattr__ = renamed_attributes(__name__, globals())
