@@ -2161,7 +2161,7 @@ def load_depth_duration(
 ) -> Mapping[Any, Any]:
     """Return the depth-duration curve of an Euler II storm, inline or from a file.
 
-    The values are checked by :class:`~hydrolog.precipitation.EulerIIHietogram`
+    The values are checked by :class:`~hydrolog.precipitation.EulerIIHyetograph`
     (finite, not negative, not decreasing); this function reads them.
 
     Parameters

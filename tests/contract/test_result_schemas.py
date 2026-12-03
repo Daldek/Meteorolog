@@ -306,6 +306,9 @@ def _estimated(estimation: object) -> dict[str, Any]:
     )
 
 
+STORM = {"kind": "design", "total_mm": 30.0, "duration_min": 60.0}
+"""A design storm without its shape: ``hyetograph_type`` or ``hietogram_type``."""
+
 # documents that the schema and the loader both refuse: field names, types and counts
 REFUSED = {
     "unknown top-level field": _stream(color="blue"),
@@ -351,6 +354,8 @@ REFUSED = {
     # Nash's n and K estimated from the watershed (ADR-0024)
     "an estimation of Nash that is not lutz": _estimated("urban_regression"),
     "an estimation of Nash that is not a string": _estimated(1),
+    # the shape of a design storm, under either name (ADR-0077)
+    "a design storm without its shape": _stream(rainfall=STORM),
 }
 
 
@@ -424,6 +429,11 @@ def test_the_network_schema_and_the_loader_accept_the_same_documents():
         _edited(0, position={"x": 2.0, "y": -1000}, description="a\nb"),
         _edited(0, position={"x": 1000, "y": 0}, description="é" * 500),
         _estimated("lutz"),
+        # hietogram_type, the name before Hydrolog 0.11.1, alone or beside its new one
+        _stream(rainfall={**STORM, "hietogram_type": "block"}),
+        _stream(
+            rainfall={**STORM, "hietogram_type": "beta", "hyetograph_type": "beta"}
+        ),
     ]
     for document in accepted:
         assert _violations(NETWORK_DOCUMENT, document) == []

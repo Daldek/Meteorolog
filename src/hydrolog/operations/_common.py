@@ -124,7 +124,7 @@ def require_option(option: str, value: Any, *, when: str) -> Any:
     value : object
         Value, ``None`` when not given.
     when : str
-        Condition that makes the option necessary (``"hietogram_type is beta"``).
+        Condition that makes the option necessary (``"hyetograph_type is beta"``).
 
     Returns
     -------
@@ -155,7 +155,7 @@ def forbid_options(
     given : Mapping[str, object]
         Option values that must be absent (``None``) in this variant.
     context : str
-        The variant, for the message (``"hietogram_type is block"``).
+        The variant, for the message (``"hyetograph_type is block"``).
     hint : str, optional
         Remediation suggestion.
 
