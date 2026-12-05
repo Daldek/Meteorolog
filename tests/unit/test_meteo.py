@@ -15,6 +15,7 @@ import pytest
 from hydrolog.catalog import get_command, run_command, validate_command
 from hydrolog.exceptions import CalculationError, InputDataError, InvalidParameterError
 from hydrolog.statistics import precipitation_spells, precipitation_sums
+from hydrolog.statistics.meteo_snow import snow_cover
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 
@@ -232,6 +233,42 @@ class TestTemperatureSnowHydrothermal:
             "2021-01-28",
         )
         assert (winter["max_depth_cm"], winter["cover_days"]) == (12.0, 2.0)
+
+    def test_the_short_months_of_a_winter_by_wmo_1203(self):
+        dates = _days("2020-08-01", 3 * 365)  # the winters 2021, 2022 and 2023
+        depth = np.zeros(len(dates))
+
+        def missing(first: str, count: int, step: int = 1) -> None:
+            for day in _days(first, (count - 1) * step + 1)[::step]:
+                depth[dates.index(day)] = np.nan
+
+        missing("2021-01-01", 11, step=2)  # 11 days, none in a row: too many
+        missing("2022-03-10", 5)  # 5 in a row: too long a run
+        missing("2022-12-01", 10, step=2)  # 10 days, none in a row: enough
+        missing("2023-02-10", 4)  # 4 in a row: enough
+
+        winters = snow_cover(
+            np.array(dates, dtype="datetime64[D]"), snow_cover_cm=depth
+        )
+
+        assert [
+            (winter.year, winter.complete, winter.short_months)
+            for winter in winters.years
+        ] == [(2021, False, [1]), (2022, False, [3]), (2023, True, [])]
+        assert winters.period.incomplete_years == [2021, 2022]
+
+    def test_short_months_follow_the_winter_order(self):
+        dates = _days("2020-08-01", 365)
+        depth = np.zeros(len(dates))
+        for first in ("2020-10-01", "2020-12-01", "2021-05-01"):
+            for day in _days(first, 15):
+                depth[dates.index(day)] = np.nan
+
+        (winter,) = snow_cover(
+            np.array(dates, dtype="datetime64[D]"), snow_cover_cm=depth
+        ).years
+
+        assert winter.short_months == [10, 12, 5]
 
     def test_the_monthly_and_season_coefficients(self):
         dates = _days("2001-01-01", 365)
