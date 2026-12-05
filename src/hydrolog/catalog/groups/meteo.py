@@ -842,13 +842,15 @@ COMMANDS: tuple[Command, ...] = (
             "Każda zima to sezon VIII–VII nazwany rokiem hydrologicznym, w którym się "
             "kończy: dni z pokrywą ≥ 1 cm (skalowane w miesiącach wg WMO-No. 1203), "
             "największa grubość z datą, pierwszy i ostatni dzień z pokrywą, suma "
-            "śniegu świeżego. Zima wymaga dość danych w miesiącach X–V."
+            "śniegu świeżego. Zima wymaga dość danych w miesiącach X–V; te bez nich "
+            "podaje `short_months`."
         ),
         description=(
             "Each winter is a season August–July named after the hydrological year it "
             "ends in: days with snow cover ≥ 1 cm (scaled per month by WMO-No. 1203), "
             "the largest depth with its day, the first and the last day with cover and "
-            "the sum of fresh snow. A winter needs enough days in October–May."
+            "the sum of fresh snow. A winter needs enough days in October–May; "
+            "`short_months` names the months without."
         ),
         result_schema="hydrolog-meteo-snow/1",
         cardinality="bounded",
@@ -858,6 +860,10 @@ COMMANDS: tuple[Command, ...] = (
         example_results=(
             {
                 "first_year": 2019,
+                "years": [
+                    {"year": 2019, "complete": False, "short_months": [10, 11, 12]},
+                    {"year": 2020, "complete": True, "short_months": []},
+                ],
                 "period": {
                     "n_years": 3,
                     "incomplete_years": [2019, 2022, 2024],
