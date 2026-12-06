@@ -10,14 +10,10 @@ the top-level properties with their types, the properties that every example has
 (AGI-4.1). A field added to a document after its first version is never ``required``,
 whatever the examples hold: the documents of earlier releases lack it and keep the
 version, so they must still validate. :data:`_ADDED_FIELDS` lists those fields by
-document id; a new field of an existing document goes there. A field that a document
-carries under a deprecated name beside its new one
-(``Command.deprecated_result_fields``, ADR-0077) is never ``required`` either, and is
-marked ``deprecated``: the release that removes the name keeps the version. The plan
-document ``hydrolog-plan/1`` and the command list are written by hand below, and so
-are the network ``hydrolog-network/1`` that ``route network`` reads (its fields come
-from the options of the catalog), the schematic of a network
-``hydrolog-network-schematic/1``,
+document id; a new field of an existing document goes there. The plan document
+``hydrolog-plan/1`` and the command list are written by hand below, and so are the
+network ``hydrolog-network/1`` that ``route network`` reads (its fields come from the
+options of the catalog), the schematic of a network ``hydrolog-network-schematic/1``,
 which ``route network`` returns in its result and draws as SVG and ``route schematic``
 returns as its result, ``hydrolog-gui-serve/1``, whose only example is a plan (the
 server blocks until it is stopped), and ``hydrolog-precip-pmaxtp/1``, whose example
@@ -37,11 +33,9 @@ import os
 import sys
 import tempfile
 import typing
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from hydrolog._deprecation import REMOVED_IN
 from hydrolog.catalog import data_commands, run_command
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
@@ -157,17 +151,8 @@ def _merge_types(types: set[str]) -> str | list[str]:
     return ordered[0] if len(ordered) == 1 else ordered
 
 
-def infer(
-    schema_id: str,
-    documents: list[dict[str, Any]],
-    deprecated: Mapping[str, str] | None = None,
-) -> dict[str, Any]:
-    """Return the loose schema of ``documents``, all results of one command.
-
-    ``deprecated`` maps a field's deprecated name to its new one: never required, and
-    marked ``deprecated``.
-    """
-    former = deprecated or {}
+def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
+    """Return the loose schema of ``documents``, all results of one command."""
     types: dict[str, set[str]] = {}
     for document in documents:
         for key, value in document.items():
@@ -176,9 +161,7 @@ def infer(
     required = [
         key
         for key in types
-        if key not in added
-        and key not in former
-        and all(key in document for document in documents)
+        if key not in added and all(key in document for document in documents)
     ]
     properties: dict[str, Any] = {}
     for key, found in types.items():
@@ -190,15 +173,6 @@ def infer(
             properties[key] = {}
         else:
             properties[key] = {"type": _merge_types(found)}
-        if key in former:
-            properties[key] = {
-                **properties[key],
-                "deprecated": True,
-                "description": (
-                    f"Deprecated name of `{former[key]}`, with its value; Hydrolog "
-                    f"{REMOVED_IN} removes it."
-                ),
-            }
     stem = schema_id.replace("/", "-")
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1054,9 +1028,7 @@ def build() -> dict[str, dict[str, Any]]:
                     raise SystemExit(f"{schema_id} is declared by two commands")
                 seen[schema_id] = command
                 schemas[schema_id] = infer(
-                    schema_id,
-                    _documents(command, Path(scratch)),
-                    dict(command.deprecated_result_fields),
+                    schema_id, _documents(command, Path(scratch))
                 )
         finally:
             os.chdir(previous)
