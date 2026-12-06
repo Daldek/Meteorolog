@@ -31,7 +31,6 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Final
 
-from hydrolog._deprecation import REMOVED_IN
 from hydrolog._warnings import (
     Deprecated,
     DistributionLeftOut,
@@ -55,7 +54,7 @@ from hydrolog._warnings import (
 )
 from hydrolog.catalog.envelope import Notice, NoticeLevel
 
-__all__ = ["NOTICES", "NoticeSpec", "deprecated_notice", "notice"]
+__all__ = ["NOTICES", "NoticeSpec", "notice"]
 
 
 @dataclass(frozen=True)
@@ -482,33 +481,3 @@ def notice(code: str, /, **details: Any) -> Notice:
         )
     ordered = {key: details[key] for key in spec.details}
     return Notice(spec.level, code, spec.message(ordered), ordered or None)
-
-
-def deprecated_notice(
-    name: str, replacement: str, removed_in: str | None = REMOVED_IN
-) -> Notice:
-    """Build the notice ``deprecated`` of a former name that a call gave.
-
-    Parameters
-    ----------
-    name : str
-        The former name, as given: a command, an MCP tool or an option.
-    replacement : str
-        The current name of the same kind.
-    removed_in : str or None, optional
-        The version that removes the former name (Hydrolog 0.12.0); ``None`` names
-        none.
-
-    Returns
-    -------
-    Notice
-        A ``warning`` with the details ``name``, ``replacement`` and ``removed_in``.
-
-    Examples
-    --------
-    >>> deprecated_notice("precip hietogram", "precip hyetograph").message
-    "'precip hietogram' is deprecated: use 'precip hyetograph'; Hydrolog 0.12.0 removes it."
-    """  # noqa: E501
-    return notice(
-        "deprecated", name=name, replacement=replacement, removed_in=removed_in
-    )

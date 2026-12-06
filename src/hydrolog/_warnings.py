@@ -14,8 +14,7 @@ is made from its details, the values that its English message holds::
 its code, message and details; the registry :data:`hydrolog.catalog.notices.NOTICES`
 lists every code with its level, template and detail keys.
 
-The library imports it. Of Hydrolog it imports only :mod:`hydrolog._deprecation`, for
-the old name of a class renamed in 0.11.1, which imports this module only when it warns.
+The module is a leaf: the library imports it, and it imports nothing of Hydrolog.
 """
 
 from __future__ import annotations
@@ -25,9 +24,7 @@ import warnings
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal
-
-from hydrolog._deprecation import renamed_attributes
+from typing import Any, ClassVar, Final, Literal
 
 __all__ = [
     "LIBRARY_WARNINGS",
@@ -683,14 +680,14 @@ class PositionsIgnored(HydrologWarning):
 class Deprecated(HydrologWarning, DeprecationWarning):
     """A deprecated name was given and taken as the name that replaces it.
 
-    Hydrolog 0.11.1 renamed its public names that held the Polish word ``hietogram``
-    (``hyetograph``; Nogat ECO-101): through the 0.11.x line each old name still works
-    as its replacement, with this warning. It is a ``DeprecationWarning`` as well, so
-    Python's filters treat it as one: hidden by default outside ``__main__``, an error
-    under ``-W error::DeprecationWarning``. Details: ``name`` (the old name, as given),
-    ``replacement`` (the name to use) and ``removed_in`` (the version that removes the
-    old name, or null when none is decided: the field of a network document, which
-    people keep in their files).
+    The field ``hietogram_type`` of a design rainfall in a network document, the name of
+    ``hyetograph_type`` before Hydrolog 0.11.1 (Nogat ECO-101, ADR-0077), is still read
+    with this warning, since people keep their documents. It is a ``DeprecationWarning``
+    as well, so Python's filters treat it as one: hidden by default outside
+    ``__main__``, an error under ``-W error::DeprecationWarning``. Details: ``name``
+    (the old name, as given), ``replacement`` (the name to use) and ``removed_in`` (the
+    version that removes the old name, or null when none is decided, as for that
+    field).
     """
 
     template = (
@@ -726,8 +723,3 @@ LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     Deprecated,
 )
 """Every warning class of the library, one per code."""
-
-
-if not TYPE_CHECKING:
-    # UnknownHietogramType, with a warning; any other name is missing at once
-    __getattr__ = renamed_attributes(__name__, globals())

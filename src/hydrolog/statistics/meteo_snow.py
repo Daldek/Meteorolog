@@ -7,9 +7,10 @@ mountains) starts the winter it belongs to. A day with snow cover has a depth of
 least 1 cm. The days with snow cover of a month are scaled to its days when fewer
 than 11 days, and fewer than 5 in a row, are missing (WMO-No. 1203, 4.3 and 4.4.1 d);
 a month with more missing days adds the days observed. A winter is counted when every
-month from October to May has enough days; the largest depth with its day, the first
-and the last day with snow cover and the sum of the depths of fresh snow take
-whatever days the winter has. The median first and last day count each date as a
+month from October to May has enough days, and names the months that have not
+(``short_months``); the largest depth with its day, the first and the last day with
+snow cover and the sum of the depths of fresh snow take whatever days the winter
+has. The median first and last day count each date as a
 day of the season on a calendar without 29 February (29 February counts as
 28 February), so that a date is the same day in every winter. These conventions are
 Tier B of Nogat's computation standard (ADR-0059), declared in :data:`TIER_B`
@@ -78,6 +79,10 @@ class SnowYear(JsonResultMixin):
         ends (the hydrological year of its winter).
     complete : bool
         Every month from October to May has enough days (WMO-No. 1203, 4.4.1 d).
+    short_months : list of int
+        The months from October to May, in the winter's order, without enough days:
+        more than 10 days missing, or 5 or more missing in a row (WMO-No. 1203, 4.4.1
+        d); ``[]`` for a complete winter.
     cover_days : float or None
         Days with snow cover (depth >= 1 cm), scaled per month; ``None`` for a
         winter that is not complete.
@@ -95,6 +100,7 @@ class SnowYear(JsonResultMixin):
 
     year: int
     complete: bool
+    short_months: list[int]
     cover_days: float | None
     max_depth_cm: float | None
     max_date: str | None
@@ -275,7 +281,12 @@ def snow_cover(
         start = int(starts[row])
         stop = int(starts[row + 1]) if row + 1 < starts.size else depth.size
         on = np.flatnonzero(cover_flags[start:stop])
-        complete = bool(enough[row, season].all())
+        short = [
+            month
+            for month, slot in zip(SNOW_SEASON_MONTHS, season, strict=True)
+            if not enough[row, slot]
+        ]
+        complete = not short
         cover_days = (
             float(np.where(enough[row], scaled[row], observed[row]).sum())
             if complete
@@ -294,6 +305,7 @@ def snow_cover(
             SnowYear(
                 year=grid.first_year + row,
                 complete=complete,
+                short_months=short,
                 cover_days=cover_days,
                 max_depth_cm=largest,
                 max_date=grid.iso(int(top_at[row]))
