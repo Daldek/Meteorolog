@@ -1,0 +1,402 @@
+"""The group ``wind``: the rose counted by hand, the tables, the drawing, the errors.
+
+``tests/fixtures/wind_rose_counted.csv`` holds sixteen observations in Obserwator's
+sub-daily layout chosen to be counted by hand: north as 0 and as 360, directions on
+and just below the edges of 16 sectors (11.25, 348.75, 191.25), speeds on and just
+below the bounds of the Beaufort classes and of the calm threshold, a calm without a
+direction, a speed without a direction and a direction without a speed. With the
+defaults (16 sectors, the Beaufort classes from 0.5 m/s, calms below 0.5 m/s):
+
+======  =====  ======  =========================  ======  =====
+row     speed  dir.    counted as                 sector  class
+======  =====  ======  =========================  ======  =====
+1       3.0    0       north                      0       1
+2       3.0    360     north                      0       1
+3       3.0    11.24   below the edge             0       1
+4       3.0    11.25   on the edge                1       1
+5       3.0    348.75  on the edge                0       1
+6       3.0    348.74  below the edge             15      1
+7       0.4    90      a calm                     -       -
+8       0.0    (none)  a calm                     -       -
+9       0.5    90      the threshold: no calm     4       0
+10      1.6    180     on a bound                 8       1
+11      1.59   180     below the bound            8       0
+12      32.7   270     the open last class        12      11
+13      (none) 270     missing                    -       -
+14      5.0    (none)  missing                    -       -
+15      8.0    191.25  on the edge (July)         9       4
+16      7.99   191.24  below it (July)            8       3
+======  =====  ======  =========================  ======  =====
+"""
+
+import math
+from pathlib import Path
+from xml.etree import ElementTree
+
+import numpy as np
+import pytest
+from szkarpawa.exceptions import (
+    CalculationError,
+    ConflictError,
+    InputDataError,
+    InvalidParameterError,
+)
+
+from meteorolog import run_command
+from meteorolog._rose_svg import MARK_PATHS
+from meteorolog.wind import speed_classes, table_groups
+
+FIXTURES = Path(__file__).parents[1] / "fixtures"
+COUNTED = str(FIXTURES / "wind_rose_counted.csv")
+TEN_MINUTES = str(FIXTURES / "wind_10min.csv")
+SVG = "{http://www.w3.org/2000/svg}"
+
+
+def _rose(**options):
+    return run_command("wind rose", **options).to_dict()
+
+
+def _hours(count: int, start: str = "2024-07-01T00:00Z") -> list[str]:
+    first = np.datetime64(start.rstrip("Z"), "s")
+    return [f"{first + np.timedelta64(hour, 'h')}Z" for hour in range(count)]
+
+
+def test_the_rose_counts_sectors_classes_and_calms_as_by_hand():
+    table = _rose(input_file=COUNTED)["result"]["tables"][0]
+
+    nonzero = {
+        (sector, cls): count
+        for sector, row in enumerate(table["counts"])
+        for cls, count in enumerate(row)
+        if count
+    }
+    assert nonzero == {
+        (0, 1): 4,
+        (1, 1): 1,
+        (15, 1): 1,
+        (4, 0): 1,
+        (8, 0): 1,
+        (8, 1): 1,
+        (8, 3): 1,
+        (9, 4): 1,
+        (12, 11): 1,
+    }
+    assert (table["total"], table["missing"], table["calm_count"]) == (14, 2, 2)
+    assert table["class_counts"] == [2, 7, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1]
+    assert table["prevailing_sector"] == 0
+    assert table["prevailing_direction_deg"] == 0.0
+    assert table["calm_share"] == pytest.approx(2 / 14, rel=1e-15)
+    assert table["shares"][0][1] == pytest.approx(4 / 14, rel=1e-15)
+    assert math.fsum(table["sector_shares"]) + table["calm_share"] == pytest.approx(
+        1.0, rel=1e-15
+    )
+
+
+def test_the_classes_start_at_the_calm_threshold():
+    result = _rose(input_file=COUNTED)["result"]
+
+    assert result["calm_ms"] == 0.5
+    assert result["class_bounds_ms"] == [
+        0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7,
+    ]  # fmt: skip
+    assert speed_classes([1.0, 2.0], 0.5) == [0.5, 1.0, 2.0]
+    assert speed_classes([0.0, 0.3, 0.6], 0.3) == [0.3, 0.6]
+
+
+def test_eight_sectors_centre_north_on_sector_zero():
+    table = _rose(input_file=COUNTED, sectors=8)["result"]["tables"][0]
+
+    # North spans 337.5 to 22.5: rows 1 to 6 all fall in it.
+    assert table["sector_counts"][0] == 6
+    assert sum(table["sector_counts"]) == 12
+
+
+def test_a_season_pools_its_months_over_the_years():
+    times = ["2023-12-31T23:00Z", "2024-01-01T00:00Z", "2024-02-29T23:00Z"]
+    times += ["2024-03-01T00:00Z", "2024-12-01T00:00Z"]
+    result = _rose(
+        times=times,
+        speed_ms=[2.0, 3.0, 4.0, 5.0, 6.0],
+        direction_deg=[90.0, 90.0, 90.0, 90.0, 90.0],
+        by="season",
+    )["result"]
+
+    assert [(t["season"], t["total"]) for t in result["tables"]] == [
+        ("DJF", 4),
+        ("MAM", 1),
+    ]
+    assert (result["first_year"], result["last_year"]) == (2023, 2024)
+
+
+def test_the_tables_of_years_and_months_follow_the_calendar_in_utc():
+    stamps = np.array(
+        ["2023-12-31T23:30:00", "2024-01-01T00:00:00", "2024-07-15T12:00:00"],
+        dtype="datetime64[s]",
+    )
+
+    years = [(key.year, rows.tolist()) for key, rows in table_groups(stamps, "year")]
+    months = [(key.month, rows.tolist()) for key, rows in table_groups(stamps, "month")]
+
+    assert years == [(2023, [0]), (2024, [1, 2])]
+    assert months == [(1, [1]), (7, [2]), (12, [0])]
+
+
+def test_an_offset_is_read_as_its_utc_instant():
+    result = _rose(
+        times=["2024-01-01T00:30+01:00", "2024-01-01T01:00+01:00"],
+        speed_ms=[3.0, 4.0],
+        direction_deg=[10.0, 20.0],
+        by="year",
+    )["result"]
+
+    assert [t["year"] for t in result["tables"]] == [2023, 2024]
+    assert result["first_time"] == "2023-12-31T23:30:00Z"
+
+
+def test_a_table_whose_every_observation_is_missing_is_left_out_with_a_notice(
+    tmp_path: Path,
+):
+    path = tmp_path / "wind.csv"
+    path.write_text(
+        "time,wind_speed [m/s],wind_direction [deg]\n"
+        "2023-06-01T00:00:00Z,,\n"
+        "2024-06-01T00:00:00Z,4.0,200\n",
+        encoding="utf-8",
+    )
+
+    envelope = _rose(input_file=str(path), by="year")
+
+    assert [t["year"] for t in envelope["result"]["tables"]] == [2024]
+    assert envelope["result"]["tables_left_out"] == [2023]
+    assert [(n["code"], n["details"]) for n in envelope["notices"]] == [
+        ("groups_left_out", {"by": "year", "tables": [2023]})
+    ]
+
+
+def test_the_direction_statistics_leave_the_calms_out():
+    result = run_command("wind direction", input_file=COUNTED).to_dict()["result"]
+    table = result["tables"][0]
+
+    assert (table["count"], table["calm_count"], table["missing"]) == (12, 2, 2)
+    assert table["prevailing_sector"] == 0
+    assert table["prevailing_share"] == pytest.approx(4 / 12, rel=1e-15)
+    assert 0.0 <= table["steadiness"] <= 1.0
+    assert 0.0 <= table["mean_resultant_length"] <= 1.0
+
+
+def test_opposed_winds_of_equal_speed_have_no_steadiness():
+    table = run_command(
+        "wind direction",
+        times=_hours(2),
+        speed_ms=[5.0, 5.0],
+        direction_deg=[90.0, 270.0],
+    ).to_dict()["result"]["tables"][0]
+
+    assert table["steadiness"] == pytest.approx(0.0, abs=1e-15)
+    assert table["resultant_speed_ms"] == pytest.approx(0.0, abs=1e-14)
+    assert table["mean_speed_ms"] == 5.0
+
+
+def test_a_table_of_calms_only_has_no_direction():
+    table = run_command(
+        "wind direction", times=_hours(2), speed_ms=[0.2, 0.0], direction_deg=[0, 90]
+    ).to_dict()["result"]["tables"][0]
+
+    assert (table["count"], table["calm_count"], table["calm_share"]) == (0, 2, 1.0)
+    assert table["prevailing_sector"] is None
+    assert table["resultant_direction_deg"] is None
+
+
+def test_the_weibull_fit_leaves_the_calms_out():
+    rng = np.random.default_rng(20261207)
+    speeds = np.round(rng.weibull(2.0, 3000) * 6.0, 2).clip(0.01).tolist()
+    plain = run_command("wind speed", times=_hours(3000), speed_ms=speeds).to_dict()
+    calmer = run_command(
+        "wind speed", times=_hours(3100), speed_ms=[*speeds, *([0.0] * 100)]
+    ).to_dict()
+
+    fit = plain["result"]["tables"][0]["weibull"]
+    with_calms = calmer["result"]["tables"][0]["weibull"]
+    assert with_calms["shape_k"] == pytest.approx(fit["shape_k"], rel=1e-12)
+    assert with_calms["scale_c_ms"] == pytest.approx(fit["scale_c_ms"], rel=1e-12)
+    assert with_calms["count"] == fit["count"] == 3000
+    assert fit["shape_k"] == pytest.approx(2.0, rel=0.05)
+    assert fit["scale_c_ms"] == pytest.approx(6.0, rel=0.05)
+
+
+def test_a_table_without_two_different_speeds_has_no_weibull_fit():
+    envelope = run_command(
+        "wind speed", times=_hours(3), speed_ms=[4.0, 4.0, 0.0], by="month"
+    ).to_dict()
+
+    assert envelope["result"]["tables"][0]["weibull"] is None
+    assert [(n["code"], n["details"]) for n in envelope["notices"]] == [
+        ("weibull_not_fitted", {"by": "month", "tables": [7]})
+    ]
+
+
+def test_the_speed_statistics_of_a_table():
+    table = run_command(
+        "wind speed",
+        times=_hours(5),
+        speed_ms=[2.0, 4.0, 6.0, 8.0, 3.0],
+        gust_ms=[3.0, 6.0, 9.0, 16.0, 20.0],
+        thresholds_ms=[4.0, 8.5],
+        percentiles=[50.0, 100.0],
+        air_density_kgm3=1.0,
+    ).to_dict()["result"]["tables"][0]
+
+    assert (table["count"], table["missing"]) == (5, 0)
+    assert table["mean_ms"] == pytest.approx(4.6, rel=1e-15)
+    assert table["std_ms"] == pytest.approx(math.sqrt(5.8), rel=1e-14)
+    assert (table["max_ms"], table["max_time"]) == (8.0, "2024-07-01T03:00:00Z")
+    assert table["percentiles_ms"] == [4.0, 8.0]
+    assert table["threshold_shares"] == [0.6, 0.0]
+    # 0.5 * 1.0 * (8 + 64 + 216 + 512 + 27) / 5 = 82.7 W/m²
+    assert table["power_density_wm2"] == pytest.approx(82.7, rel=1e-14)
+    # The highest gust is beside 3 m/s; the factor takes only the mean speeds above
+    # 4 m/s, 9/6 and 16/8, not 6/4.
+    assert (table["gust_max_ms"], table["gust_max_time"]) == (
+        20.0,
+        "2024-07-01T04:00:00Z",
+    )
+    assert table["gust_factor_pairs"] == 2
+    assert table["gust_factor"] == pytest.approx((1.5 + 2.0) / 2, rel=1e-15)
+
+
+def test_the_ten_minute_export_reads_its_gusts_and_lines():
+    envelope = run_command("wind speed", input_file=TEN_MINUTES).to_dict()
+    table = envelope["result"]["tables"][0]
+
+    assert table["count"] == 288
+    assert table["gust_count"] == 288
+    assert envelope["attribution"][0].startswith("Źródło danych: Český")
+
+
+# --- the drawing --------------------------------------------------------------------
+
+
+def test_the_drawing_is_svg_with_the_providers_lines_and_the_same_bytes_twice(
+    tmp_path: Path,
+):
+    first, second = tmp_path / "a" / "rose.svg", tmp_path / "rose.svg"
+    one = _rose(input_file=TEN_MINUTES, by="month", output=str(first))
+    _rose(input_file=TEN_MINUTES, by="month", output=str(second))
+
+    data = first.read_bytes()
+    root = ElementTree.fromstring(data)
+    texts = [element.text or "" for element in root.iter(f"{SVG}text")]
+    table = one["result"]["tables"][0]
+    cells = sum(1 for row in table["shares"] for share in row if share > 0)
+    assert data == second.read_bytes()
+    assert root.tag == f"{SVG}svg"
+    assert len(root.findall(f".//{SVG}path")) == cells + MARK_PATHS
+    assert "November" in texts
+    assert any(text.startswith("Źródło danych: Český") for text in texts)
+    assert "Dane ČHMÚ zostały przetworzone" in texts
+    assert b"\r" not in data and b' id="' not in data
+    assert one["result"]["files"][0]["status"] == "written"
+
+
+def test_check_plans_the_write_and_writes_nothing(tmp_path: Path):
+    target = tmp_path / "rose.svg"
+
+    plan = _rose(input_file=COUNTED, output=str(target), check=True)
+
+    assert plan["check"] is True
+    assert plan["result"]["targets"][0]["action"] == "write"
+    assert not target.exists()
+
+
+def test_an_existing_drawing_is_replaced_only_with_force(tmp_path: Path):
+    target = tmp_path / "rose.svg"
+    target.write_text("old", encoding="utf-8")
+
+    with pytest.raises(ConflictError):
+        _rose(input_file=COUNTED, output=str(target))
+    planned = _rose(input_file=COUNTED, output=str(target), check=True)
+    replaced = _rose(input_file=COUNTED, output=str(target), force=True)
+
+    assert planned["result"]["targets"][0]["action"] == "conflict"
+    assert replaced["result"]["files"][0]["status"] == "replaced"
+    assert target.read_text(encoding="utf-8").startswith("<svg")
+
+
+def test_the_drawing_must_not_replace_the_input(tmp_path: Path):
+    copy = tmp_path / "wind.csv"
+    copy.write_bytes(Path(COUNTED).read_bytes())
+
+    with pytest.raises(InvalidParameterError):
+        _rose(input_file=str(copy), output=str(copy), force=True)
+
+    assert copy.read_bytes() == Path(COUNTED).read_bytes()
+
+
+# --- the errors -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("options", "option", "reason"),
+    [
+        (
+            {"times": ["2024-01-01T01:00Z", "2024-01-01T01:00Z"]},
+            "times",
+            "times_not_increasing",
+        ),
+        ({"speed_ms": [3.0, -0.1]}, "speed_ms", "minimum"),
+        ({"direction_deg": [10.0, 360.5]}, "direction_deg", "maximum"),
+        ({"speed_ms": [3.0]}, "speed_ms", "length_mismatch"),
+        ({"sectors": 12}, "sectors", "choice"),
+        ({"speed_column": "wind_speed"}, "speed_column", "conflict"),
+        ({"class_bounds_ms": [0.0, 3.0, 2.0]}, "class_bounds_ms", "not_increasing"),
+    ],
+    ids=[
+        "times",
+        "negative-speed",
+        "direction",
+        "length",
+        "sectors",
+        "column",
+        "bounds",
+    ],
+)
+def test_a_wrong_inline_option_is_named(options, option, reason):
+    given = {
+        "times": ["2024-01-01T00:00Z", "2024-01-01T01:00Z"],
+        "speed_ms": [3.0, 4.0],
+        "direction_deg": [10.0, 20.0],
+        **options,
+    }
+
+    with pytest.raises(InvalidParameterError) as caught:
+        _rose(**given)
+
+    assert (caught.value.details["option"], caught.value.details["reason"]) == (
+        option,
+        reason,
+    )
+
+
+def test_a_wrong_value_of_a_file_names_its_row_and_column(tmp_path: Path):
+    path = tmp_path / "wind.csv"
+    lines = Path(COUNTED).read_text(encoding="utf-8").splitlines()
+    lines[3] = lines[3].replace(",11.24,", ",400,")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    with pytest.raises(InputDataError) as caught:
+        _rose(input_file=str(path))
+
+    details = caught.value.details
+    assert (details["reason"], details["row"], details["column"]) == (
+        "out_of_range",
+        3,
+        "wind_direction [deg]",
+    )
+
+
+def test_a_period_without_a_speed_is_a_calculation_error():
+    with pytest.raises(CalculationError) as caught:
+        _rose(input_file=COUNTED, first_year=2025)
+
+    assert caught.value.details["reason"] == "no_values_in_period"
+    assert caught.value.details["available"] == [2024, 2024]
