@@ -1,0 +1,184 @@
+schema = "nogat-formula-card/1"
+name = "gust_factor"
+title = "The mean gust factor of a wind series"
+function = "meteorolog.wind.gust_factor"
+family = "statistic"
+formula_version = 1
+status = "oracle only"
+equation = "G = (1/n) sum g_i / u_i"
+latex = "G = \\frac{1}{n}\\sum_{i=1}^{n} \\frac{g_i}{u_i}"
+validation = "none: a description of the observed gustiness; WMO-No. 8 derives the roughness of the terrain from it"
+conventions = ["the pairs as given: the caller takes the strong wind cases, mean speeds above 4 m/s by default (WMO-No. 8, Chapter 5, Annex), with both values", "each pair of equal weight; a gust below its mean speed, which no instrument should give, is kept and lowers the factor"]
+assumptions = ["the gust and the mean speed of a pair belong to the same interval (10 min or 1 h)"]
+notices = []
+reference_cases = []
+constants = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+
+[properties.monotonic]
+
+[[properties.scalings]]
+name = "speeds_in_another_unit"
+
+[properties.scalings.inputs]
+speeds_ms = 1.0
+gusts_ms = 1.0
+
+[properties.scalings.outputs]
+gust_factor = 0.0
+
+[properties.scalings.tolerance]
+reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+abs = 1e-300
+
+[[properties.scalings]]
+name = "gusts_doubled"
+
+[properties.scalings.inputs]
+gusts_ms = 1.0
+
+[properties.scalings.outputs]
+gust_factor = 1.0
+
+[properties.scalings.tolerance]
+reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+abs = 1e-300
+
+[[properties.limits]]
+name = "steady_wind"
+text = "gusts equal to the mean speeds give a gust factor of 1"
+
+[[properties.limits]]
+name = "exact_sums"
+text = "G equals the mean of the ratios summed exactly in fractions, on the typical pairs, a single pair, a gust of 0 and seeded samples of up to 10,000 pairs"
+
+[[properties.symmetries]]
+name = "pairs_in_another_order"
+text = "the pairs in reverse order give the same gust factor"
+
+[properties.symmetries.tolerance]
+reason = "the same ratios summed in another order: a few ulps per level of NumPy's pairwise sum, and of 1e-300 for ratios below the smallest normal float"
+abs = 1e-300
+rel = 1e-13
+
+[[sources]]
+citation = "WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors"
+url = "https://library.wmo.int/idurl/4/68695"
+
+[[variables]]
+name = "speeds_ms"
+symbol = "u_i"
+unit = "m/s"
+kind = "real_array"
+description = "The mean speed of each interval, in the order of the gusts."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 113.2
+test_reason = "a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)"
+
+[variables.typical]
+low = 4.0
+low_inclusive = true
+high = 32.7
+high_inclusive = true
+
+[variables.typical.source]
+citation = "WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors"
+url = "https://library.wmo.int/idurl/4/68695"
+
+[[variables]]
+name = "gusts_ms"
+symbol = "g_i"
+unit = "m/s"
+kind = "real_array"
+description = "The largest gust of each interval."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = true
+test_high = 113.2
+test_reason = "a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)"
+
+[variables.typical]
+low = 4.0
+low_inclusive = true
+high = 32.7
+high_inclusive = true
+
+[variables.typical.source]
+citation = "WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground"
+url = "https://library.wmo.int/idurl/4/68695"
+
+[[constraints]]
+name = "same_length"
+class = "physical"
+text = "one gust per mean speed"
+
+[constraints.source]
+citation = "WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors"
+url = "https://library.wmo.int/idurl/4/68695"
+
+[[constraints]]
+name = "finite_ratios"
+class = "precondition"
+text = "every gust over its mean speed, and their mean, is a finite number: no mean speed vanishingly small beside its gust"
+
+[constraints.source]
+citation = "WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors"
+url = "https://library.wmo.int/idurl/4/68695"
+
+[[outputs]]
+name = "gust_factor"
+unit = "-"
+kind = "real"
+symbol = "G"
+description = "The mean ratio of the gusts to the mean speeds."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+
+[[traps]]
+name = "singular_at_bound"
+description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
+test = "range cases of speeds_ms at 0: a mean speed of 0 is refused, its ratio has no value"
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type case speeds_ms-nan: a gap is refused, the caller leaves incomplete pairs out"
+
+[[traps]]
+name = "many_small_terms"
+description = "A sum of many small terms that loses precision."
+test = "limit exact_sums: 10,000 ratios against their exact sum in fractions"
+
+[[oracles]]
+kind = "exact"
+description = "the mean of the ratios summed exactly in Python's fractions"
+test = "tests/unit/test_formulas_wind.py (limit exact_sums)"
+conventions = []

@@ -1,0 +1,159 @@
+schema = "nogat-formula-card/1"
+name = "wind_power_density"
+title = "The mean power density of the wind"
+function = "meteorolog.wind.wind_power_density"
+family = "statistic"
+formula_version = 1
+status = "oracle only"
+equation = "E = (1/2) rho (1/n) sum v_i^3"
+latex = "E = \\frac{1}{2}\\,\\rho\\,\\frac{1}{n}\\sum_{i=1}^{n} v_i^3"
+validation = "none: a moment of the observed speeds; the European Wind Atlas maps it from the stations' records"
+conventions = ["the mean of the cubes of the speeds as observed, calms (0) included, each observation of equal weight", "the air density is the caller's; 1.225 kg/m³, the standard density of the European Wind Atlas, is wind speed's default"]
+assumptions = ["the observations are of equal duration: a regular series, so the mean over observations is the mean over time"]
+notices = []
+reference_cases = []
+constraints = []
+constants = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+
+[properties.monotonic]
+air_density_kgm3 = 1
+
+[[properties.scalings]]
+name = "speeds_in_another_unit"
+
+[properties.scalings.inputs]
+speeds_ms = 1.0
+
+[properties.scalings.outputs]
+power_density_wm2 = 3.0
+
+[properties.scalings.tolerance]
+reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+abs = 1e-300
+
+[[properties.scalings]]
+name = "density_in_another_unit"
+
+[properties.scalings.inputs]
+air_density_kgm3 = 1.0
+
+[properties.scalings.outputs]
+power_density_wm2 = 1.0
+
+[properties.scalings.tolerance]
+reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+abs = 1e-300
+
+[[properties.limits]]
+name = "steady_wind"
+text = "a steady wind of 10 m/s in air of 1.225 kg/m³ carries (1/2) 1.225 1000 = 612.5 W/m²"
+
+[[properties.limits]]
+name = "calm"
+text = "calm air carries no power"
+
+[[properties.limits]]
+name = "exact_sums"
+text = "E equals eq. (5.3) with the cubes summed exactly in fractions, on the typical speeds, calms, the record gust and seeded samples of up to 10,000 speeds"
+
+[[properties.symmetries]]
+name = "speeds_in_another_order"
+text = "the speeds in reverse order give the same power density"
+
+[properties.symmetries.tolerance]
+reason = "the same cubes summed in another order: a few ulps per level of NumPy's pairwise sum, and of 1e-300 for cubes below the smallest normal float"
+abs = 1e-300
+rel = 1e-13
+
+[[sources]]
+citation = "Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde"
+access = "open"
+locator = "chapter 5, eq. (5.3) E = (1/2) rho <u^3>, the mean power density of the wind; section 6.1: the standard density 1.225 kg m^-3"
+url = "https://backend.orbit.dtu.dk/ws/portalfiles/portal/112135732/European_Wind_Atlas.pdf"
+
+[[variables]]
+name = "speeds_ms"
+symbol = "v_i"
+unit = "m/s"
+kind = "real_array"
+description = "Wind speeds, calms included, in any order."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = true
+test_high = 113.2
+test_reason = "a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)"
+
+[variables.typical]
+low = 0.0
+low_inclusive = true
+high = 32.7
+high_inclusive = true
+
+[variables.typical.source]
+citation = "WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground"
+url = "https://library.wmo.int/idurl/4/68695"
+
+[[variables]]
+name = "air_density_kgm3"
+symbol = "\\rho"
+unit = "kg/m³"
+kind = "real"
+description = "The mean density of the air."
+applicability = "unstated"
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 1.5
+test_reason = "air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air"
+
+[variables.typical]
+low = 1.225
+low_inclusive = true
+high = 1.225
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde"
+access = "open"
+locator = "chapter 5, eq. (5.3) E = (1/2) rho <u^3>, the mean power density of the wind; section 6.1: the standard density 1.225 kg m^-3"
+url = "https://backend.orbit.dtu.dk/ws/portalfiles/portal/112135732/European_Wind_Atlas.pdf"
+
+[[outputs]]
+name = "power_density_wm2"
+unit = "W/m²"
+kind = "real"
+symbol = "E"
+description = "The mean power density of the wind."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type case speeds_ms-nan: a gap is refused, the caller leaves missing speeds out"
+
+[[traps]]
+name = "many_small_terms"
+description = "A sum of many small terms that loses precision."
+test = "limit exact_sums: 10,000 cubes against their exact sum in fractions"
+
+[[oracles]]
+kind = "exact"
+description = "eq. (5.3) with the cubes summed exactly in Python's fractions"
+test = "tests/unit/test_formulas_wind.py (limit exact_sums)"
+conventions = []

@@ -1,0 +1,204 @@
+schema = "nogat-formula-card/1"
+name = "weibull_moments"
+title = "The mean speed and the mean power density of a Weibull distribution"
+function = "meteorolog.weibull.weibull_moments"
+family = "statistic"
+formula_version = 1
+status = "oracle only"
+equation = "U = c Gamma(1 + 1/k); E = (1/2) rho c^3 Gamma(1 + 3/k)"
+latex = "U = c\\,\\Gamma\\!\\left(1 + \\frac{1}{k}\\right),\\quad E = \\frac{1}{2}\\,\\rho\\,c^3\\,\\Gamma\\!\\left(1 + \\frac{3}{k}\\right)"
+validation = "none: moments of a distribution"
+conventions = ["the gamma function of Python's math module", "the air density is the caller's; 1.225 kg/m³, the standard density of the European Wind Atlas, is wind speed's default"]
+assumptions = []
+notices = []
+reference_cases = []
+constants = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+scale_c_ms = 1
+air_density_kgm3 = 1
+
+[[properties.scalings]]
+name = "speeds_in_another_unit"
+
+[properties.scalings.inputs]
+scale_c_ms = 1.0
+
+[properties.scalings.outputs]
+mean_ms = 1.0
+power_density_wm2 = 3.0
+
+[properties.scalings.tolerance]
+reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+abs = 1e-300
+
+[[properties.scalings]]
+name = "density_in_another_unit"
+
+[properties.scalings.inputs]
+air_density_kgm3 = 1.0
+
+[properties.scalings.outputs]
+power_density_wm2 = 1.0
+
+[properties.scalings.tolerance]
+reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+abs = 1e-300
+
+[[properties.limits]]
+name = "gamma_oracle"
+text = "U and E equal the equations with the gamma function at 50 digits (mpmath)"
+
+[[properties.limits]]
+name = "exponential_distribution"
+text = "k = 1 is the exponential distribution: U = c and E = 3 rho c^3"
+
+[[properties.limits]]
+name = "rayleigh_distribution"
+text = "k = 2 is the Rayleigh distribution: U = c sqrt(pi) / 2 and E = 3 sqrt(pi) rho c^3 / 8"
+
+[[sources]]
+citation = "Badger, J., Hahmann, A., Larsén, X. G., Badger, M., Kelly, M., Olsen, B. T. and Mortensen, N. G. (2015). The Global Wind Atlas: an EUDP project carried out by DTU Wind Energy. Final report, DTU Wind Energy"
+access = "open"
+locator = "section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho A^3 Gamma(1 + 3/k), rho the mean density of the air"
+url = "https://research-api.cbs.dk/ws/portalfiles/portal/96834776/GWA_64011_0347_FinalReport.pdf"
+
+[[sources]]
+citation = "Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84"
+access = "open"
+locator = "section 4.1, eqs. (4) and (5): k from the likelihood equation, solved iteratively, then c = ((1/n) sum v_i^k)^(1/k), n the nonzero speeds; eq. (3): the mean speed c Gamma(1 + 1/k)"
+url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
+
+[[sources]]
+citation = "Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde"
+access = "open"
+locator = "chapter 5, eqs. (5.3) E = (1/2) rho <u^3> and (5.4), the mean power density in terms of the Weibull parameters; section 6.1: the standard density 1.225 kg m^-3 of standard sea level pressure and 15 °C"
+url = "https://backend.orbit.dtu.dk/ws/portalfiles/portal/112135732/European_Wind_Atlas.pdf"
+
+[[variables]]
+name = "shape_k"
+symbol = "k"
+unit = "-"
+kind = "real"
+description = "The shape parameter."
+applicability = "unstated"
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 1000.0
+test_reason = "a shape of 1000 is a spread of about 0.1 % of the speeds, far narrower than any wind"
+
+[variables.typical]
+low = 2.0
+low_inclusive = true
+high = 3.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Badger, J., Hahmann, A., Larsén, X. G., Badger, M., Kelly, M., Olsen, B. T. and Mortensen, N. G. (2015). The Global Wind Atlas: an EUDP project carried out by DTU Wind Energy. Final report, DTU Wind Energy"
+access = "open"
+locator = "section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho A^3 Gamma(1 + 3/k), rho the mean density of the air"
+url = "https://research-api.cbs.dk/ws/portalfiles/portal/96834776/GWA_64011_0347_FinalReport.pdf"
+
+[[variables]]
+name = "scale_c_ms"
+symbol = "c"
+unit = "m/s"
+kind = "real"
+description = "The scale parameter."
+applicability = "unstated"
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 113.2
+test_reason = "a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)"
+
+[variables.typical]
+low = 2.0
+low_inclusive = true
+high = 10.4
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84"
+access = "open"
+locator = "Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s"
+url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
+
+[[variables]]
+name = "air_density_kgm3"
+symbol = "\\rho"
+unit = "kg/m³"
+kind = "real"
+description = "The mean density of the air."
+applicability = "unstated"
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 1.5
+test_reason = "air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air"
+
+[variables.typical]
+low = 1.225
+low_inclusive = true
+high = 1.225
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde"
+access = "open"
+locator = "chapter 5, eqs. (5.3) E = (1/2) rho <u^3> and (5.4), the mean power density in terms of the Weibull parameters; section 6.1: the standard density 1.225 kg m^-3 of standard sea level pressure and 15 °C"
+url = "https://backend.orbit.dtu.dk/ws/portalfiles/portal/112135732/European_Wind_Atlas.pdf"
+
+[[constraints]]
+name = "finite_moments"
+class = "precondition"
+text = "Gamma(1 + 3/k) and c^3 are finite: a shape not vanishingly small"
+
+[constraints.source]
+citation = "Badger, J., Hahmann, A., Larsén, X. G., Badger, M., Kelly, M., Olsen, B. T. and Mortensen, N. G. (2015). The Global Wind Atlas: an EUDP project carried out by DTU Wind Energy. Final report, DTU Wind Energy"
+access = "open"
+locator = "section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho A^3 Gamma(1 + 3/k), rho the mean density of the air"
+url = "https://research-api.cbs.dk/ws/portalfiles/portal/96834776/GWA_64011_0347_FinalReport.pdf"
+
+[[outputs]]
+name = "mean_ms"
+unit = "m/s"
+kind = "real"
+symbol = "U"
+description = "The mean speed."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = false
+
+[[outputs]]
+name = "power_density_wm2"
+unit = "W/m²"
+kind = "real"
+symbol = "E"
+description = "The mean power density."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = false
+
+[[traps]]
+name = "exp_overflow"
+description = "exp of a scaled input at its test bound."
+test = "precondition finite_moments: Gamma(1 + 3/k) overflows for k below about 0.0176"
+
+[[oracles]]
+kind = "exact"
+description = "the equations with mpmath's gamma function at 50 digits"
+test = "tests/unit/test_formulas_weibull.py (limit gamma_oracle)"
+conventions = []

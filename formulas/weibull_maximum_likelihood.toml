@@ -1,0 +1,157 @@
+schema = "nogat-formula-card/1"
+name = "weibull_maximum_likelihood"
+title = "The Weibull distribution of wind speeds by maximum likelihood"
+function = "meteorolog.weibull.weibull_maximum_likelihood"
+family = "statistic"
+formula_version = 1
+status = "referenced"
+equation = "k solves sum v_i^k ln v_i / sum v_i^k - 1/k - (1/n) sum ln v_i = 0, then c = ((1/n) sum v_i^k)^(1/k), over the n speeds v_i above zero"
+latex = "\\frac{\\sum_i v_i^k \\ln v_i}{\\sum_i v_i^k} - \\frac{1}{k} - \\frac{1}{n}\\sum_i \\ln v_i = 0,\\quad c = \\left(\\frac{1}{n}\\sum_i v_i^k\\right)^{1/k}"
+validation = "none: a fit of a distribution; Seguro and Lambert (2000) show the method recovers known Weibull distributions"
+conventions = ["speeds of zero (calms) are left out by the caller, as eq. (4) asks: the logarithm of 0 is not finite", "the root of eq. (4) by brentq between shapes found by doubling from 2^-30, to 4 machine epsilons relative; the logarithms are those of v_i / v_max"]
+assumptions = []
+notices = []
+reference_cases = ["tests/fixtures/formulas/wind-cases.json"]
+constants = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+
+[properties.monotonic]
+
+[[properties.scalings]]
+name = "speeds_in_another_unit"
+
+[properties.scalings.inputs]
+speeds_ms = 1.0
+
+[properties.scalings.outputs]
+scale_c_ms = 1.0
+
+[properties.scalings.tolerance]
+reason = "doubling every speed leaves each ratio to the largest exact, so k is the same and c doubles; a ratio below the smallest normal float takes two logarithms, each rounded"
+rel = 1e-12
+
+[[properties.limits]]
+name = "likelihood_oracle"
+text = "k and c equal the root of eq. (4) found by bisection at 50 digits and eq. (5), on Seguro and Lambert's sample, two speeds, nearly equal speeds and seeded Weibull samples"
+
+[[properties.limits]]
+name = "seguro_lambert_sample"
+text = "the 72 hourly speeds of Seguro and Lambert's Table 3 give k = 2.93 and c = 5.75 m/s"
+
+[properties.limits.source]
+citation = "Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84"
+access = "open"
+locator = "Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s"
+url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
+
+[[properties.symmetries]]
+name = "speeds_in_another_order"
+text = "the speeds in reverse order give the same distribution"
+
+[properties.symmetries.tolerance]
+reason = "sums in another order change the slope's last digits, and brentq stops within 4 machine epsilons of its root"
+rel = 1e-09
+
+[[sources]]
+citation = "Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84"
+access = "open"
+locator = "section 4.1, eqs. (4) and (5): k from the likelihood equation, solved iteratively, then c = ((1/n) sum v_i^k)^(1/k), n the nonzero speeds; eq. (3): the mean speed c Gamma(1 + 1/k)"
+url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
+
+[[variables]]
+name = "speeds_ms"
+symbol = "v_i"
+unit = "m/s"
+kind = "real_array"
+description = "Wind speeds above zero, in any order."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 2
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 113.2
+test_reason = "a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)"
+
+[variables.typical]
+low = 2.0
+low_inclusive = true
+high = 10.4
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84"
+access = "open"
+locator = "Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s"
+url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
+
+[[constraints]]
+name = "speeds_differ"
+class = "precondition"
+text = "the speeds are not all equal: equal speeds have no finite shape"
+
+[constraints.source]
+citation = "Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84"
+access = "open"
+locator = "section 4.1, eqs. (4) and (5): k from the likelihood equation, solved iteratively, then c = ((1/n) sum v_i^k)^(1/k), n the nonzero speeds; eq. (3): the mean speed c Gamma(1 + 1/k)"
+url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
+
+[[outputs]]
+name = "shape_k"
+unit = "-"
+kind = "real"
+symbol = "k"
+description = "The shape parameter."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = false
+
+[[outputs]]
+name = "scale_c_ms"
+unit = "m/s"
+kind = "real"
+symbol = "c"
+description = "The scale parameter."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = false
+
+[[traps]]
+name = "singular_at_bound"
+description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
+test = "precondition speeds_differ: equal speeds have an infinite shape"
+
+[[traps]]
+name = "exp_overflow"
+description = "exp of a scaled input at its test bound."
+test = "limit likelihood_oracle: the powers are exp(k ln(v / v_max)) <= 1, never above"
+
+[[traps]]
+name = "unbounded_iteration"
+description = "An iteration without a bounded count (root finding, fit)."
+test = "limit likelihood_oracle: nearly equal speeds, whose shape is about 1e6, are bracketed within the bounded doublings"
+
+[[traps]]
+name = "moment_cancellation"
+description = "Cancellation in moments computed as E[x^2] - E[x]^2."
+test = "limit likelihood_oracle: speeds 1e-6 apart, whose weighted and plain mean logarithms nearly cancel, against 50 digits"
+
+[[oracles]]
+kind = "algorithm"
+description = "the root of eq. (4) by bisection in mpmath at 50 digits, and eq. (5)"
+test = "tests/unit/test_formulas_weibull.py (limit likelihood_oracle)"
+conventions = []
+
+[[oracles]]
+kind = "established"
+description = "scipy.stats.weibull_min.fit with floc=0 (SciPy 1.18.1): the maximum of the likelihood found by its own optimizer"
+test = "tests/unit/test_formulas_weibull.py::test_scipy_finds_the_same_maximum"
+conventions = ["SciPy's location fixed at 0, so its fit is the two-parameter one"]
