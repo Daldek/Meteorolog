@@ -1,0 +1,88 @@
+# Changelog
+
+All notable changes to Meteorolog. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
+
+## [Unreleased]
+
+The content of the first release, `0.1.0`: the meteorological statistics cut from
+Hydrolog `0.12.0` (`cf9e0e1`) with their git history, and the wind, on the framework
+Szkarpawa `v0.3.0` and on Statystyk `v0.2.0` (step M1 of Nogat's plan
+`2026-12-06-computation-tools`;
+[ADR-001](docs/decisions/001-the-cut-from-hydrolog-and-the-wind.md)). On the inputs they
+share, its climate results equal Hydrolog `0.12.0`'s. A tool will depend on it by its
+tag, `meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.1.0` (Nogat REL-5.1).
+
+### Added
+
+- Nine commands, each with `computation_version` 1 and a result schema
+  `meteorolog-<group>-<verb>/1`, from the CLI (`meteorolog`), the MCP server
+  (`meteorolog mcp`), the REST server (`meteorolog server`, `/api/v1/<group>/<verb>`)
+  and Python (`meteorolog.run_command`):
+  - `climate precipitation`: one `index` per call: `sums` (months, half-years,
+    seasons, years, their normals and the percentage of normal), `maxima` (the largest
+    1- and n-day sums with their dates), `days` (days at or above `thresholds_mm`),
+    `intensity` (SDII), `heavy` (R95pTOT, R99pTOT), `seasonality` (the regime of the
+    normals, PCI, SI);
+  - `climate spells`: dry or wet spells, the longest and the counts of each year, the
+    distribution of their lengths;
+  - `climate spi`: the SPI of 1 to 48 months and the precipitation of months and years
+    in % of normal with its class (Kaczorowska; the monthly limits of Tomaszewska);
+  - `climate temperature`: one `index` per call: `means` (with normals, anomalies and
+    extremes), `days` (frost, freeze-thaw, ice, summer, hot days, tropical nights),
+    `degree_days` (growing, heating), `range` (the mean daily range);
+  - `climate snow`: the snow cover of each winter (August to July): days, largest
+    depth, first and last day, fresh snow, `short_months`;
+  - `climate hydrothermal`: Sielianinov's coefficient of April to September and of its
+    days above 10 °C, with the classes of Skowera and Puła;
+  - `wind rose`: the shares of the observations by direction sector (8, 16 or 36) and
+    speed class (by default the Beaufort scale of WMO-No. 8), calms below `calm_ms`
+    (0.5 m/s) apart, the prevailing sector; with `output` the rose drawn as SVG, one
+    per table, in the Nogat kit's colours with the data's attribution;
+  - `wind speed`: count, missing, mean, standard deviation, minimum and maximum with
+    its time, percentiles, the shares at or above thresholds, the mean power density,
+    the Weibull fit by maximum likelihood (shape, scale, its mean and power density),
+    and with gusts the largest gust and the mean gust factor;
+  - `wind direction`: the prevailing direction, the speed-weighted resultant wind
+    with its steadiness, and the unit-vector mean direction with its mean resultant
+    length;
+  - the `wind` commands give one table for the period, or per year, season or month
+    (`by`), from inline `times` with `speed_ms` and `direction_deg` (`wind rose`,
+    `wind direction`) or `gust_ms` (`wind speed`), or from Obserwator's hourly or
+    10-minute export (`input_file`); the notices `groups_left_out` and
+    `weibull_not_fitted`.
+- The framework's commands `config show` and `commands list|schema|guide|batch`, the
+  envelope `meteorolog-result/1`, the error document `meteorolog-error/1` and the
+  settings `METEOROLOG_*` (Szkarpawa).
+- The Python modules `meteorolog.precipitation`, `spells`, `spi`, `temperature`,
+  `snow`, `hydrothermal`, `seasonality_index` (Walsh and Lawler's index), `wind`,
+  `weibull` (the maximum-likelihood fit and the moments), `operations` (one function
+  per command) and `catalog.inputs`.
+- Inputs: values inline, CSV and JSON tables (Obserwator's daily and sub-daily exports
+  load unchanged), `hydrolog-series/1` alone or in a `nogat-handoff/1`; the providers'
+  lines of an input carried into the envelope.
+- The reference corpus `tests/reference/<group>/<verb>.json`, which guards the
+  computation versions (`szkarpawa.testing.corpus`, Nogat CMP-2.9), checked on Linux
+  on OpenBLAS's Haswell kernels; the cases of the Weibull fit are flagged `iterative`
+  (compared within 1e-6, the others within 1e-12).
+- `AGENTS.md`, `llms.txt` and the block for a consumer's `AGENTS.md`, generated from
+  the catalog (`meteorolog commands guide`).
+
+### Changed (from Hydrolog `0.12.0`)
+
+- Command names (by the precedent of the Nogat plan's question 4): `meteo
+  precipitation` → `climate precipitation`, `meteo spells` → `climate spells`, `meteo
+  spi` → `climate spi`, `meteo temperature` → `climate temperature`, `meteo snow` →
+  `climate snow`, `meteo hydrothermal` → `climate hydrothermal`; the operation ids
+  (`meteorolog_climate_<verb>`), the operations (`climate_precipitation`, ...,
+  `climate_hydrothermal`), the result schemas (`hydrolog-meteo-precipitation/1` →
+  `meteorolog-climate-precipitation/1`, ...) and the routes follow. Meteorolog has no
+  alias of the former names; Hydrolog maps `hydrolog meteo <verb>` to them through
+  `0.14.x`.
+- `hydrolog.statistics.meteo_<x>` is `meteorolog.<x>`, `hydrolog.statistics._climate`
+  is `meteorolog._climate`, and the seasonality index of `hydrolog.statistics.regime`
+  is `meteorolog.seasonality_index`; the run logic of the spells is Statystyk's
+  (`statystyk.events`).
+- Errors are Szkarpawa's classes (`meteorolog.SzkarpawaError` for `HydrologError`),
+  with the same codes, exit codes and details.

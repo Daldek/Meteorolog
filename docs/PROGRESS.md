@@ -1,0 +1,41 @@
+# Meteorolog: progress
+
+Version `0.1.0` is in preparation on `develop`, not yet released. Repository
+`https://github.com/Daldek/Meteorolog`; tools will pin
+`git+https://github.com/Daldek/Meteorolog@v0.1.0` (REL-5.1). Step M1 of Nogat's plan
+`docs/plans/2026-12-06-computation-tools.md` (with its design W1, the wind, requested by
+the author on 2026-12-07), approved by Fable on 2026-12-06 (delegated by the author);
+the command names follow the precedent of the plan's question 4
+([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)).
+
+## Status
+
+| Component | State | Note |
+|---|---|---|
+| The cut from Hydrolog `0.12.0` | done | `git filter-repo` from `v0.12.0` (`cf9e0e1`), 159 commits of history; `a304f49` the first own commit, renames only |
+| Port to Szkarpawa and Statystyk | done | `meteorolog.tool.TOOL` on Szkarpawa `v0.3.0`; the spells' run logic from `statystyk.events`; Statystyk pinned at `v0.2.0` (`statystyk.directions`) |
+| Six `climate` commands | done | `climate precipitation`, `spells`, `spi`, `temperature`, `snow`, `hydrothermal`, `computation_version` 1 each |
+| Three `wind` commands (W1) | done | `wind rose` (with its SVG), `wind speed` (with `meteorolog.weibull`), `wind direction`, `computation_version` 1 each; fixtures: a synthetic hourly series, two days of ČHMÚ's 10-minute data (CC BY 4.0), a hand-counted rose |
+| Reference corpus (C2) | done | `tests/reference/<group>/<verb>.json`, 87 cases (the catalog examples and branch cases), recorded on Linux on the Haswell kernels; the 9 `wind speed` cases that fit Weibull flagged `iterative` |
+| Equality with Hydrolog `0.12.0` | done | the 20 catalog examples of Hydrolog's `meteo` commands and 32 branch cases, run by both programs: 52 of 52 equal (ADR-001) |
+| Tests | done | Hydrolog's tests of the moved code adapted; the wind's unit tests; the contract tests (catalog, guides, formulas, result schemas, doctests, corpus) |
+| Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, the nine result schemas, each from its generator |
+| Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001 and the inherited records), CHANGELOG, CLAUDE, the guide's texts and templates |
+| Gate and CI | done | `scripts/gate.sh`; CI on Ubuntu, macOS and Windows |
+
+## Next
+
+- [ ] M1: release `0.1.0` (`main`, the tag `v0.1.0`).
+- [ ] H1 (Hydrolog `0.14.0`): `hydrolog meteo <verb>` for the six commands become
+  aliases with the notice `deprecated` through `0.14.x`, removed in `0.15.0` with
+  Hydrolog's dependency on Meteorolog.
+- [ ] O1 (Obserwator): its registry calls `meteorolog climate ...` and fingerprints
+  results by `(program, command, computation_version)` (C3).
+- [ ] O-w (Obserwator): the hourly IMGW-PIB synop series (wind speed, direction,
+  gusts) from `pl.imgw.meteo_synop_terms`.
+- [ ] O3 (Obserwator): the wind rose on the meteorological stations' cards.
+- [ ] R1 (Retman, Latarnik): the routes of Meteorolog.
+
+## Open questions
+
+- None of Meteorolog's own.
