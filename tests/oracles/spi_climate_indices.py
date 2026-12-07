@@ -3,14 +3,14 @@
 climate_indices (J. Adams, BSD-3-Clause) fits a gamma distribution to the k-month sums
 of each calendar month by Thom's estimates, takes the probability of a zero sum as the
 share of zero sums (``zero_handling`` "classic", H(0) = q) and holds the SPI within
--3.09 and 3.09: the conventions of Hydrolog's specs ``spi_gamma_fit`` and ``spi``. Its
+-3.09 and 3.09: the conventions of Meteorolog's specs ``spi_gamma_fit`` and ``spi``. Its
 input here is the monthly sums of the daily precipitation of
 ``tests/fixtures/warszawa_okecie_1991_2020.csv.gz`` (every day has a value), with the
 calibration 1991-2020, which is the whole record, so the two programs see the same
 sums (climate_indices lets the sums of a calibration that starts after the record's
-first month reach before it; Hydrolog keeps them within the reference period).
+first month reach before it; Meteorolog keeps them within the reference period).
 
-The script imports no Hydrolog. Run it once from the repository's root in an
+The script imports no Meteorolog. Run it once from the repository's root in an
 environment that has climate_indices 3.2.0, for example::
 
     uv run --no-project --with climate-indices==3.2.0 python \

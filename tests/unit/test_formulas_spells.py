@@ -2,17 +2,14 @@
 
 Range, type and property tests are generated from the spec (CMP-6.5); the limits hold
 the oracle that counts the spells day by day (CMP-6.2). The function is given to the
-assertions through :func:`as_standard` (ADR-0050, point 3).
+assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 import numpy as np
 import pytest
 from hypothesis import given
-
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     assert_limits,
@@ -23,10 +20,11 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics import precipitation_spells
-from hydrolog.statistics.meteo_spells import SPELL_LENGTHS, spell_lengths
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from ._formula_checks import as_standard
+from meteorolog.spells import SPELL_LENGTHS, precipitation_spells, spell_lengths
+from meteorolog.tool import TOOL
+
 from ._warszawa import DATES, P
 
 pytestmark = pytest.mark.formula
@@ -95,8 +93,8 @@ def test_the_spells_of_warszawa_hold_its_dry_days():
 
 
 def test_the_series_records_the_version_of_its_formula():
-    envelope = run_command(
-        "meteo spells",
+    envelope = TOOL.run_command(
+        "climate spells",
         {
             "dates": [str(day) for day in DATES[:366]],
             "precipitation_mm": P[:366].tolist(),

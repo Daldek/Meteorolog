@@ -1,4 +1,4 @@
-"""Meteorological statistics (``meteo`` group; plan 2026-11-13, D12).
+"""Meteorological statistics (``climate`` group; plan 2026-11-13, D12).
 
 Hand-computed sequences for each index, the WMO-No. 1203 rules on missing days, and
 the ETCCDI counts of the fixture year 2021 (Zhang et al., 2011) counted directly from
@@ -11,11 +11,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from szkarpawa.exceptions import CalculationError, InputDataError, InvalidParameterError
 
-from hydrolog.catalog import get_command, run_command, validate_command
-from hydrolog.exceptions import CalculationError, InputDataError, InvalidParameterError
-from hydrolog.statistics import precipitation_spells, precipitation_sums
-from hydrolog.statistics.meteo_snow import snow_cover
+from meteorolog.precipitation import precipitation_sums
+from meteorolog.snow import snow_cover
+from meteorolog.spells import precipitation_spells
+from meteorolog.tool import TOOL
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 
@@ -26,7 +27,7 @@ def _days(first: str, count: int) -> list[str]:
 
 
 def _result(command: str, **options) -> dict:
-    return run_command(command, options).to_dict()["result"]
+    return TOOL.run_command(command, options).to_dict()["result"]
 
 
 def _rows(year: int) -> list[dict[str, str]]:
@@ -72,7 +73,7 @@ class TestMonthlyRulesOfWmo1203:
         dates = _days("2001-04-01", 30)
         wet = [5.0 if day % 2 else 0.0 for day in range(30)]  # 15 wet days
         result = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="days",
             dates=dates[3:],  # three absent days: 27 known, 14 of them wet
             precipitation_mm=wet[3:],
@@ -80,21 +81,21 @@ class TestMonthlyRulesOfWmo1203:
         assert result["years"][0]["months"][3]["days"][0] == pytest.approx(14 / 27 * 30)
         many = wet.copy()
         many[0:11] = [math.nan] * 11
-        days = run_command(
-            "meteo precipitation",
+        days = TOOL.run_command(
+            "climate precipitation",
             {"index": "days", "dates": dates[11:], "precipitation_mm": many[11:]},
         ).to_dict()["result"]
         assert days["years"][0]["months"][3]["days"][0] is None
 
 
 class TestPrecipitationIndices:
-    """Hand-computed sequences of the indices of ``meteo precipitation``."""
+    """Hand-computed sequences of the indices of ``climate precipitation``."""
 
     def test_the_normal_needs_eighty_percent_of_the_years_of_each_month(self):
         every = _days("2001-01-01", 1826)  # 2001-2005, 2004 a leap year
         dates = [day for n, day in enumerate(every) if n != 400]  # 2002-02-05 absent
         result = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="sums",
             dates=dates,
             precipitation_mm=[1.0] * len(dates),
@@ -103,8 +104,8 @@ class TestPrecipitationIndices:
         assert result["period"]["normal_years"] == 4
         # 2002-02-05 and 2003-02-05 absent: February has sums in 3 of 5 years
         dates = [day for n, day in enumerate(every) if n not in (400, 765)]
-        output = run_command(
-            "meteo precipitation",
+        output = TOOL.run_command(
+            "climate precipitation",
             {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * len(dates)},
         )
         assert output.result.period.months[1].normal_mm is None
@@ -122,8 +123,8 @@ class TestPrecipitationIndices:
         """
         every = _days("2001-01-01", 1826)
         dates = [day for n, day in enumerate(every) if n not in (400, 800)]
-        output = run_command(
-            "meteo precipitation",
+        output = TOOL.run_command(
+            "climate precipitation",
             {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * len(dates)},
         )
         period = output.result.period
@@ -138,7 +139,7 @@ class TestPrecipitationIndices:
         values = [0.0] * 365
         values[100], values[101], values[200] = 20.0, 15.0, 30.0
         result = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="maxima",
             dates=dates,
             precipitation_mm=values,
@@ -158,7 +159,7 @@ class TestPrecipitationIndices:
         for day in range(0, 360, 3):
             values[day] = float(day % 40) + 1.0  # 120 wet days of 1 to 40 mm
         days = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="days",
             dates=dates,
             precipitation_mm=values,
@@ -171,14 +172,14 @@ class TestPrecipitationIndices:
             float(sum(v >= 20 for v in wet)),
         ]
         intensity = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="intensity",
             dates=dates,
             precipitation_mm=values,
         )["years"][0]
         assert intensity["sdii_mm"] == pytest.approx(sum(wet) / len(wet))
         heavy = _result(
-            "meteo precipitation", index="heavy", dates=dates, precipitation_mm=values
+            "climate precipitation", index="heavy", dates=dates, precipitation_mm=values
         )
         p95 = heavy["period"]["thresholds_mm"][0]
         ranked = sorted(wet)
@@ -193,7 +194,7 @@ class TestPrecipitationIndices:
 
 
 class TestSpells:
-    """The run logic of ``stats threshold-events`` on dry and wet days."""
+    """The run logic of Statystyk's ``series threshold-events`` on dry and wet days."""
 
     def test_spells_end_at_a_wet_day_and_at_a_missing_one(self):
         values = [0.0, 0.0, 5.0, 0.0, 0.0, 0.0, math.nan, 0.0, 2.0]
@@ -216,7 +217,7 @@ class TestTemperatureSnowHydrothermal:
         tmean = [10.0] * 365
         tmean[0], tmean[1] = 16.0, 15.0  # no heating on 16 °C, 3 on 15 °C
         year = _result(
-            "meteo temperature", index="degree_days", dates=dates, tmean_c=tmean
+            "climate temperature", index="degree_days", dates=dates, tmean_c=tmean
         )["years"][0]
         assert year["heating_degree_days"] == pytest.approx(3.0 + 363 * 8.0)
         assert year["growing_degree_days"] == pytest.approx(11.0 + 10.0 + 363 * 5.0)
@@ -226,7 +227,7 @@ class TestTemperatureSnowHydrothermal:
         depth = [0.0] * 365
         depth[87] = 3.0  # 27 October 2020
         depth[180] = 12.0  # 28 January 2021
-        winter = _result("meteo snow", dates=dates, snow_cover_cm=depth)["years"][0]
+        winter = _result("climate snow", dates=dates, snow_cover_cm=depth)["years"][0]
         assert winter["year"] == 2021
         assert (winter["first_date"], winter["last_date"]) == (
             "2020-10-27",
@@ -276,7 +277,7 @@ class TestTemperatureSnowHydrothermal:
         rain = [0.0] * 365
         rain[120:151] = [2.0] * 31  # May: 62 mm at 12 °C
         year = _result(
-            "meteo hydrothermal", dates=dates, precipitation_mm=rain, tmean_c=tmean
+            "climate hydrothermal", dates=dates, precipitation_mm=rain, tmean_c=tmean
         )["years"][0]
         may = year["months"][1]
         assert may["coefficient"] == pytest.approx(10 * 62 / (12 * 31))
@@ -293,7 +294,7 @@ class TestEtccdiCountsOfTheFixtureYear:
         assert len(rows) == 365
         tmax, tmin = _numbers(rows, "Tmax [degC]"), _numbers(rows, "Tmin [degC]")
         rain = _numbers(rows, "P [mm]")
-        days = _result("meteo temperature", index="days", input_file=str(FIXTURE))[
+        days = _result("climate temperature", index="days", input_file=str(FIXTURE))[
             "years"
         ]
         year = next(row for row in days if row["year"] == 2021)
@@ -307,7 +308,7 @@ class TestEtccdiCountsOfTheFixtureYear:
         assert year["hot_days"] == sum(t > 30 for t in tmax)
         assert year["tropical_nights"] == sum(t > 20 for t in tmin)  # TR
         counts = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="days",
             input_file=str(FIXTURE),
             thresholds_mm=[10, 20],
@@ -318,7 +319,7 @@ class TestEtccdiCountsOfTheFixtureYear:
         ]
         wet = [p for p in rain if p >= 1.0]
         intensity = _result(
-            "meteo precipitation", index="intensity", input_file=str(FIXTURE)
+            "climate precipitation", index="intensity", input_file=str(FIXTURE)
         )["years"]
         mine = next(r for r in intensity if r["year"] == 2021)
         assert mine["wet_day_total_mm"] == pytest.approx(sum(wet))  # PRCPTOT
@@ -335,7 +336,7 @@ class TestEtccdiCountsOfTheFixtureYear:
             ("dry", [p < 1 for p in rain]),
             ("wet", [p >= 1 for p in rain]),
         ):
-            spells = _result("meteo spells", input_file=str(FIXTURE), kind=kind)[
+            spells = _result("climate spells", input_file=str(FIXTURE), kind=kind)[
                 "years"
             ]
             assert next(r for r in spells if r["year"] == 2021)[
@@ -343,7 +344,7 @@ class TestEtccdiCountsOfTheFixtureYear:
             ] == longest(flags)  # CDD, CWD (no spell of 2021 crosses its ends)
 
     def test_r95ptot_with_the_percentile_of_the_period(self):
-        heavy = _result("meteo precipitation", index="heavy", input_file=str(FIXTURE))
+        heavy = _result("climate precipitation", index="heavy", input_file=str(FIXTURE))
         p95 = heavy["period"]["thresholds_mm"][0]
         rain = _numbers(_rows(2021), "P [mm]")
         wet = sum(p for p in rain if p >= 1)
@@ -364,12 +365,12 @@ class TestYearsWithoutValuesAtTheEnds:
     FIRST, LAST = 2000, 2002
     """The years with values."""
     COMMANDS: tuple[tuple[str, dict[str, str]], ...] = (
-        ("meteo precipitation", {"index": "sums"}),
-        ("meteo spells", {}),
-        ("meteo spi", {}),
-        ("meteo temperature", {"index": "means"}),
-        ("meteo snow", {}),
-        ("meteo hydrothermal", {}),
+        ("climate precipitation", {"index": "sums"}),
+        ("climate spells", {}),
+        ("climate spi", {}),
+        ("climate temperature", {"index": "means"}),
+        ("climate snow", {}),
+        ("climate hydrothermal", {}),
     )
 
     def _export(self, path: Path, first: str, last: str) -> str:
@@ -429,15 +430,15 @@ class TestErrors:
             "date,P [mm]\n2001-01-01,1.0\n2001-01-02,-2.0\n", encoding="utf-8"
         )
         with pytest.raises(InputDataError) as caught:
-            run_command(
-                "meteo precipitation", {"index": "sums", "input_file": str(path)}
+            TOOL.run_command(
+                "climate precipitation", {"index": "sums", "input_file": str(path)}
             )
         assert caught.value.details["reason"] == "negative_value"
 
     def test_too_few_wet_days_for_percentiles(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
-                "meteo precipitation",
+            TOOL.run_command(
+                "climate precipitation",
                 {
                     "index": "heavy",
                     "dates": _days("2001-01-01", 30),
@@ -451,8 +452,8 @@ class TestErrors:
         """The declared range is the code's open interval (0, 100): the catalog
         refuses 100 before the operation runs (research meteo-indices §26)."""
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
-                "meteo precipitation",
+            TOOL.run_command(
+                "climate precipitation",
                 {
                     "index": "heavy",
                     "dates": _days("2001-01-01", 30),
@@ -468,28 +469,28 @@ class TestErrors:
         assert caught.value.details["index"] == len(percentiles) - 1
 
     def test_a_percentile_below_100_passes_the_catalog(self):
-        command = get_command("meteo precipitation")
-        options = validate_command(
+        command = TOOL.get_command("climate precipitation")
+        options = TOOL.validate_command(
             command,
             {"index": "heavy", "input_file": str(FIXTURE), "percentiles": [99.9]},
         )
         assert options["percentiles"] == [99.9]
-        schema = command.option("percentiles").json_schema()
+        schema = command.option("percentiles").json_schema(tool=TOOL.name)
         assert schema["items"]["exclusiveMaximum"] == 100
         assert "maximum" not in schema["items"]
 
     def test_a_period_without_values(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
-                "meteo spells",
+            TOOL.run_command(
+                "climate spells",
                 {"input_file": str(FIXTURE), "first_year": 1990, "last_year": 1991},
             )
         assert caught.value.details["reason"] == "no_values_in_period"
 
     def test_range_needs_both_extremes(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
-                "meteo temperature",
+            TOOL.run_command(
+                "climate temperature",
                 {"index": "range", "dates": ["2001-01-01"], "tmax_c": [3.0]},
             )
         assert caught.value.details["option"] == "tmin_c"

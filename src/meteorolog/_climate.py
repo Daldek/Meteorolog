@@ -59,9 +59,8 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 YearType = Literal["calendar", "hydrological"]
 YEAR_TYPES: tuple[str, ...] = ("calendar", "hydrological")
@@ -1097,7 +1096,7 @@ _MISSING = _wmo(
 TIER_B: Final = (
     TierBSpec(
         name="wmo_monthly_mean",
-        function="hydrolog.statistics._climate.monthly_means",
+        function="meteorolog._climate.monthly_means",
         definition="the mean of the daily values of a month with fewer than 11 missing "
         "days and fewer than 5 missing in a row, and at least one value",
         convention="a day of the grid without a date counts as missing",
@@ -1113,7 +1112,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="wmo_monthly_count",
-        function="hydrolog.statistics._climate.monthly_counts",
+        function="meteorolog._climate.monthly_counts",
         definition="the days of an event in a month whose mean could be calculated, "
         "scaled to the days of the month: the events over the days with a value times "
         "the days of the month",
@@ -1123,14 +1122,14 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="wmo_monthly_sum",
-        function="hydrolog.statistics._climate.monthly_totals",
+        function="meteorolog._climate.monthly_totals",
         definition="the sum of the daily values of a month with every day",
         convention="no sum of a month with a missing day",
         source=_wmo("sections 4.3.1 (c) and 4.4.1 (c), pp. 5-8"),
     ),
     TierBSpec(
         name="accumulated_totals",
-        function="hydrolog.statistics._climate.monthly_precipitation",
+        function="meteorolog._climate.monthly_precipitation",
         definition="a total flagged as accumulated stands for the missing days just "
         "before it when, with its own day, they are fewer than 5; a month's sum takes "
         "such totals when fewer than 11 of its days are covered by them",
@@ -1143,7 +1142,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="wmo_normal",
-        function="hydrolog.statistics._climate.normal",
+        function="meteorolog._climate.normal",
         definition="the normal of a calendar month: the mean of its values in the "
         "years of the reference period with one, when they are at least 80 % of its "
         "years",
@@ -1162,7 +1161,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="multimonth_normal",
-        function="hydrolog.statistics._climate.multimonth_normal",
+        function="meteorolog._climate.multimonth_normal",
         definition="the normal of a year, half-year or season: the sum of the normals "
         "of its months for a sum or a count, their mean for a mean",
         convention="from the monthly normals, not from the annual values (WMO-No. "
@@ -1171,7 +1170,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="block_extreme",
-        function="hydrolog.statistics._climate.block_extreme",
+        function="meteorolog._climate.block_extreme",
         definition="the extreme of a month from the days that have a value, with the "
         "first date it occurs",
         convention="an annual extreme of a statistic that needs every day is taken by "
@@ -1180,7 +1179,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="rounded_sums",
-        function="hydrolog.statistics._climate.round_sums",
+        function="meteorolog._climate.round_sums",
         definition="every sum of daily precipitation rounded to 1e-6 mm",
         convention="0.1-mm data summed in binary depend on the order of the additions; "
         "rounded, sums equal in decimal are equal numbers (ties of the Mann-Kendall "
@@ -1195,7 +1194,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="years_of_a_series",
-        function="hydrolog.statistics._climate.year_of",
+        function="meteorolog._climate.year_of",
         definition="the calendar year (January - December), the Polish hydrological "
         "year (November - October) named after the year it ends, or the snow season "
         "(August - July) named after the year it ends",

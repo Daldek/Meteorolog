@@ -1,72 +1,39 @@
 """The lines that the data providers' terms require on every product (Nogat DEV §20).
 
-Hydrolog computes with data of IMGW-PIB, ČHMÚ and ISRIC: the PMAXTP depth that ``precip
-pmaxtp`` fetches, the station series that Obserwator exports or Archiwista hands off,
-and the SoilGrids rasters that Kartograf downloads for ``soil hsg``. Their terms bind
-every product made with the data, so a result, a file Hydrolog writes and every view of
-the GUI carry, verbatim, the lines below (Nogat's standard, DEV-20.1 to DEV-20.10,
-decisions ECO-060, ECO-065 and ECO-068). This module is their one source in Hydrolog.
+Meteorolog computes with the station series that Obserwator exports or Archiwista hands
+off, data of IMGW-PIB and ČHMÚ whose terms bind every product made with them, so a
+result carries, verbatim, the lines below (Nogat's standard, DEV-20.1 to DEV-20.10,
+decisions ECO-060, ECO-065 and ECO-068). The table is Hydrolog's (cut from Hydrolog
+0.12.0's ``hydrolog._attribution``), so a product of either tool from the same data
+carries the same lines.
 
-Attribution lines, in the order of DEV-20.4:
+Meteorolog processes every input it computes with, so a product always has the
+processed line of its provider: :class:`Attribution` turns the providers found in an
+input into their complete lines, in the order of DEV-20.4 (S, P of IMGW-PIB; PS, PP, M
+of PMAXTP; C, CP of ČHMÚ; G of GUGiK; SG of SoilGrids), and the terms lines in the
+order of DEV-20.7 (RD, RH, RK). It recognises the lines it knows (a final full stop and
+the surrounding blanks ignored; a ČHMÚ credit by its beginning) and carries any other
+line verbatim, after the known ones, so no producer's line is ever dropped. The lines
+Nogat retired (ECO-065) are read as what they stood for.
 
-* :data:`IMGW_SOURCE` (S) and :data:`IMGW_PROCESSED` (P): data of
-  danepubliczne.imgw.pl (archives, station series) and of hydro.imgw.pl; §5 ust. 3 and 4
-  of the IMGW-PIB terms;
-* :data:`PMAXTP_SOURCE` (PS), :data:`PMAXTP_PROCESSED` (PP) and the monograph
-  :data:`PMAXTP_MONOGRAPH` (M): data of the PMAXTP project, whose own terms replace S
-  and P (ust. 1 and 2);
-* :data:`CHMU_SOURCE` (C) and :data:`CHMU_PROCESSED` (CP): ČHMÚ open data under CC BY
-  4.0, whose §3(a)(1) asks for the creator, the address, the licence with its link and
-  the fact of a modification, stated once and never how (ECO-071);
-* :data:`SOILGRIDS_SOURCE` (SG): ISRIC SoilGrids under CC BY 4.0 (DEV-20.10); a line of
-  GUGiK (G), which Hydrolog does not write, keeps its place before it.
-
-The terms lines (DEV-20.7), a link to each terms that apply, in their order:
-:data:`TERMS_DANEPUBLICZNE` (RD), :data:`TERMS_HYDRO` (RH), :data:`TERMS_PMAXTP` (RK);
-none for ČHMÚ and ISRIC, whose C and SG link their licence. No product restates the
-terms (ECO-065).
-
-Hydrolog processes every input it computes with, so a product always has the processed
-line of its provider: :class:`Attribution` turns the providers found in an input into
-their complete lines. It recognises the lines it knows (a final full stop and the
-surrounding blanks ignored; a ČHMÚ credit by its beginning, whatever its producer's
-wording after it) and carries any other line verbatim, after the known ones, so no
-producer's line is ever dropped. The lines Nogat retired (ECO-065) are read as what they
-stood for, so an input or an ``ATTRIBUTION.txt`` written before gives the current lines:
-the line of hydro.imgw.pl (H) names its provider, the old „Regulamin: <address>” of a
-known terms becomes its new line, and IMGW-PIB's summary of its terms (N) and any other
-„Regulamin: …” line are dropped. A CP that said how the data were processed („Dane ČHMÚ
-zostały przetworzone (…)”, whatever the words in parentheses: Obserwator's, Hydrolog's
-own) is the CP of today (ECO-071, DEV-20.4), so it is written once.
-
-A command collects the lines of its run: :func:`~hydrolog.catalog.run_command` opens
-:func:`collecting`, the readers of input files :func:`cite` the lines a file carries
-(the CSV columns ``attribution`` and ``terms_notice``, the ``attribution_source`` and
-``attribution_processed`` of a file of Obserwator 3.0.x or older, the fields
-``attribution`` and ``terms_notice`` of a JSON document, a Kartograf raster's sidecar
-``<file>.meta.json`` or its SoilGrids name, :func:`lines_of_kartograf`), an operation
-cites its option ``attribution`` and the lines of its own source, a writing operation
-puts :func:`current` into its files, and the envelope gets the fields ``attribution``
-and ``terms_notice``.
-
-The module is a leaf (standard library only), so the catalog, the readers and the
-operations import it without cycles.
+The tool declares :meth:`Attribution.from_lines` as its ``attribution``
+(:attr:`szkarpawa.Tool.attribution`): Szkarpawa collects the lines of a run with it,
+the readers of input files and the operations :func:`szkarpawa.cite` the lines they
+meet (:func:`lines_of_columns`, :func:`lines_of_document`, the option
+``attribution``), and the envelope gets the fields ``attribution`` and
+``terms_notice``. The module is a leaf (standard library and Szkarpawa's protocol).
 """
 
 from __future__ import annotations
 
-import contextlib
-import contextvars
-import json
-import os
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import dataclass
 from typing import Final, Literal, get_args
 
+from szkarpawa import AttributionLike
+
 __all__ = [
-    "ATTRIBUTION_FILE",
     "ATTRIBUTION_COLUMN",
     "CHMU_PROCESSED",
     "CHMU_SOURCE",
@@ -78,29 +45,19 @@ __all__ = [
     "PMAXTP_SOURCE",
     "PMAXTP_TERMS_URL",
     "PROVIDERS",
-    "SIDECAR_SUFFIX",
     "SOILGRIDS_SOURCE",
     "TERMS_COLUMN",
     "TERMS_DANEPUBLICZNE",
     "TERMS_HYDRO",
     "TERMS_PMAXTP",
     "Attribution",
-    "Collector",
     "Provider",
-    "attribution_text",
-    "cite",
-    "collecting",
-    "csv_with_attribution",
-    "current",
     "lines_of_columns",
     "lines_of_document",
-    "lines_of_kartograf",
-    "provider_lines",
-    "retired_lines",
 ]
 
 Provider = Literal["imgw", "imgw_hydro", "pmaxtp", "chmu", "soilgrids"]
-"""A provider whose terms Hydrolog knows: IMGW-PIB's public data
+"""A provider whose terms Meteorolog knows: IMGW-PIB's public data
 (danepubliczne.imgw.pl), its hydrological service (hydro.imgw.pl), the PMAXTP project,
 ČHMÚ's open data, ISRIC's SoilGrids."""
 PROVIDERS: Final[tuple[str, ...]] = get_args(Provider)
@@ -152,9 +109,6 @@ TERMS_PMAXTP: Final = f"Regulamin danych PMAXTP: {_PMAXTP_PAGE}"
 PMAXTP_TERMS_URL: Final = _PMAXTP_PAGE
 """The page of PMAXTP whose dialog holds its terms."""
 
-ATTRIBUTION_FILE: Final = "ATTRIBUTION.txt"
-"""The file of the lines beside files without a place of their own (DEV-20.5): at the
-root of an output directory."""
 ATTRIBUTION_COLUMN: Final = "attribution"
 """The CSV column of the attribution lines (DEV-20.5)."""
 TERMS_COLUMN: Final = "terms_notice"
@@ -165,20 +119,13 @@ _SOURCE_COLUMNS: Final = ("attribution_source", "attribution_processed")
 its earlier exports exist."""
 CSV_COLUMNS: Final = (ATTRIBUTION_COLUMN, TERMS_COLUMN, *_SOURCE_COLUMNS)
 """Every column that holds lines, not data."""
-SIDECAR_SUFFIX: Final = ".meta.json"
-"""The suffix of Kartograf's sidecar beside a data file (``kartograf-meta/1``)."""
-_SOILGRIDS_DATASET: Final = "global.isric.soilgrids"
-"""The ``dataset`` of a Kartograf sidecar of SoilGrids."""
-_SOILGRIDS_SEGMENT: Final = "global_soilgrids_"
-"""How Kartograf's directory of a SoilGrids file begins, in its store and in a plain
-``--output-dir`` (``soil/global_soilgrids_<property>_<depth>_<stat>/``)."""
 
 _CHMU_CREDIT: Final = "Źródło danych: Český hydrometeorologický ústav (ČHMÚ)"
 """How every ČHMÚ credit begins, whatever its producer wrote after it."""
 _OLD_CHMU_PROCESSED: Final = re.compile(r"Dane ČHMÚ zostały przetworzone \(.*\)")
 """CP before ECO-071, which said in parentheses how the data were processed."""
 _GUGIK_CREDIT: Final = "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK"
-"""How every GUGiK credit (G) begins; Hydrolog carries it, before SG (DEV-20.4)."""
+"""How every GUGiK credit (G) begins; it is carried before SG (DEV-20.4)."""
 _TERMS_LINE: Final = re.compile(r"Regulamin [^:]+: \S")
 """The form of every terms line, „Regulamin <whose terms>: <address>” (DEV §20)."""
 _RETIRED_TERMS_PREFIX: Final = "Regulamin: "
@@ -286,12 +233,12 @@ class Attribution:
     providers : frozenset of str
         The providers (:data:`Provider`) whose data the product holds.
     other_lines : tuple of str
-        Attribution lines Hydrolog does not know (another provider's credit),
+        Attribution lines Meteorolog does not know (another provider's credit),
         verbatim, in their first order.
     terms : frozenset of str
         The known terms lines given with the data.
     other_terms : tuple of str
-        Terms lines Hydrolog does not know, verbatim, in their first order.
+        Terms lines Meteorolog does not know, verbatim, in their first order.
     """
 
     providers: frozenset[str] = frozenset()
@@ -364,7 +311,7 @@ class Attribution:
             elif key in _KNOWN_TERMS:
                 known_terms.add(_KNOWN_TERMS[key])
             elif key == _key(_RETIRED_NOTICE) or line.startswith(_RETIRED_TERMS_PREFIX):
-                continue  # N, or the bare address of a terms Hydrolog does not know
+                continue  # N, or the bare address of a terms not known here
             elif line.startswith(_CHMU_CREDIT) or _OLD_CHMU_PROCESSED.fullmatch(key):
                 providers.add("chmu")
             elif is_terms or _TERMS_LINE.match(line):
@@ -378,8 +325,14 @@ class Attribution:
             other_terms=_union(other_terms),
         )
 
-    def __or__(self, other: Attribution) -> Attribution:
-        """Return the lines of both products, each once."""
+    def __or__(self, other: AttributionLike, /) -> Attribution:
+        """Return the lines of both products, each once.
+
+        Lines of another type (Szkarpawa's verbatim :class:`szkarpawa.Attribution`)
+        are recognised first (:meth:`from_lines`).
+        """
+        if not isinstance(other, Attribution):
+            other = Attribution.from_lines(other.lines, other.terms_notice)
         return Attribution(
             providers=self.providers | other.providers,
             other_lines=_union(self.other_lines, other.other_lines),
@@ -423,122 +376,6 @@ class Attribution:
         if self.terms_notice:
             fields["terms_notice"] = list(self.terms_notice)
         return fields
-
-
-def provider_lines() -> dict[str, dict[str, list[str]]]:
-    """Return the complete lines of each provider, for a client that names a provider.
-
-    Returns
-    -------
-    dict
-        ``{provider: {"attribution": [...], "terms_notice": [...]}}`` for every
-        :data:`Provider`; ``terms_notice`` is empty for ČHMÚ and SoilGrids.
-    """
-    return {
-        name: {
-            "attribution": list(_LINES[name]),
-            "terms_notice": list(Attribution(providers=frozenset({name})).terms_notice),
-        }
-        for name in PROVIDERS
-    }
-
-
-def retired_lines() -> dict[str, str | None]:
-    """Return the lines retired by ECO-065, each with the line that replaces it.
-
-    For a client that keeps lines Hydrolog gave before (the GUI's kept PMAXTP depth, an
-    older hand-off) and shows them without a run, which would replace them.
-
-    Returns
-    -------
-    dict
-        ``{retired line: its current line, or None when it is dropped}``: H and N
-        go (S and P stand beside H), the old addresses of RD, RH and RK become the
-        new ones.
-    """
-    return {
-        **dict.fromkeys(_RETIRED_PROVIDER_OF),
-        _RETIRED_NOTICE: None,
-        **_RETIRED_TERMS,
-    }
-
-
-def _cell(text: str) -> str:
-    """Return a CSV cell: quoted when it holds a separator, a quote or a line end."""
-    if any(character in text for character in ',"\n\r'):
-        return '"' + text.replace('"', '""') + '"'
-    return text
-
-
-def _column(lines: Sequence[str], rows: int) -> list[str]:
-    """Return the cells of a column of lines in ``rows`` rows (DEV-20.5)."""
-    cells = list(lines[: rows - 1]) if len(lines) > rows else list(lines)
-    if len(lines) > rows:
-        cells.append("\n".join(lines[rows - 1 :]))
-    return cells + [""] * (rows - len(cells))
-
-
-def attribution_text(attribution: Attribution, existing: str = "") -> str:
-    """Return the text of :data:`ATTRIBUTION_FILE` (DEV-20.5).
-
-    One line per line, the attribution lines first, then the terms notice; the lines of
-    a file already there are kept, merged with the new ones, each once and in order.
-
-    Parameters
-    ----------
-    attribution : Attribution
-        The lines of the data written.
-    existing : str, optional
-        The text of the file already there.
-
-    Returns
-    -------
-    str
-        UTF-8 text with LF line ends and a final one.
-    """
-    merged = Attribution.from_lines(existing.splitlines()) | attribution
-    return "".join(f"{line}\n" for line in (*merged.lines, *merged.terms_notice))
-
-
-def csv_with_attribution(text: str, attribution: Attribution) -> str:
-    """Append the columns ``attribution`` and ``terms_notice`` to a CSV table.
-
-    The form of DEV-20.5: two trailing columns, one line per cell from the first data
-    row down, empty cells below; a table with fewer rows than lines joins the rest into
-    its last row's cell with a line end. Without lines the text is returned unchanged.
-
-    Parameters
-    ----------
-    text : str
-        The table: a header and at least one data row, comma separated, LF line ends
-        (Hydrolog's tables, ``Hydrograph.to_table``).
-    attribution : Attribution
-        The lines of the table's data.
-
-    Returns
-    -------
-    str
-        The table with the two columns, LF line ends and a final one.
-
-    Raises
-    ------
-    ValueError
-        If the table has no data row to hold the lines.
-    """
-    if not attribution:
-        return text
-    rows = text.splitlines()
-    header, data = rows[0], rows[1:]
-    if not data:
-        raise ValueError("a table without data rows cannot hold attribution lines")
-    lines = _column(attribution.lines, len(data))
-    terms = _column(attribution.terms_notice, len(data))
-    out = [f"{header},{ATTRIBUTION_COLUMN},{TERMS_COLUMN}"]
-    out += [
-        f"{row},{_cell(line)},{_cell(term)}"
-        for row, line, term in zip(data, lines, terms, strict=True)
-    ]
-    return "\n".join(out) + "\n"
 
 
 def lines_of_columns(columns: Mapping[str, Sequence[object]]) -> Attribution:
@@ -585,111 +422,3 @@ def lines_of_document(document: object) -> Attribution:
         lines if isinstance(lines, list) else (),
         terms if isinstance(terms, list) else (),
     )
-
-
-def lines_of_kartograf(path: str | os.PathLike[str]) -> Attribution:
-    """Recognise the lines of a data file that Kartograf wrote.
-
-    In its store Kartograf writes ``<file>.meta.json`` (``kartograf-meta/1``) beside
-    every file: its fields ``attribution`` and ``terms_notice`` are read as those of a
-    JSON document, and a sidecar of SoilGrids (``dataset`` ``global.isric.soilgrids``)
-    gives SG (DEV-20.10). A plain file of ``--output-dir`` has no sidecar but keeps the
-    store's name, whose segment of SoilGrids (``global_soilgrids_<...>``, e.g.
-    ``soil/global_soilgrids_clay_0-5cm_mean/bbox/<coords>.tif``) gives SG too.
-
-    Parameters
-    ----------
-    path : str or os.PathLike
-        The data file, not its sidecar.
-
-    Returns
-    -------
-    Attribution
-        The lines; empty for a file Kartograf's sidecar or name does not describe.
-    """
-    data = Path(path)
-    found = Attribution()
-    if any(part.startswith(_SOILGRIDS_SEGMENT) for part in data.parent.parts):
-        found = Attribution.of("soilgrids")
-    sidecar = data.with_name(data.name + SIDECAR_SUFFIX)
-    try:
-        document = json.loads(sidecar.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return found
-    found = found | lines_of_document(document)
-    if isinstance(document, Mapping) and document.get("dataset") == _SOILGRIDS_DATASET:
-        found = found | Attribution.of("soilgrids")
-    return found
-
-
-@dataclass
-class Collector:
-    """The lines a run has met so far (see :func:`collecting`).
-
-    Attributes
-    ----------
-    value : Attribution
-        Their union.
-    """
-
-    value: Attribution = field(default_factory=Attribution)
-
-    def add(self, attribution: Attribution) -> None:
-        """Merge ``attribution`` into :attr:`value`."""
-        self.value = self.value | attribution
-
-
-_ACTIVE: contextvars.ContextVar[Collector | None] = contextvars.ContextVar(
-    "hydrolog_attribution", default=None
-)
-
-
-@contextlib.contextmanager
-def collecting() -> Iterator[Collector]:
-    """Collect the lines that :func:`cite` meets inside the block.
-
-    A block inside another hands its lines to the outer one when it ends.
-
-    Yields
-    ------
-    Collector
-        The lines met, complete when the block ends.
-    """
-    outer = _ACTIVE.get()
-    collector = Collector()
-    token = _ACTIVE.set(collector)
-    try:
-        yield collector
-    finally:
-        _ACTIVE.reset(token)
-        if outer is not None:
-            outer.add(collector.value)
-
-
-def cite(attribution: Attribution | Iterable[str] | None) -> None:
-    """Record lines of the data a run uses (nothing outside :func:`collecting`).
-
-    Parameters
-    ----------
-    attribution : Attribution, iterable of str or None
-        The lines, or lines to recognise (:meth:`Attribution.from_lines`, attribution
-        and terms lines mixed, as the option ``attribution`` gives them).
-    """
-    collector = _ACTIVE.get()
-    if collector is None or attribution is None:
-        return
-    if not isinstance(attribution, Attribution):
-        attribution = Attribution.from_lines(attribution)
-    collector.add(attribution)
-
-
-def current() -> Attribution:
-    """Return the lines the run has met so far (empty outside :func:`collecting`).
-
-    Returns
-    -------
-    Attribution
-        What a writing operation puts into its files.
-    """
-    collector = _ACTIVE.get()
-    return Attribution() if collector is None else collector.value

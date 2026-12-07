@@ -76,11 +76,9 @@ from typing import Final, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from scipy.special import gammainc, gammaincc, ndtri
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -97,7 +95,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._climate import (
+
+from meteorolog._climate import (
     WMO_NORMAL_SHARE,
     finite,
     monthly_normals,
@@ -238,7 +237,7 @@ _GASIOREK_URL = (
     "Gasiorek%20Musial.pdf"
 )
 _WARSZAWA = (
-    "Hydrolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the "
+    "Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the "
     "daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020"
 )
 _SUMS_RECORD = (
@@ -355,7 +354,7 @@ def _nearly_equal_sums(run: Callable[..., Values]) -> None:
 GAMMA_FIT: Final = FormulaSpec(
     name="spi_gamma_fit",
     title="Gamma distribution of precipitation sums by Thom's approximation",
-    function="hydrolog.statistics.meteo_spi.fit_gamma",
+    function="meteorolog.spi.fit_gamma",
     family="statistic",
     equation=(
         "A = ln(mean x) - mean(ln x) over the positive sums x; alpha = (1 + sqrt(1 + "
@@ -525,14 +524,14 @@ GAMMA_FIT: Final = FormulaSpec(
             kind="exact",
             description="Thom's equations from ln(mean) - mean(ln x) in 50-digit "
             "decimal arithmetic (decimal)",
-            test="tests/unit/test_formulas_meteo_spi.py (limit decimal_oracle)",
+            test="tests/unit/test_formulas_spi.py (limit decimal_oracle)",
         ),
         Oracle(
             kind="frozen",
             description="climate_indices 3.2.0 indices.spi on the monthly sums of "
             "Warszawa-Okęcie 1991-2020, scales 1, 3, 6 and 12",
             test="tests/oracles/spi_climate_indices_warszawa.csv, compared by "
-            "tests/unit/test_formulas_meteo_spi.py",
+            "tests/unit/test_formulas_spi.py",
             conventions=(
                 "both: Thom's estimates, q = m / n, H(0) = q, the SPI within -3.09 and "
                 "3.09, calibration 1991-2020 = the analysed years",
@@ -659,7 +658,7 @@ def _clipped(run: Callable[..., Values]) -> None:
 SPI: Final = FormulaSpec(
     name="spi",
     title="Standardized precipitation index of precipitation sums",
-    function="hydrolog.statistics.meteo_spi.spi_values",
+    function="meteorolog.spi.spi_values",
     family="index",
     equation=(
         "H(x) = q + (1 - q) G(x; alpha, beta) for x > 0, H(0) = q, G the gamma "
@@ -837,14 +836,14 @@ SPI: Final = FormulaSpec(
             kind="algorithm",
             description="P(alpha, x / beta) by its power series in 40-digit decimals "
             "(decimal) and the normal quantile of statistics.NormalDist (AS241)",
-            test="tests/unit/test_formulas_meteo_spi.py (limit series_oracle)",
+            test="tests/unit/test_formulas_spi.py (limit series_oracle)",
         ),
         Oracle(
             kind="frozen",
             description="climate_indices 3.2.0 indices.spi on the monthly sums of "
             "Warszawa-Okęcie 1991-2020, scales 1, 3, 6 and 12",
             test="tests/oracles/spi_climate_indices_warszawa.csv, compared by "
-            "tests/unit/test_formulas_meteo_spi.py",
+            "tests/unit/test_formulas_spi.py",
             conventions=(
                 "both: Thom's estimates, q = m / n, H(0) = q, the SPI within -3.09 and "
                 "3.09, calibration 1991-2020 = the analysed years",
@@ -961,7 +960,7 @@ def _kaczorowska_constant(name: str, value: float) -> Constant:
 YEAR_CLASS: Final = FormulaSpec(
     name="kaczorowska_class",
     title="Kaczorowska's class of a year's precipitation in % of its normal",
-    function="hydrolog.statistics.meteo_spi.year_precipitation_class",
+    function="meteorolog.spi.year_precipitation_class",
     family="classification",
     equation=(
         "P/N rounded to a whole percent, a half up: below 50 extremely dry, 50-74 very "
@@ -1109,7 +1108,7 @@ def _month_constant(name: str, value: float, side: str) -> Constant:
 MONTH_CLASS: Final = FormulaSpec(
     name="month_precipitation_class",
     title="Class of a month's precipitation in % of its normal",
-    function="hydrolog.statistics.meteo_spi.month_precipitation_class",
+    function="meteorolog.spi.month_precipitation_class",
     family="classification",
     equation=(
         "P/N below 25 extremely dry, [25, 50) very dry, [50, 75) dry, [75, 125] "
@@ -1227,7 +1226,7 @@ _WMO_1203_NORMALS = Source(
 TIER_B: Final = (
     TierBSpec(
         name="spi_k_month_sums",
-        function="hydrolog.statistics.meteo_spi.standardized_precipitation_index",
+        function="meteorolog.spi.standardized_precipitation_index",
         definition="the k-month sum of a month is the sum of the monthly sums of the "
         "k months that end in it, missing unless all k are known; the sums of each "
         "calendar month over the reference period are fitted (spi_gamma_fit) when "
@@ -1250,7 +1249,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="relative_precipitation",
-        function="hydrolog.statistics.meteo_spi.standardized_precipitation_index",
+        function="meteorolog.spi.standardized_precipitation_index",
         definition="100 P / N: a month's sum in % of the normal of its calendar "
         "month, a year's in % of the sum of the twelve monthly normals (classed by "
         "month_precipitation_class and kaczorowska_class)",

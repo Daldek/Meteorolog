@@ -1,4 +1,4 @@
-"""The daily series of Warszawa-Okęcie 1991-2020: the station of the meteo tests.
+"""The daily series of Warszawa-Okęcie 1991-2020: the station of the climate tests.
 
 ``tests/fixtures/warszawa_okecie_1991_2020.csv.gz``: the daily Tmax, Tmin, Tmean and P
 of the IMGW-PIB synop station Warszawa-Okęcie (352200375) in 1991-2020, every day with

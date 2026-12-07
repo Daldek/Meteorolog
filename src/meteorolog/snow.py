@@ -30,11 +30,11 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
-from hydrolog.statistics._climate import (
+from meteorolog._climate import (
     SNOW_SEASON,
     as_days,
     block_extreme,
@@ -394,7 +394,7 @@ _WMO_EXTREMES = Source(
 TIER_B: Final = (
     TierBSpec(
         name="snow_cover_day",
-        function="hydrolog.statistics.meteo_snow.snow_cover",
+        function="meteorolog.snow.snow_cover",
         definition="a day with snow cover has a depth of at least 1 cm; the days of a "
         "month are scaled to its days when fewer than 11 days, and fewer than 5 in a "
         "row, are missing; a winter's days are the sum of its months",
@@ -414,7 +414,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="snow_season",
-        function="hydrolog.statistics.meteo_snow.snow_cover",
+        function="meteorolog.snow.snow_cover",
         definition="a winter is the snow season 1 August - 31 July named after the "
         "year it ends; it is complete when every month October to May has enough days",
         convention="the whole cold season together: snow of late October starts its "
@@ -423,7 +423,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="snow_season_extremes",
-        function="hydrolog.statistics.meteo_snow.snow_cover",
+        function="meteorolog.snow.snow_cover",
         definition="the largest depth with its day, the first and the last day with "
         "snow cover and the sum of the depths of fresh snow of a winter, from whatever "
         "days it has",
@@ -432,7 +432,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="snow_season_medians",
-        function="hydrolog.statistics.meteo_snow.snow_cover",
+        function="meteorolog.snow.snow_cover",
         definition="the median first and last day with snow cover of the complete "
         "winters: each date a day of the season on a calendar without 29 February, "
         "the median of those days turned back into a date",

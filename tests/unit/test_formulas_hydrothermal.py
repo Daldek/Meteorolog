@@ -3,17 +3,14 @@
 Range, type and property tests are generated from the specs (CMP-6.5); the reference
 cases are those of ``tests/fixtures/formulas/meteo-indices-cases.json`` (CMP-6.1); the
 limits hold the oracle in exact fractions (CMP-6.2). The functions are given to the
-assertions through :func:`as_standard` (ADR-0050, point 3).
+assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 from pathlib import Path
 
 import pytest
 from hypothesis import example, given
-
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
-from hydrolog.nogat_formulas import (
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     ReferenceCase,
@@ -27,14 +24,16 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics.meteo_hydrothermal import (
+from szkarpawa.testing.formulas import ERRORS, as_standard
+
+from meteorolog.hydrothermal import (
     SIELIANINOV,
     SIELIANINOV_CLASS,
     sielianinov_class,
     sielianinov_coefficient,
 )
+from meteorolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, TMEAN, P
 
 pytestmark = pytest.mark.formula
@@ -96,8 +95,8 @@ def test_class_properties(inputs):
 
 
 def test_the_series_records_the_versions_of_its_formulas():
-    envelope = run_command(
-        "meteo hydrothermal",
+    envelope = TOOL.run_command(
+        "climate hydrothermal",
         {
             "dates": [str(day) for day in DATES[:731]],
             "precipitation_mm": P[:731].tolist(),

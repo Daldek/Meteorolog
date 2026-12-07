@@ -1,4 +1,4 @@
-"""The list filter of ``meteo spells`` and the period fields of spells and snow.
+"""The list filter of ``climate spells`` and the period fields of spells and snow.
 
 ``min_duration_days`` shortens the list of spells only: the yearly and period
 summaries are those of every spell, as CDD and CWD of the ETCCDI (Zhang et al., 2011)
@@ -10,10 +10,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from szkarpawa.exceptions import InvalidParameterError
 
-from hydrolog.catalog import run_command
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.statistics import precipitation_spells
+from meteorolog.spells import precipitation_spells
+from meteorolog.tool import TOOL
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 
@@ -24,7 +24,7 @@ def _days(first: str, count: int) -> list[str]:
 
 
 def _result(command: str, **options) -> dict:
-    return run_command(command, options).to_dict()["result"]
+    return TOOL.run_command(command, options).to_dict()["result"]
 
 
 def _without_list(result: dict) -> str:
@@ -48,8 +48,8 @@ class TestMinDurationDays:
             "kind": kind,
             "threshold_mm": threshold_mm,
         }
-        every = _result("meteo spells", **options)
-        long = _result("meteo spells", **options, min_duration_days=5)
+        every = _result("climate spells", **options)
+        long = _result("climate spells", **options, min_duration_days=5)
         assert every["min_duration_days"] == 1
         assert long["min_duration_days"] == 5
         assert long["spells"] == [s for s in every["spells"] if s["duration_days"] >= 5]
@@ -57,9 +57,9 @@ class TestMinDurationDays:
         assert _without_list(long) == _without_list(every)
 
     def test_a_minimum_above_every_spell_leaves_an_empty_list(self):
-        every = _result("meteo spells", input_file=str(FIXTURE))
+        every = _result("climate spells", input_file=str(FIXTURE))
         none = _result(
-            "meteo spells",
+            "climate spells",
             input_file=str(FIXTURE),
             min_duration_days=every["max_duration_days"] + 1,
         )
@@ -69,8 +69,9 @@ class TestMinDurationDays:
     @pytest.mark.parametrize("value", [0, -3])
     def test_below_one_is_a_validation_error(self, value):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
-                "meteo spells", {"input_file": str(FIXTURE), "min_duration_days": value}
+            TOOL.run_command(
+                "climate spells",
+                {"input_file": str(FIXTURE), "min_duration_days": value},
             )
         assert caught.value.code == "validation_error"
         assert caught.value.details["option"] == "min_duration_days"
@@ -92,7 +93,7 @@ class TestSpellFields:
         for first, count in ((9, 5), (59, 5), (151, 1), (365 + 19, 1)):
             rain[first : first + count] = [0.0] * count  # 10 Jan, 1 Mar, 1 Jun 2001
         result = _result(
-            "meteo spells", dates=dates, precipitation_mm=rain, min_duration_days=2
+            "climate spells", dates=dates, precipitation_mm=rain, min_duration_days=2
         )
         assert (result["n_spells"], result["max_duration_days"]) == (4, 5)
         assert [
@@ -125,7 +126,7 @@ class TestSpellFields:
         rain = [5.0] * len(dates)
         rain[353 : 365 + 10] = [0.0] * 22  # 20 December 2001 to 10 January 2002
         rain[100:105] = [0.0] * 5  # 11-15 April 2001
-        result = _result("meteo spells", dates=dates, precipitation_mm=rain)
+        result = _result("climate spells", dates=dates, precipitation_mm=rain)
         assert [s["year"] for s in result["spells"]] == [2001, 2002]
         first, second = result["years"]
         assert (first["n_spells"], first["max_duration_days"]) == (1, 5)
@@ -148,21 +149,21 @@ class TestSnowPeriod:
         depth = [0.0] * len(dates)
         depth[180] = 12.0  # 28 January 2021
         depth[400] = 30.0  # 5 September 2021, winter 2022: incomplete
-        period = _result("meteo snow", dates=dates, snow_cover_cm=depth)["period"]
+        period = _result("climate snow", dates=dates, snow_cover_cm=depth)["period"]
         assert period["n_years"] == 1
         assert period["incomplete_years"] == [2022]
         assert period["max_depth_cm"] == 12.0  # not the 30 cm of winter 2022
 
 
 def _snow_period(winters: int, cover: list[tuple[str, str]]) -> dict:
-    """``meteo snow`` over complete winters from 1 August 2019, 5 cm on each span."""
+    """``climate snow`` over complete winters from 1 August 2019, 5 cm on each span."""
     stop = np.datetime64(f"{2019 + winters}-08-01")
     dates = _days("2019-08-01", int((stop - np.datetime64("2019-08-01")).astype(int)))
     days = np.array(dates, dtype="datetime64[D]")
     depth = np.zeros(days.size)
     for first, last in cover:
         depth[(days >= np.datetime64(first)) & (days <= np.datetime64(last))] = 5.0
-    return _result("meteo snow", dates=dates, snow_cover_cm=depth.tolist())["period"]
+    return _result("climate snow", dates=dates, snow_cover_cm=depth.tolist())["period"]
 
 
 class TestSnowMedianDaysOfLeapSeasons:

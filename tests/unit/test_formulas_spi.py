@@ -4,7 +4,7 @@ Range, type and property tests are generated from the specs (CMP-6.5); the refer
 cases are those of ``tests/fixtures/formulas/meteo-indices-cases.json`` (CMP-6.1); the
 limits hold the decimal oracles (CMP-6.2); the SPI of Warszawa-Okęcie is compared with
 the frozen output of climate_indices 3.2.0 (CMP-6.4). The functions are given to the
-assertions through :func:`as_standard` (ADR-0050, point 3).
+assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 import math
@@ -13,11 +13,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import example, given
-
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     ReferenceCase,
@@ -33,8 +30,9 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics import standardized_precipitation_index
-from hydrolog.statistics.meteo_spi import (
+from szkarpawa.testing.formulas import ERRORS, as_standard
+
+from meteorolog.spi import (
     GAMMA_FIT,
     MONTH_CLASS,
     SPI,
@@ -42,10 +40,11 @@ from hydrolog.statistics.meteo_spi import (
     fit_gamma,
     month_precipitation_class,
     spi_values,
+    standardized_precipitation_index,
     year_precipitation_class,
 )
+from meteorolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, P
 
 pytestmark = pytest.mark.formula
@@ -155,7 +154,7 @@ def test_the_spi_of_warszawa_equals_that_of_climate_indices():
             ours,
             frozen.floats(f"spi{scale}"),
             abs=1e-9,
-            reason="the same estimator and conventions; Hydrolog's A is the mean of "
+            reason="the same estimator and conventions; Meteorolog's A is the mean of "
             "d - ln(1 + d) and its upper tail comes from Q(alpha, z): differences of "
             "1e-14 in H, at most 1e-12 of SPI",
         )
@@ -202,8 +201,8 @@ def test_a_half_percent_counts_in_the_class_above():
 
 
 def test_the_formulas_record_their_versions():
-    envelope = run_command(
-        "meteo spi",
+    envelope = TOOL.run_command(
+        "climate spi",
         {"dates": [str(day) for day in DATES], "precipitation_mm": P.tolist()},
     ).to_dict()
 

@@ -2,14 +2,14 @@
 
 A *dry* day has precipitation below a threshold, a *wet* day at least the threshold
 (1 mm by default: CDD and CWD of the ETCCDI, Zhang et al., 2011). A spell is a run of
-consecutive dry (wet) days found by the run logic of ``stats threshold-events``
-(:func:`hydrolog.statistics.threshold_runs`; the threshold level method, Tallaksen and
-van Lanen, 2004) on the calendar of the series: a day without a value is neither dry
-nor wet and ends a spell, which is then *open* (it may have been longer). The length
-of the spell ending on each day is the formula :data:`SPELL_LENGTHS` (spec
-``spell_lengths``, Nogat's computation standard, ADR-0050 and ADR-0059), which refuses
-a negative precipitation; the year a spell counts in and the yearly summaries are its
-Tier B (:data:`TIER_B`); ``docs/FORMULAS.md`` shows them.
+consecutive dry (wet) days found by the run logic of Statystyk's
+``series threshold-events`` (:func:`statystyk.events.threshold_runs`; the threshold
+level method, Tallaksen and van Lanen, 2004) on the calendar of the series: a day
+without a value is neither dry nor wet and ends a spell, which is then *open* (it may
+have been longer). The length of the spell ending on each day is the formula
+:data:`SPELL_LENGTHS` (spec ``spell_lengths``, Nogat's computation standard, ADR-0050
+and ADR-0059), which refuses a negative precipitation; the year a spell counts in and
+the yearly summaries are its Tier B (:data:`TIER_B`); ``docs/FORMULAS.md`` shows them.
 
 A spell that crosses the start of a year is not cut there: it counts, whole, in the
 year in which it ends, the convention of the ETCCDI's software (fclimdex, and
@@ -60,11 +60,10 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from statystyk.events import threshold_runs
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Conservation,
     FormulaSpec,
     Limit,
@@ -80,8 +79,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._climate import complete_years, precipitation_record
-from hydrolog.statistics.events import threshold_runs
+
+from meteorolog._climate import complete_years, precipitation_record
 
 __all__ = [
     "DEFAULT_SPELL_THRESHOLD_MM",
@@ -138,7 +137,8 @@ _DAILY_RECORD = (
     "1966 (WMO Archive of Weather and Climate Extremes)"
 )
 _WARSZAWA_P = Source(
-    citation="Hydrolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: "
+    citation="Meteorolog's test fixture "
+    "tests/fixtures/warszawa_okecie_1991_2020.csv.gz: "
     "the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020",
     locator="the daily precipitation: 0 to 75.8 mm",
 )
@@ -204,7 +204,7 @@ def _uncounted_days(x: Values, out: Values) -> float:
 SPELL_LENGTHS: Final = FormulaSpec(
     name="spell_lengths",
     title="The length of the dry or wet spell ending on each day",
-    function="hydrolog.statistics.meteo_spells.spell_lengths",
+    function="meteorolog.spells.spell_lengths",
     family="index",
     equation=(
         "a day is dry when P < P0 and wet when P >= P0, a missing day neither; L(t) "
@@ -341,7 +341,7 @@ SPELL_LENGTHS: Final = FormulaSpec(
             kind="algorithm",
             description="the spells counted day by day in a Python loop (math.isnan "
             "and a running count), not by the edges of runs",
-            test="tests/unit/test_formulas_meteo_spells.py (limit counting_oracle)",
+            test="tests/unit/test_formulas_spells.py (limit counting_oracle)",
         ),
     ),
 )
@@ -698,7 +698,7 @@ SPECS: Final = (SPELL_LENGTHS,)
 TIER_B: Final = (
     TierBSpec(
         name="spell_year",
-        function="hydrolog.statistics.meteo_spells.precipitation_spells",
+        function="meteorolog.spells.precipitation_spells",
         definition="a spell (spell_lengths) counts, whole, in the year of its last "
         "day: a spell over the start of a year is not cut, and a year wholly inside a "
         "spell that ends later has no longest spell",
@@ -709,7 +709,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="spell_summaries",
-        function="hydrolog.statistics.meteo_spells.precipitation_spells",
+        function="meteorolog.spells.precipitation_spells",
         definition="per year with a value on every day: the spells that end in it, the "
         "longest of them (CDD, CWD) with its days, and the spells of at least 10, 15 "
         "and 20 days; per period: their means over those years and the distribution "

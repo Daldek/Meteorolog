@@ -59,11 +59,9 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -79,7 +77,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._climate import (
+
+from meteorolog._climate import (
     as_days,
     check_daily,
     complete_years,
@@ -155,7 +154,7 @@ _SELYANINOV = Source(
     access="author-provided",
 )
 _WARSZAWA_K = (
-    "Hydrolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the "
+    "Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the "
     "daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020"
 )
 _TENTH = Fraction(1, 10)
@@ -194,7 +193,7 @@ def _coefficient_oracle(run: Callable[..., Values]) -> None:
 SIELIANINOV: Final = FormulaSpec(
     name="sielianinov_coefficient",
     title="Sielianinov's hydrothermal coefficient of a month or a season",
-    function="hydrolog.statistics.meteo_hydrothermal.sielianinov_coefficient",
+    function="meteorolog.hydrothermal.sielianinov_coefficient",
     family="index",
     equation="k = P / (0.1 sum t): P the precipitation [mm] and sum t the sum of the "
     "daily mean temperatures [°C·d] of the same days",
@@ -325,7 +324,7 @@ SIELIANINOV: Final = FormulaSpec(
         Oracle(
             kind="exact",
             description="P / (0.1 sum t) in exact fractions (fractions.Fraction)",
-            test="tests/unit/test_formulas_meteo_hydrothermal.py (limit exact_oracle)",
+            test="tests/unit/test_formulas_hydrothermal.py (limit exact_oracle)",
         ),
     ),
 )
@@ -395,7 +394,7 @@ def _ordered_classes(run: Callable[..., Values]) -> None:
 SIELIANINOV_CLASS: Final = FormulaSpec(
     name="sielianinov_class",
     title="Class of Sielianinov's hydrothermal coefficient (Skowera and Puła)",
-    function="hydrolog.statistics.meteo_hydrothermal.sielianinov_class",
+    function="meteorolog.hydrothermal.sielianinov_class",
     family="classification",
     equation="k <= 0.4 extremely dry, (0.4, 0.7] very dry, (0.7, 1.0] dry, (1.0, 1.3] "
     "fairly dry, (1.3, 1.6] optimal, (1.6, 2.0] fairly wet, (2.0, 2.5] wet, (2.5, "
@@ -781,7 +780,7 @@ _WMO_1203_H = Source(
 TIER_B: Final = (
     TierBSpec(
         name="hydrothermal_months",
-        function="hydrolog.statistics.meteo_hydrothermal.hydrothermal_coefficient",
+        function="meteorolog.hydrothermal.hydrothermal_coefficient",
         definition="sielianinov_coefficient of each month April to September: P its "
         "precipitation sum, sum t its mean daily temperature times its days, for a "
         "month with both and a mean above 0 °C",
@@ -791,7 +790,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="hydrothermal_season",
-        function="hydrolog.statistics.meteo_hydrothermal.hydrothermal_coefficient",
+        function="meteorolog.hydrothermal.hydrothermal_coefficient",
         definition="sielianinov_coefficient of the days of April to September with a "
         "mean temperature above 10 °C: P and sum t summed over them, in a year whose "
         "every day of April to September has both values",
@@ -809,7 +808,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="hydrothermal_period",
-        function="hydrolog.statistics.meteo_hydrothermal.hydrothermal_coefficient",
+        function="meteorolog.hydrothermal.hydrothermal_coefficient",
         definition="per month April to September: the mean coefficient of the years "
         "with one and the count of each class; the mean season coefficient and its "
         "class",

@@ -1,11 +1,12 @@
-"""Operations of the group ``meteo``: statistics of a meteorological station.
+"""Operations of the group ``climate``: statistics of a meteorological station.
 
 Precipitation (sums and normals, maxima, days, intensity, heavy precipitation,
 seasonality), dry and wet spells, the standardized precipitation index with the
 relative precipitation, air temperature (means and normals, characteristic days,
 degree days, the daily range), snow cover and Sielianinov's hydrothermal coefficient
 of a daily series (Nogat's plan, M1 to M14 without M3, M12 and M13; plan 2026-11-13,
-D12). The computations are in :mod:`hydrolog.statistics`.
+D12). The computations are in the statistics modules of Meteorolog
+(:mod:`meteorolog.precipitation`, :mod:`meteorolog.spi`...).
 
 A series comes from Obserwator's daily export of a meteorological station
 (``obserwator series export``: ``date``, ``P [mm]``, ``P_flag``, ``Tmax [degC]``,
@@ -41,53 +42,57 @@ from typing import Any, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import Notice, OperationOutput, cite
+from szkarpawa.exceptions import CalculationError, InputDataError, InvalidParameterError
 
-from hydrolog._attribution import cite
-from hydrolog.catalog.envelope import Notice, OperationOutput
-from hydrolog.catalog.inputs import Table, parse_dates, read_table
-from hydrolog.catalog.notices import notice
-from hydrolog.exceptions import CalculationError, InputDataError, InvalidParameterError
-from hydrolog.operations._analysis import (
+from meteorolog._climate import (
+    SNOW_SEASON,
+    WMO_NORMAL_SHARE,
+    YEAR_TYPES,
+    YearType,
+    year_of,
+)
+from meteorolog.catalog.inputs import Table, parse_dates, read_table
+from meteorolog.catalog.notices import notice
+from meteorolog.hydrothermal import hydrothermal_coefficient
+from meteorolog.operations._analysis import (
     check_choice,
     check_years,
     reference_period_notices,
 )
-from hydrolog.operations._common import forbid_options
-from hydrolog.statistics import (
-    DEFAULT_SCALES_MONTHS,
-    DEFAULT_SPELL_THRESHOLD_MM,
+from meteorolog.operations._common import (
+    first_not_increasing,
+    forbid_options,
+    has_column,
+    inline_numbers,
+)
+from meteorolog.precipitation import (
     PRECIPITATION_INDICES,
-    TEMPERATURE_INDICES,
-    YEAR_TYPES,
-    degree_days,
     heavy_precipitation,
-    hydrothermal_coefficient,
     precipitation_days,
     precipitation_intensity,
     precipitation_maxima,
     precipitation_seasonality,
-    precipitation_spells,
     precipitation_sums,
-    snow_cover,
-    standardized_precipitation_index,
+)
+from meteorolog.snow import snow_cover
+from meteorolog.spells import DEFAULT_SPELL_THRESHOLD_MM, precipitation_spells
+from meteorolog.spi import DEFAULT_SCALES_MONTHS, standardized_precipitation_index
+from meteorolog.temperature import (
+    TEMPERATURE_INDICES,
+    degree_days,
     temperature_days,
     temperature_means,
     temperature_range,
 )
-from hydrolog.statistics._climate import (
-    SNOW_SEASON,
-    WMO_NORMAL_SHARE,
-    YearType,
-    year_of,
-)
 
 __all__ = [
-    "meteo_hydrothermal",
-    "meteo_precipitation",
-    "meteo_snow",
-    "meteo_spells",
-    "meteo_spi",
-    "meteo_temperature",
+    "climate_hydrothermal",
+    "climate_precipitation",
+    "climate_snow",
+    "climate_spells",
+    "climate_spi",
+    "climate_temperature",
 ]
 
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
@@ -131,52 +136,9 @@ class _Station(NamedTuple):
 # --- loading --------------------------------------------------------------------------
 
 
-def _inline_numbers(
-    option: str, values: Sequence[object] | NDArray[Any]
-) -> NDArray[np.float64]:
-    """``float64`` array of an inline list; ``None`` is a missing value."""
-    try:
-        if isinstance(values, str) or any(
-            isinstance(item, bool | str) for item in values
-        ):
-            raise TypeError
-        array = np.asarray(
-            [math.nan if item is None else item for item in values], dtype=np.float64
-        )
-    except (TypeError, ValueError):
-        raise InvalidParameterError(
-            f"Option {option!r}: must be a list of numbers",
-            details={"option": option, "reason": "type"},
-        ) from None
-    if array.ndim != 1 or array.size == 0 or bool(np.isinf(array).any()):
-        raise InvalidParameterError(
-            f"Option {option!r}: must be a non-empty list of finite numbers",
-            details={"option": option, "reason": "type"},
-        )
-    return array
-
-
-def _first_not_increasing(dates: NDArray[np.datetime64]) -> int | None:
-    """Return the 1-based row of the first date not after the one before, if any."""
-    if dates.size < 2:
-        return None
-    bad = np.flatnonzero(dates[1:] <= dates[:-1])
-    return int(bad[0]) + 2 if bad.size else None
-
-
-def _has_column(table: Table, name: str) -> bool:
-    try:
-        table.resolve_column(name)
-    except InputDataError as exc:
-        if exc.details.get("reason") == "missing_column":
-            return False
-        raise
-    return True
-
-
 def _file_dates(table: Table, date_column: str | None) -> NDArray[np.datetime64]:
     days = table.dates(date_column or "date", option="date_column")
-    row = _first_not_increasing(days)
+    row = first_not_increasing(days)
     if row is not None:
         raise InputDataError(
             f"{table.source}: row {row}: date {days[row - 1]} does not come after "
@@ -198,7 +160,7 @@ def _accumulated(
     """Read the ``accumulated`` flags of a precipitation column, and their column."""
     if flag_column is None:
         name = _UNIT_SUFFIX.sub("", precipitation_column) + "_flag"
-        if not _has_column(table, name):
+        if not has_column(table, name):
             return None, None
     else:
         name = flag_column
@@ -255,7 +217,7 @@ def _load(
             if (
                 item.column is None
                 and not item.required
-                and not _has_column(table, name)
+                and not has_column(table, name)
             ):
                 continue
             values[item.variable.inline] = table.numbers(
@@ -281,7 +243,7 @@ def _load(
             details={"option": "dates", "reason": "required"},
         )
     days = parse_dates(dates)
-    row = _first_not_increasing(days)
+    row = first_not_increasing(days)
     if row is not None:
         raise InvalidParameterError(
             f"Option 'dates': item {row - 1} ({days[row - 1]}) does not come after "
@@ -302,7 +264,7 @@ def _load(
                     details={"option": item.variable.inline, "reason": "required"},
                 )
             continue
-        array = _inline_numbers(item.variable.inline, item.values)
+        array = inline_numbers(item.variable.inline, item.values)
         if array.size != days.size:
             raise InvalidParameterError(
                 f"{days.size} dates for {array.size} values of "
@@ -525,10 +487,10 @@ _PRECIPITATION_VARIANTS: dict[str, tuple[str, ...]] = {
     "wet_day_mm": ("intensity", "heavy"),
     "percentiles": ("heavy",),
 }
-"""The options of ``meteo precipitation`` that apply to some indices only."""
+"""The options of ``climate precipitation`` that apply to some indices only."""
 
 
-def meteo_precipitation(
+def climate_precipitation(
     *,
     index: Literal["sums", "maxima", "days", "intensity", "heavy", "seasonality"],
     dates: Sequence[str] | None = None,
@@ -548,9 +510,9 @@ def meteo_precipitation(
     percentiles: Sequence[float] | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """Precipitation statistics of a daily series (``meteo precipitation``).
+    """Precipitation statistics of a daily series (``climate precipitation``).
 
-    One ``index`` per call (:mod:`hydrolog.statistics.meteo_precipitation`): ``sums``
+    One ``index`` per call (:mod:`meteorolog.precipitation`): ``sums``
     of months, half-years, seasons and years with the normals and the sums in % of
     them (M1); ``maxima``, the largest daily sums of each year and month and the
     largest sums of ``durations_days`` with dates (M2); ``days`` with P at or above
@@ -602,7 +564,7 @@ def meteo_precipitation(
     Returns
     -------
     OperationOutput
-        ``result`` is the index's result of :mod:`hydrolog.statistics`; the notices
+        ``result`` is the index's result of the statistics modules; the notices
         report accumulated totals (``accumulated_totals``), a normal that cannot be
         computed (``normal_not_computed``) and a period, or another reference
         period, shorter than 30 years (``short_reference_period``).
@@ -706,7 +668,7 @@ def meteo_precipitation(
     return OperationOutput(result, notices)
 
 
-def meteo_spells(
+def climate_spells(
     *,
     kind: Literal["dry", "wet"] = "dry",
     threshold_mm: float = DEFAULT_SPELL_THRESHOLD_MM,
@@ -722,14 +684,14 @@ def meteo_spells(
     last_year: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """Dry or wet spells of a daily precipitation series (``meteo spells``).
+    """Dry or wet spells of a daily precipitation series (``climate spells``).
 
     Runs of days with P below ``threshold_mm`` (``dry``) or at least it (``wet``),
-    found by the run logic of ``stats threshold-events`` on the calendar of the
-    series; per year the longest spell and the spells of at least 10, 15 and 20 days,
-    a spell counting whole in the year in which it ends (ETCCDI's software, ECA&D),
-    and the distribution of durations
-    (:func:`hydrolog.statistics.precipitation_spells`, M6). ``spells`` lists the
+    found by the run logic of Statystyk's ``series threshold-events`` on the calendar
+    of the series; per year the longest spell and the spells of at least 10, 15 and
+    20 days, a spell counting whole in the year in which it ends (ETCCDI's software,
+    ECA&D), and the distribution of durations
+    (:func:`meteorolog.spells.precipitation_spells`, M6). ``spells`` lists the
     spells of at least ``min_duration_days``; the summaries take every spell.
 
     Parameters
@@ -743,18 +705,18 @@ def meteo_spells(
         spell).
     dates, precipitation_mm, input_file, date_column, precipitation_column, \
 precipitation_flag_column
-        The daily series, as for :func:`meteo_precipitation`.
+        The daily series, as for :func:`climate_precipitation`.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year of the summaries.
     first_year, last_year : int, optional
         First and last year of the period, by default those of the record.
     attribution : list of str, optional
-        As for :func:`meteo_precipitation`.
+        As for :func:`climate_precipitation`.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.PrecipitationSpells`.
+        ``result`` is a :class:`~meteorolog.spells.PrecipitationSpells`.
 
     Raises
     ------
@@ -810,7 +772,7 @@ precipitation_flag_column
     )
 
 
-def meteo_spi(
+def climate_spi(
     *,
     scales_months: Sequence[int] = DEFAULT_SCALES_MONTHS,
     dates: Sequence[str] | None = None,
@@ -826,13 +788,13 @@ def meteo_spi(
     reference_last_year: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """SPI and the relative precipitation of months and years (``meteo spi``).
+    """SPI and the relative precipitation of months and years (``climate spi``).
 
     The SPI of each month for each scale, from a gamma distribution with the
     probability of zero fitted to the sums of each calendar month in the reference
     period (McKee et al., 1993; WMO-No. 1090), and the precipitation of each month and
     year in % of its normal with its class (Kaczorowska, 1962, for years)
-    (:func:`hydrolog.statistics.standardized_precipitation_index`, M8).
+    (:func:`meteorolog.spi.standardized_precipitation_index`, M8).
 
     Parameters
     ----------
@@ -840,7 +802,7 @@ def meteo_spi(
         Scales [months], each from 1 to 48, default 1, 3, 6, 12.
     dates, precipitation_mm, input_file, date_column, precipitation_column, \
 precipitation_flag_column
-        The daily series, as for :func:`meteo_precipitation`.
+        The daily series, as for :func:`climate_precipitation`.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year of the periods and of the annual classes.
     first_year, last_year : int, optional
@@ -849,12 +811,12 @@ precipitation_flag_column
         First and last year of the reference period of the fits and the normals;
         each by default that of the analysed period as resolved.
     attribution : list of str, optional
-        As for :func:`meteo_precipitation`.
+        As for :func:`climate_precipitation`.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.StandardizedPrecipitation`; the
+        ``result`` is a :class:`~meteorolog.spi.StandardizedPrecipitation`; the
         notices report months without a fit (``spi_not_fitted``), a normal that
         cannot be computed and a period, or another reference period, shorter than
         30 years.
@@ -937,10 +899,10 @@ _TEMPERATURE_VARIANTS: dict[str, tuple[str, ...]] = {
     "heating_base_c": ("degree_days",),
     "heating_limit_c": ("degree_days",),
 }
-"""The options of ``meteo temperature`` that apply to some indices only."""
+"""The options of ``climate temperature`` that apply to some indices only."""
 
 
-def meteo_temperature(
+def climate_temperature(
     *,
     index: Literal["means", "days", "degree_days", "range"],
     dates: Sequence[str] | None = None,
@@ -967,9 +929,9 @@ def meteo_temperature(
     heating_limit_c: float | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """Air temperature statistics of a daily series (``meteo temperature``).
+    """Air temperature statistics of a daily series (``climate temperature``).
 
-    One ``index`` per call (:mod:`hydrolog.statistics.meteo_temperature`, M11):
+    One ``index`` per call (:mod:`meteorolog.temperature`, M11):
     ``means`` (monthly and annual means of Tmean, Tmax and Tmin, the normal of the
     reference period and the anomaly of Tmean, the extremes), ``days`` (frost,
     freeze-thaw, ice, summer and hot days and tropical nights), ``degree_days``
@@ -1005,12 +967,12 @@ def meteo_temperature(
         Only for ``degree_days``: bases and the heating limit [°C]; default 5, 18,
         15.
     attribution : list of str, optional
-        As for :func:`meteo_precipitation`.
+        As for :func:`climate_precipitation`.
 
     Returns
     -------
     OperationOutput
-        ``result`` is the index's result of :mod:`hydrolog.statistics`; the notices
+        ``result`` is the index's result of the statistics modules; the notices
         report a normal that cannot be computed (``means``) and a period, or another
         reference period, shorter than 30 years.
 
@@ -1119,7 +1081,7 @@ def meteo_temperature(
 # --- snow and the hydrothermal coefficient --------------------------------------------
 
 
-def meteo_snow(
+def climate_snow(
     *,
     dates: Sequence[str] | None = None,
     snow_cover_cm: Sequence[float] | None = None,
@@ -1132,12 +1094,12 @@ def meteo_snow(
     last_year: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """Snow cover of each winter (``meteo snow``).
+    """Snow cover of each winter (``climate snow``).
 
     Per winter (a snow season August - July named after the hydrological year it
     ends in): days with snow cover, the largest depth with its day, the first and the
     last day with cover and the sum of fresh snow
-    (:func:`hydrolog.statistics.snow_cover`, M10).
+    (:func:`meteorolog.snow.snow_cover`, M10).
 
     Parameters
     ----------
@@ -1156,12 +1118,12 @@ def meteo_snow(
         First and last winter (named after the year it ends in), by default those of
         the record.
     attribution : list of str, optional
-        As for :func:`meteo_precipitation`.
+        As for :func:`climate_precipitation`.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.SnowCover`.
+        ``result`` is a :class:`~meteorolog.snow.SnowCover`.
 
     Raises
     ------
@@ -1194,7 +1156,7 @@ def meteo_snow(
     return OperationOutput(result, _period_notices(result))
 
 
-def meteo_hydrothermal(
+def climate_hydrothermal(
     *,
     dates: Sequence[str] | None = None,
     precipitation_mm: Sequence[float] | None = None,
@@ -1208,11 +1170,11 @@ def meteo_hydrothermal(
     last_year: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """Sielianinov's hydrothermal coefficient (``meteo hydrothermal``).
+    """Sielianinov's hydrothermal coefficient (``climate hydrothermal``).
 
     k = P / (0.1 Σt) of the months April to September and of the days of April to
     September with a mean temperature above 10 °C (Miś, 2026), with the classes of
-    Skowera and Puła (2004) (:func:`hydrolog.statistics.hydrothermal_coefficient`,
+    Skowera and Puła (2004) (:func:`meteorolog.hydrothermal.hydrothermal_coefficient`,
     M14).
 
     Parameters
@@ -1226,18 +1188,18 @@ def meteo_hydrothermal(
     input_file : str or os.PathLike, optional
         CSV or JSON file with the daily series (Obserwator's export).
     date_column, precipitation_column, precipitation_flag_column : str, optional
-        As for :func:`meteo_precipitation`.
+        As for :func:`climate_precipitation`.
     tmean_column : str, optional
         Column of the mean temperature [°C], default ``Tmean``.
     first_year, last_year : int, optional
         First and last calendar year, by default those of the record.
     attribution : list of str, optional
-        As for :func:`meteo_precipitation`.
+        As for :func:`climate_precipitation`.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.HydrothermalCoefficient`.
+        ``result`` is a :class:`~meteorolog.hydrothermal.HydrothermalCoefficient`.
 
     Raises
     ------

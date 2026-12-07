@@ -2,7 +2,8 @@
 
 Range, type and property tests are generated from the specs (CMP-6.5); the reference
 cases are those of ``tests/fixtures/formulas/meteo-indices-cases.json`` (CMP-6.1). The
-functions are given to the assertions through :func:`as_standard` (ADR-0050, point 3).
+functions are given to the assertions through
+:func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 from pathlib import Path
@@ -10,11 +11,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import example, given
-
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     ReferenceCase,
@@ -28,15 +26,17 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics import degree_days
-from hydrolog.statistics.meteo_temperature import (
+from szkarpawa.testing.formulas import ERRORS, as_standard
+
+from meteorolog.temperature import (
     DEGREE_DAYS,
     THRESHOLD_DAYS,
     daily_degree_days,
+    degree_days,
     threshold_days,
 )
+from meteorolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, TMAX, TMEAN, TMIN
 
 pytestmark = pytest.mark.formula
@@ -130,8 +130,8 @@ def test_a_heating_threshold_above_the_reference_temperature_is_refused():
 
 
 def test_the_series_records_the_version_of_its_formula():
-    envelope = run_command(
-        "meteo temperature",
+    envelope = TOOL.run_command(
+        "climate temperature",
         {
             "index": "degree_days",
             "dates": [str(day) for day in DATES[:366]],
@@ -143,8 +143,8 @@ def test_the_series_records_the_version_of_its_formula():
 
 
 def test_the_days_record_the_version_of_their_formula():
-    envelope = run_command(
-        "meteo temperature",
+    envelope = TOOL.run_command(
+        "climate temperature",
         {
             "index": "days",
             "dates": [str(day) for day in DATES[:366]],

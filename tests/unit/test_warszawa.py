@@ -1,4 +1,4 @@
-"""Published reference cases of the ``meteo`` group on a real station series.
+"""Published reference cases of the ``climate`` group on a real station series.
 
 The daily series of Warszawa-Okęcie 1991-2020 (``tests/unit/_warszawa.py``, with
 IMGW-PIB's attribution). The published values are IMGW-PIB's climate normals 1991-2020
@@ -11,13 +11,10 @@ takes the inputs of one formula, not 10,958 days through the calendar (CMP-6.5).
 
 import pytest
 
-from hydrolog.statistics import (
-    hydrothermal_coefficient,
-    precipitation_spells,
-    precipitation_sums,
-    temperature_days,
-    temperature_means,
-)
+from meteorolog.hydrothermal import hydrothermal_coefficient
+from meteorolog.precipitation import precipitation_sums
+from meteorolog.spells import precipitation_spells
+from meteorolog.temperature import temperature_days, temperature_means
 
 from ._warszawa import DATES, TMAX, TMEAN, TMIN, P
 

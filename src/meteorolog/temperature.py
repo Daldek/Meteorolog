@@ -18,7 +18,7 @@ Four indices of the daily mean, maximum and minimum air temperature (Tmean, Tmax
   Tmax) / 2;
 * :func:`temperature_range` -- the mean daily range Tmax - Tmin, DTR of the ETCCDI.
 
-Missing days follow WMO-No. 1203 (:mod:`hydrolog.statistics._climate`): a monthly mean
+Missing days follow WMO-No. 1203 (:mod:`meteorolog._climate`): a monthly mean
 or count needs fewer than 11 missing days and fewer than 5 in a row (a count is scaled
 to the days of the month), a monthly degree-day sum needs every day, a monthly extreme
 takes whatever days there are; an annual value needs its twelve months.
@@ -78,11 +78,9 @@ from typing import Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constraint,
     FormulaSpec,
@@ -99,7 +97,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._climate import (
+
+from meteorolog._climate import (
     DailyGrid,
     as_days,
     block_extreme,
@@ -152,7 +151,7 @@ __all__ = [
 ]
 
 TEMPERATURE_INDICES: tuple[str, ...] = ("means", "days", "degree_days", "range")
-"""The indices of ``meteo temperature``, one function of this module each."""
+"""The indices of ``climate temperature``, one function of this module each."""
 
 
 class _Series(NamedTuple):
@@ -940,7 +939,8 @@ _WYPYCH = Source(
     "the bases 0, 5 and 10 °C",
 )
 _WARSZAWA_T = Source(
-    citation="Hydrolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: "
+    citation="Meteorolog's test fixture "
+    "tests/fixtures/warszawa_okecie_1991_2020.csv.gz: "
     "the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020",
     locator="the daily mean temperature: -22.2 to 29.3 °C",
 )
@@ -1016,7 +1016,7 @@ def _shifted(x: Values) -> dict[str, object]:
 DEGREE_DAYS: Final = FormulaSpec(
     name="degree_days",
     title="Growing and heating degree days of each day",
-    function="hydrolog.statistics.meteo_temperature.daily_degree_days",
+    function="meteorolog.temperature.daily_degree_days",
     family="index",
     equation=(
         "GDD = max(Tm - Tb, 0); HDD = Tr - Tm if Tm <= Tl, else 0 (Eurostat: Tr = 18 "
@@ -1395,7 +1395,7 @@ def _thaw_without_frost(x: Values, out: Values) -> float:
 THRESHOLD_DAYS: Final = FormulaSpec(
     name="threshold_days",
     title="Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day",
-    function="hydrolog.statistics.meteo_temperature.threshold_days",
+    function="meteorolog.temperature.threshold_days",
     family="classification",
     equation=(
         "frost: Tmin < Tf; freeze-thaw: Tmin < Tf and Tmax > Ti; ice: Tmax < Ti; "
@@ -1536,8 +1536,7 @@ THRESHOLD_DAYS: Final = FormulaSpec(
             kind="algorithm",
             description="the flags compared day by day in a Python loop on a seeded "
             "series with gaps and on the thresholds themselves",
-            test="tests/unit/test_formulas_meteo_temperature.py (limit "
-            "counting_oracle)",
+            test="tests/unit/test_formulas_temperature.py (limit counting_oracle)",
         ),
     ),
 )
@@ -1599,7 +1598,7 @@ _WMO_1203_URL = "https://library.wmo.int/idurl/4/55797"
 TIER_B: Final = (
     TierBSpec(
         name="temperature_monthly_means",
-        function="hydrolog.statistics.meteo_temperature.temperature_means",
+        function="meteorolog.temperature.temperature_means",
         definition="the mean of the daily Tmean, Tmax and Tmin of a month with fewer "
         "than 11 missing days and fewer than 5 in a row; of a year, the mean of its "
         "twelve monthly means, needing each",
@@ -1613,7 +1612,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="temperature_normals_and_anomalies",
-        function="hydrolog.statistics.meteo_temperature.temperature_means",
+        function="meteorolog.temperature.temperature_means",
         definition="the normal of Tmean of a calendar month: the mean of its monthly "
         "means in the years of the reference period that have one, when they are at "
         "least 80 % of its years; the annual normal, the mean of the twelve monthly "
@@ -1628,7 +1627,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="temperature_extremes",
-        function="hydrolog.statistics.meteo_temperature.temperature_means",
+        function="meteorolog.temperature.temperature_means",
         definition="the highest Tmax and the lowest Tmin of a month, a year and the "
         "period, with their dates, from the days that have a value",
         convention="an extreme takes whatever days there are (WMO-No. 1203, 4.4.1 b); "
@@ -1639,7 +1638,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="temperature_day_counts",
-        function="hydrolog.statistics.meteo_temperature.temperature_days",
+        function="meteorolog.temperature.temperature_days",
         definition="the days of each kind of threshold_days in a month with fewer than "
         "11 missing days and fewer than 5 in a row, scaled to the days of the month; "
         "of a year, the sum of its twelve months, needing each",
@@ -1653,7 +1652,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="degree_day_sums",
-        function="hydrolog.statistics.meteo_temperature.degree_days",
+        function="meteorolog.temperature.degree_days",
         definition="the sum of the degree_days of each day of a month, needing every "
         "day; of a year, the sum of its twelve months, needing each",
         convention="no growing or heating season is cut out (Eurostat: computed daily "
@@ -1662,7 +1661,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="daily_temperature_range",
-        function="hydrolog.statistics.meteo_temperature.temperature_range",
+        function="meteorolog.temperature.temperature_range",
         definition="DTR: Tmax - Tmin of each day with both, its mean in a month with "
         "fewer than 11 missing days and fewer than 5 in a row, and of a year the mean "
         "of its twelve monthly means",

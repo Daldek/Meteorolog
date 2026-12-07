@@ -18,7 +18,7 @@ hydrological years November - October), each a function of this module:
 * :func:`precipitation_seasonality` -- the monthly regime of the normals, Oliver's
   precipitation concentration index and Walsh and Lawler's seasonality index (M9).
 
-Missing days follow WMO-No. 1203 (:mod:`hydrolog.statistics._climate`): a monthly sum
+Missing days follow WMO-No. 1203 (:mod:`meteorolog._climate`): a monthly sum
 needs every day, a multi-day total flagged as accumulated (``accumulated``) stands for
 the missing days it covers in the sums and is a missing day for every daily statistic;
 a monthly count of days is scaled to the days of the month when fewer than 11 days,
@@ -45,7 +45,7 @@ computation standard, ADR-0050 and ADR-0059): :data:`SDII` (``sdii``),
 :data:`WET_DAY_PERCENTILE` (``wet_day_percentile``), :data:`HEAVY_SHARE`
 (``heavy_precipitation_share``), :data:`PCI` (``precipitation_concentration_index``),
 :data:`PCI_CLASS` (``pci_class``) and :data:`SI_CLASS` (``si_class``), with the
-seasonality index of :mod:`hydrolog.statistics.regime` (``seasonality_index``). The
+seasonality index of :mod:`meteorolog.seasonality_index` (``seasonality_index``). The
 series functions compute through them; the sums, normals, maxima, counts of days and
 the regime around them are the module's :data:`TIER_B`, and ``docs/FORMULAS.md``
 shows both.
@@ -94,11 +94,9 @@ from typing import Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constant,
     Constraint,
@@ -117,7 +115,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._climate import (
+
+from meteorolog._climate import (
     DailyGrid,
     DailyPrecipitation,
     block_extreme,
@@ -135,7 +134,7 @@ from hydrolog.statistics._climate import (
     round_sum,
     round_sums,
 )
-from hydrolog.statistics.regime import seasonality_index
+from meteorolog.seasonality_index import seasonality_index
 
 __all__ = [
     "DEFAULT_DURATIONS_DAYS",
@@ -205,7 +204,7 @@ PRECIPITATION_INDICES: tuple[str, ...] = (
     "heavy",
     "seasonality",
 )
-"""The indices of ``meteo precipitation``, one function of this module each."""
+"""The indices of ``climate precipitation``, one function of this module each."""
 DEFAULT_DURATIONS_DAYS: tuple[int, ...] = (2, 3, 5, 10)
 """Durations [days] of the largest multi-day sums (Nogat's plan, M2; Rx5day of the
 ETCCDI for 5)."""
@@ -317,7 +316,7 @@ _MONTH_RECORD = (
     "Extremes)"
 )
 _WARSZAWA = (
-    "Hydrolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the "
+    "Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the "
     "daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020"
 )
 _PRECIPITATION = Variable(
@@ -417,7 +416,7 @@ def _sdii_oracle(run: Callable[..., Values]) -> None:
 SDII: Final = FormulaSpec(
     name="sdii",
     title="Simple daily intensity index: the mean precipitation of a wet day",
-    function="hydrolog.statistics.meteo_precipitation.wet_day_intensity",
+    function="meteorolog.precipitation.wet_day_intensity",
     family="index",
     equation=(
         "W = the number of days with P >= Pw; PRCPTOT = the sum of their P; SDII = "
@@ -520,7 +519,7 @@ SDII: Final = FormulaSpec(
             kind="exact",
             description="W, PRCPTOT and SDII in exact fractions (fractions.Fraction) "
             "of hand-made and seeded series with gaps",
-            test="tests/unit/test_formulas_meteo_precipitation.py (limit exact_oracle)",
+            test="tests/unit/test_formulas_precipitation.py (limit exact_oracle)",
         ),
     ),
 )
@@ -619,7 +618,7 @@ def _percentile_oracle(run: Callable[..., Values]) -> None:
 WET_DAY_PERCENTILE: Final = FormulaSpec(
     name="wet_day_percentile",
     title="Percentile of the precipitation of the wet days (quantile type 8)",
-    function="hydrolog.statistics.meteo_precipitation.wet_day_percentile",
+    function="meteorolog.precipitation.wet_day_percentile",
     family="statistic",
     equation=(
         "x(1) <= ... <= x(n) the precipitation of the days with P >= Pw; h = (n + 1/3) "
@@ -689,7 +688,7 @@ WET_DAY_PERCENTILE: Final = FormulaSpec(
             kind="exact",
             description="definition 8 of Hyndman and Fan in exact fractions "
             "(fractions.Fraction), written from the paper's equation",
-            test="tests/unit/test_formulas_meteo_precipitation.py (limit exact_oracle)",
+            test="tests/unit/test_formulas_precipitation.py (limit exact_oracle)",
         ),
     ),
 )
@@ -772,7 +771,7 @@ def _heavy_oracle(run: Callable[..., Values]) -> None:
 HEAVY_SHARE: Final = FormulaSpec(
     name="heavy_precipitation_share",
     title="Precipitation of the days above a threshold and its share of the wet days'",
-    function="hydrolog.statistics.meteo_precipitation.heavy_precipitation_share",
+    function="meteorolog.precipitation.heavy_precipitation_share",
     family="index",
     equation=(
         "R = the sum of P over the days with P > Pt (R95p for the 95th percentile of "
@@ -908,7 +907,7 @@ HEAVY_SHARE: Final = FormulaSpec(
             kind="exact",
             description="R, D and the share in exact fractions (fractions.Fraction) "
             "of the wet days 1 to 100 mm and of seeded series with gaps",
-            test="tests/unit/test_formulas_meteo_precipitation.py (limit exact_oracle)",
+            test="tests/unit/test_formulas_precipitation.py (limit exact_oracle)",
         ),
     ),
 )
@@ -1054,7 +1053,7 @@ def _permuted(x: Values) -> dict[str, object]:
 PCI: Final = FormulaSpec(
     name="precipitation_concentration_index",
     title="Oliver's precipitation concentration index of twelve monthly totals",
-    function="hydrolog.statistics.meteo_precipitation.precipitation_concentration_index",
+    function="meteorolog.precipitation.precipitation_concentration_index",
     family="index",
     equation="PCI = 100 sum(p_i^2) / (sum p_i)^2 over the twelve monthly totals p_i",
     latex=r"\mathrm{PCI} = 100\,\frac{\sum_{i=1}^{12} p_i^2}{\left(\sum_{i=1}^{12} "
@@ -1138,7 +1137,7 @@ PCI: Final = FormulaSpec(
             kind="exact",
             description="the equation in exact fractions (fractions.Fraction) of the "
             "normals of Warszawa and of seeded monthly totals",
-            test="tests/unit/test_formulas_meteo_precipitation.py (limit exact_oracle)",
+            test="tests/unit/test_formulas_precipitation.py (limit exact_oracle)",
         ),
     ),
 )
@@ -1211,7 +1210,7 @@ _PCI_LIMITS_SOURCE = Source(
 PCI_CLASS: Final = FormulaSpec(
     name="pci_class",
     title="Oliver's class of a precipitation concentration index",
-    function="hydrolog.statistics.meteo_precipitation.pci_class",
+    function="meteorolog.precipitation.pci_class",
     family="classification",
     equation="PCI <= 10 uniform, (10, 15] moderate, (15, 20] irregular, above 20 "
     "strongly irregular",
@@ -1327,7 +1326,7 @@ def _si_class(x: Values) -> str:
 SI_CLASS: Final = FormulaSpec(
     name="si_class",
     title="Walsh and Lawler's class of a seasonality index",
-    function="hydrolog.statistics.meteo_precipitation.si_class",
+    function="meteorolog.precipitation.si_class",
     family="classification",
     equation="SI < 0.2 very equable, [0.2, 0.4) equable with a wetter season, [0.4, "
     "0.6) rather seasonal, [0.6, 0.8) seasonal, [0.8, 1.0) markedly seasonal, [1.0, "
@@ -3106,7 +3105,7 @@ _WMO_1203_URL = "https://library.wmo.int/idurl/4/55797"
 TIER_B: Final = (
     TierBSpec(
         name="precipitation_sums",
-        function="hydrolog.statistics.meteo_precipitation.precipitation_sums",
+        function="meteorolog.precipitation.precipitation_sums",
         definition="the sum of the daily precipitation of a month, needing every day "
         "or accumulated totals that cover the missing days; of a half-year (XI-IV, "
         "V-X), a season (DJF with the December before, MAM, JJA, SON) and a year, the "
@@ -3122,7 +3121,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="precipitation_normals",
-        function="hydrolog.statistics.meteo_precipitation.precipitation_sums",
+        function="meteorolog.precipitation.precipitation_sums",
         definition="the normal of a calendar month: the mean of its sums in the years "
         "of the reference period that have one, when they are at least 80 % of its "
         "years; of a half-year, a season or the year: the sum of the normals of its "
@@ -3150,7 +3149,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="precipitation_maxima",
-        function="hydrolog.statistics.meteo_precipitation.precipitation_maxima",
+        function="meteorolog.precipitation.precipitation_maxima",
         definition="Rx1day and the largest n-day sums (Rx5day for 5): the n-day sum of "
         "a day is the sum of the n days ending on it, credited to the year of its last "
         "day and missing unless all n are known; a month's maximum takes the days it "
@@ -3167,7 +3166,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="precipitation_days",
-        function="hydrolog.statistics.meteo_precipitation.precipitation_days",
+        function="meteorolog.precipitation.precipitation_days",
         definition="the days with P at or above each threshold (R10mm and R20mm for 10 "
         "and 20 mm); a month's count scaled to its days when fewer than 11 days, and "
         "fewer than 5 in a row, are missing; a year's the sum of its twelve months",
@@ -3182,7 +3181,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="precipitation_intensity",
-        function="hydrolog.statistics.meteo_precipitation.precipitation_intensity",
+        function="meteorolog.precipitation.precipitation_intensity",
         definition="sdii of each month and year with every day, and of each calendar "
         "month over those months of the period together; the mean annual sum and the "
         "mean SDII of the years with one",
@@ -3193,7 +3192,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="heavy_precipitation_thresholds",
-        function="hydrolog.statistics.meteo_precipitation.heavy_precipitation",
+        function="meteorolog.precipitation.heavy_precipitation",
         definition="the thresholds: wet_day_percentile of the wet days of the "
         "reference period at each percentile, from at least 100 wet days; each year "
         "with every day: heavy_precipitation_share at each threshold, and the mean "
@@ -3205,7 +3204,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="precipitation_regime",
-        function="hydrolog.statistics.meteo_precipitation.precipitation_seasonality",
+        function="meteorolog.precipitation.precipitation_seasonality",
         definition="each monthly normal of the reference period in % of their sum and "
         "over their mean; precipitation_concentration_index and seasonality_index, "
         "with their classes, of the twelve normals and of each year with its twelve "

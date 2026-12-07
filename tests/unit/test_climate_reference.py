@@ -1,8 +1,8 @@
-"""The reference period of the baselines, the variant options and exact sums of meteo.
+"""The reference period of the baselines, variant options and exact sums of climate.
 
-``meteo precipitation`` (``sums``, ``heavy``, ``seasonality``), ``meteo spi`` and
-``meteo temperature`` (``means``) take the normals, the wet-day percentiles and the
-SPI's gamma fits from ``reference_first_year`` to ``reference_last_year`` (WMO-No.
+``climate precipitation`` (``sums``, ``heavy``, ``seasonality``), ``climate spi``
+and ``climate temperature`` (``means``) take the normals, the wet-day percentiles and
+the SPI's gamma fits from ``reference_first_year`` to ``reference_last_year`` (WMO-No.
 1203, 2017; WMO-No. 1090, 2012), by default the analysed years; the values of the
 analysed years come from their own days. Hand computations on
 ``tests/fixtures/meteo_daily.csv`` (2019-2023: an accumulated total after three
@@ -16,15 +16,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
 
-from hydrolog.catalog import get_command, run_command
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics import (
-    fit_gamma,
-    precipitation_sums,
-    spi_values,
-    standardized_precipitation_index,
-)
+from meteorolog.precipitation import precipitation_sums
+from meteorolog.spi import fit_gamma, spi_values, standardized_precipitation_index
+from meteorolog.tool import TOOL
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 FILE = str(FIXTURE)
@@ -39,7 +35,7 @@ def _days(first: str, count: int) -> list[str]:
 
 
 def _result(command: str, **options) -> dict:
-    return run_command(command, options).to_dict()["result"]
+    return TOOL.run_command(command, options).to_dict()["result"]
 
 
 def _values(column: str, year: int, month: int | None = None) -> list[float]:
@@ -69,16 +65,16 @@ def _mean(values: list[float]) -> float:
 
 
 def _applies(command: str, example: Mapping[str, object]) -> bool:
-    if command == "meteo precipitation":
+    if command == "climate precipitation":
         return example["index"] in ("sums", "heavy", "seasonality")
-    return command == "meteo spi" or example["index"] == "means"
+    return command == "climate spi" or example["index"] == "means"
 
 
 def _default_examples() -> list:
     return [
         pytest.param(name, number, id=f"{name}#{number}")
-        for name in ("meteo precipitation", "meteo spi", "meteo temperature")
-        for number, example in enumerate(get_command(name).examples)
+        for name in ("climate precipitation", "climate spi", "climate temperature")
+        for number, example in enumerate(TOOL.get_command(name).examples)
         if _applies(name, example) and "reference_first_year" not in example
     ]
 
@@ -88,8 +84,8 @@ class TestTheDefaultReference:
 
     @pytest.mark.parametrize(("name", "number"), _default_examples())
     def test_a_catalog_example_gives_its_reference_as_its_period(self, name, number):
-        example = dict(get_command(name).examples[number])
-        default = run_command(name, example).to_dict()
+        example = dict(TOOL.get_command(name).examples[number])
+        default = TOOL.run_command(name, example).to_dict()
         result = default["result"]
         keys = list(result)
         after = keys[keys.index("period_years") + 1 :][:3]
@@ -103,7 +99,7 @@ class TestTheDefaultReference:
             result["last_year"],
             result["period_years"],
         ]
-        given = run_command(
+        given = TOOL.run_command(
             name,
             {
                 **example,
@@ -120,7 +116,7 @@ class TestBaselinesOfTheReferencePeriod:
 
     def test_sums_in_percent_of_the_normals_of_the_reference(self):
         result = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="sums",
             input_file=FILE,
             first_year=2022,
@@ -155,7 +151,7 @@ class TestBaselinesOfTheReferencePeriod:
 
     def test_temperature_anomalies_from_the_normals_of_the_reference(self):
         result = _result(
-            "meteo temperature",
+            "climate temperature",
             index="means",
             input_file=FILE,
             reference_first_year=2019,
@@ -181,7 +177,7 @@ class TestBaselinesOfTheReferencePeriod:
             "reference_first_year": 2019,
             "reference_last_year": 2021,
         }
-        result = _result("meteo spi", first_year=2022, **options)
+        result = _result("climate spi", first_year=2022, **options)
         julys = [_sum(year, 7) for year in REFERENCE]
         alpha, beta, zero = fit_gamma(julys)
         fit = result["period"]["scales"][0]["fits"][6]
@@ -204,7 +200,7 @@ class TestBaselinesOfTheReferencePeriod:
             2,
             *[3] * 10,
         ]
-        whole = _result("meteo spi", **options)
+        whole = _result("climate spi", **options)
         assert whole["period"] == result["period"]
 
     def test_heavy_thresholds_are_percentiles_of_the_reference_wet_days(self):
@@ -214,7 +210,7 @@ class TestBaselinesOfTheReferencePeriod:
             scale = 1.0 if dates[day] < "2003" else 2.0
             values[day] = float(day % 40) * scale + 1.0
         result = _result(
-            "meteo precipitation",
+            "climate precipitation",
             index="heavy",
             dates=dates,
             precipitation_mm=values,
@@ -241,8 +237,8 @@ class TestBaselinesOfTheReferencePeriod:
         values = [5.0 if n % 2 and n >= 365 else 0.0 for n in range(len(dates))]
         values[10:40] = [5.0] * 30  # 30 wet days in 2001
         with pytest.raises(CalculationError) as caught:
-            run_command(
-                "meteo precipitation",
+            TOOL.run_command(
+                "climate precipitation",
                 {
                     "index": "heavy",
                     "dates": dates,
@@ -259,9 +255,9 @@ class TestBaselinesOfTheReferencePeriod:
 
     def test_the_seasonality_of_the_period_is_the_regime_of_the_reference(self):
         options = {"index": "seasonality", "input_file": FILE}
-        own = _result("meteo precipitation", **options)
+        own = _result("climate precipitation", **options)
         other = _result(
-            "meteo precipitation",
+            "climate precipitation",
             reference_first_year=2019,
             reference_last_year=2021,
             **options,
@@ -283,7 +279,7 @@ class TestBaselinesOfTheReferencePeriod:
         ("command", "options", "own"),
         [
             (
-                "meteo precipitation",
+                "climate precipitation",
                 {"index": "sums"},
                 lambda r: (
                     [
@@ -294,12 +290,12 @@ class TestBaselinesOfTheReferencePeriod:
                 ),
             ),
             (
-                "meteo precipitation",
+                "climate precipitation",
                 {"index": "heavy"},
                 lambda r: [(y["year"], y["wet_day_total_mm"]) for y in r["years"]],
             ),
             (
-                "meteo spi",
+                "climate spi",
                 {"scales_months": [1]},
                 lambda r: (
                     [m["total_mm"] for m in r["months"]]
@@ -307,7 +303,7 @@ class TestBaselinesOfTheReferencePeriod:
                 ),
             ),
             (
-                "meteo temperature",
+                "climate temperature",
                 {"index": "means"},
                 lambda r: (
                     [(y["year"], y["tmean_c"], y["max_c"]) for y in r["years"]]
@@ -341,14 +337,14 @@ class TestTheReferencePeriodOfARecord:
     def test_a_normal_needs_eighty_percent_of_the_years_of_the_reference(self):
         dates = _days("2001-01-01", 1826)  # 2001-2005, 2004 a leap year
         options = {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * 1826}
-        four_of_five = run_command(
-            "meteo precipitation",
+        four_of_five = TOOL.run_command(
+            "climate precipitation",
             {**options, "reference_first_year": 2000, "reference_last_year": 2004},
         )
         assert four_of_five.result.period.normal_mm == pytest.approx(365.25)
         assert four_of_five.result.reference_period_years == 4
-        four_of_six = run_command(
-            "meteo precipitation",
+        four_of_six = TOOL.run_command(
+            "climate precipitation",
             {**options, "reference_first_year": 1999, "reference_last_year": 2004},
         )
         assert four_of_six.result.period.normal_mm is None
@@ -365,11 +361,14 @@ class TestTheReferencePeriodOfARecord:
         values = [((n * 7) % 11) / 10 for n in range(1826)]
         options = {"dates": dates, "precipitation_mm": values, "scales_months": [1]}
         fitted = _result(
-            "meteo spi", reference_first_year=2000, reference_last_year=2004, **options
+            "climate spi",
+            reference_first_year=2000,
+            reference_last_year=2004,
+            **options,
         )
         assert all(fit["alpha"] for fit in fitted["period"]["scales"][0]["fits"])
-        output = run_command(
-            "meteo spi",
+        output = TOOL.run_command(
+            "climate spi",
             {**options, "reference_first_year": 1999, "reference_last_year": 2004},
         )
         fits = output.result.period.scales[0].fits
@@ -394,9 +393,9 @@ class TestTheReferencePeriodOfARecord:
 
     def test_a_reference_period_has_its_own_short_period_notice(self):
         options = {"index": "means", "input_file": FILE}
-        own = run_command("meteo temperature", options)
-        other = run_command(
-            "meteo temperature",
+        own = TOOL.run_command("climate temperature", options)
+        other = TOOL.run_command(
+            "climate temperature",
             {**options, "reference_first_year": 2019, "reference_last_year": 2021},
         )
 
@@ -418,8 +417,8 @@ class TestErrorsOfTheReferencePeriod:
 
     def test_a_reference_period_that_ends_before_it_begins(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
-                "meteo spi",
+            TOOL.run_command(
+                "climate spi",
                 {
                     "input_file": FILE,
                     "reference_first_year": 2021,
@@ -433,8 +432,8 @@ class TestErrorsOfTheReferencePeriod:
             "last_year": 2020,
         }
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
-                "meteo temperature",
+            TOOL.run_command(
+                "climate temperature",
                 {"index": "means", "input_file": FILE, "reference_last_year": 2010},
             )
         assert caught.value.details["option"] == "reference_first_year"
@@ -448,8 +447,8 @@ class TestErrorsOfTheReferencePeriod:
 
     def test_a_reference_period_without_a_value(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
-                "meteo precipitation",
+            TOOL.run_command(
+                "climate precipitation",
                 {
                     "index": "sums",
                     "input_file": FILE,
@@ -468,43 +467,45 @@ class TestErrorsOfTheReferencePeriod:
     @pytest.mark.parametrize(
         ("command", "index", "option", "value"),
         [
-            ("meteo precipitation", "maxima", "reference_first_year", 2019),
-            ("meteo precipitation", "intensity", "reference_last_year", 2021),
-            ("meteo precipitation", "sums", "durations_days", [2]),
-            ("meteo precipitation", "maxima", "thresholds_mm", [1.0]),
-            ("meteo precipitation", "days", "wet_day_mm", 1.0),
-            ("meteo precipitation", "intensity", "percentiles", [95.0]),
-            ("meteo temperature", "days", "reference_first_year", 2019),
-            ("meteo temperature", "means", "frost_tmin_c", 0.0),
-            ("meteo temperature", "degree_days", "hot_tmax_c", 30.0),
-            ("meteo temperature", "range", "growing_base_c", 5.0),
-            ("meteo temperature", "days", "heating_limit_c", 15.0),
+            ("climate precipitation", "maxima", "reference_first_year", 2019),
+            ("climate precipitation", "intensity", "reference_last_year", 2021),
+            ("climate precipitation", "sums", "durations_days", [2]),
+            ("climate precipitation", "maxima", "thresholds_mm", [1.0]),
+            ("climate precipitation", "days", "wet_day_mm", 1.0),
+            ("climate precipitation", "intensity", "percentiles", [95.0]),
+            ("climate temperature", "days", "reference_first_year", 2019),
+            ("climate temperature", "means", "frost_tmin_c", 0.0),
+            ("climate temperature", "degree_days", "hot_tmax_c", 30.0),
+            ("climate temperature", "range", "growing_base_c", 5.0),
+            ("climate temperature", "days", "heating_limit_c", 15.0),
         ],
     )
     def test_an_option_of_another_index_is_not_applicable(
         self, command, index, option, value
     ):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(command, {"index": index, "input_file": FILE, option: value})
+            TOOL.run_command(
+                command, {"index": index, "input_file": FILE, option: value}
+            )
         assert caught.value.details == {"option": option, "reason": "not_applicable"}
 
     def test_the_operation_fills_the_documented_default_of_its_index(self):
         def run(command: str, index: str) -> dict:
             return _result(command, index=index, input_file=FILE)
 
-        assert run("meteo precipitation", "maxima")["durations_days"] == [
+        assert run("climate precipitation", "maxima")["durations_days"] == [
             1,
             2,
             3,
             5,
             10,
         ]
-        assert run("meteo precipitation", "days")["thresholds_mm"] == [0.1, 1, 10, 20]
-        heavy = run("meteo precipitation", "heavy")
+        assert run("climate precipitation", "days")["thresholds_mm"] == [0.1, 1, 10, 20]
+        heavy = run("climate precipitation", "heavy")
         assert (heavy["wet_day_mm"], heavy["percentiles"]) == (1.0, [95.0, 99.0])
-        days = run("meteo temperature", "days")
+        days = run("climate temperature", "days")
         assert [days[name] for name in ("frost_tmin_c", "summer_tmax_c")] == [0, 25]
-        bases = run("meteo temperature", "degree_days")
+        bases = run("climate temperature", "degree_days")
         assert [bases[f"{name}_c"] for name in ("growing_base", "heating_base")] == [
             5,
             18,
@@ -521,15 +522,15 @@ class TestExactSums:
         values[365] = 0.3
         values[730] = 0.4
         series = {"dates": dates, "precipitation_mm": values}
-        sums = _result("meteo precipitation", index="sums", **series)
+        sums = _result("climate precipitation", index="sums", **series)
         assert [year["total_mm"] for year in sums["years"]] == [0.3, 0.3, 0.4]
         assert sums["years"][0]["months"][0]["total_mm"] == 0.3
         assert sums["years"][0]["djf_mm"] is None  # December 2000 is not there
         assert sums["years"][1]["djf_mm"] == 0.3
-        spi = _result("meteo spi", scales_months=[1], **series)
+        spi = _result("climate spi", scales_months=[1], **series)
         assert [year["total_mm"] for year in spi["years"]] == [0.3, 0.3, 0.4]
         intensity = _result(
-            "meteo precipitation", index="intensity", wet_day_mm=0.1, **series
+            "climate precipitation", index="intensity", wet_day_mm=0.1, **series
         )
         assert [year["wet_day_total_mm"] for year in intensity["years"]] == [
             0.3,
@@ -538,7 +539,7 @@ class TestExactSums:
         ]
 
     def test_the_sums_of_the_fixture_are_their_decimal_values(self):
-        result = _result("meteo precipitation", index="sums", input_file=FILE)
+        result = _result("climate precipitation", index="sums", input_file=FILE)
         totals = {year["year"]: year["total_mm"] for year in result["years"]}
         assert totals[2020] == 736.7  # summed in binary: 736.6999999999999
         for year in result["years"]:
@@ -550,11 +551,11 @@ class TestExactSums:
 
 
 class TestSpiMonths:
-    """A month of ``meteo spi`` names its year of ``year_type`` and its month."""
+    """A month of ``climate spi`` names its year of ``year_type`` and its month."""
 
     def test_november_belongs_to_the_next_hydrological_year(self):
         result = _result(
-            "meteo spi", input_file=FILE, scales_months=[1], year_type="hydrological"
+            "climate spi", input_file=FILE, scales_months=[1], year_type="hydrological"
         )
         months = [(row["year"], row["month"]) for row in result["months"]]
         assert months[:12] == [(2019, month) for month in range(1, 11)] + [

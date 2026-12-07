@@ -1,18 +1,19 @@
-"""Group ``meteo``: statistics of a meteorological station's daily series.
+"""Group ``climate``: statistics of a meteorological station's daily series.
 
 Precipitation (sums and normals, maxima, days, intensity, heavy precipitation,
 seasonality), dry and wet spells, the standardized precipitation index, air
 temperature, snow cover and Sielianinov's hydrothermal coefficient (plan 2026-11-13,
-D12). The operations are in :mod:`hydrolog.operations.meteo`.
+D12). The operations are in :mod:`meteorolog.operations.climate`.
 """
 
 from __future__ import annotations
 
 from dataclasses import replace
 
-from hydrolog.catalog.groups._attribution import ATTRIBUTION
-from hydrolog.catalog.groups._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR
-from hydrolog.catalog.spec import Command, Option
+from szkarpawa import Command, Option
+
+from meteorolog.catalog._attribution import ATTRIBUTION
+from meteorolog.catalog._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR
 
 _METEO_DAILY = "tests/fixtures/meteo_daily.csv"
 
@@ -217,7 +218,7 @@ _PERIOD = (_YEAR_TYPE, _FIRST_YEAR, _LAST_YEAR)
 
 
 def _celsius(name: str, text: str, text_pl: str) -> Option:
-    """Declare a temperature threshold or base of ``meteo temperature`` [°C].
+    """Declare a temperature threshold or base of ``climate temperature`` [°C].
 
     It has no catalog default: it applies to one ``index`` only, whose operation
     fills the default given in ``text``.
@@ -280,8 +281,8 @@ def _reference_years(
 
 COMMANDS: tuple[Command, ...] = (
     Command(
-        name="meteo precipitation",
-        operation_id="hydrolog_meteo_precipitation",
+        name="climate precipitation",
+        operation_id="meteorolog_climate_precipitation",
         summary_pl=(
             "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, "
             "natężenie, opady duże, reżim"
@@ -305,18 +306,18 @@ COMMANDS: tuple[Command, ...] = (
             "percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI "
             "indices."
         ),
-        result_schema="hydrolog-meteo-precipitation/1",
+        result_schema="meteorolog-climate-precipitation/1",
         cardinality="bounded",
         rules=(
             "Give daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads.",
-            "For quantiles of `maxima` run `stats flood-frequency` on their values.",
+            "For quantiles of `maxima` run Statystyk's `series frequency` on them.",
         ),
         rules_pl=(
             (
                 "Podaj dobowy opad [mm]; eksport Obserwatora (`date`, `P`, `P_flag`) "
                 "wczytuje się wprost."
             ),
-            "Kwantyle `maxima`: `stats flood-frequency` na ich wartościach.",
+            "Kwantyle `maxima`: `series frequency` Statystyka na ich wartościach.",
         ),
         errors=_ERRORS,
         example_results=(
@@ -343,7 +344,7 @@ COMMANDS: tuple[Command, ...] = (
                 "period": {"normal_mm": 732.47, "normal_years": 3},
             },
         ),
-        function="hydrolog.operations.meteo_precipitation",
+        function="meteorolog.operations.climate_precipitation",
         options=(
             Option(
                 name="index",
@@ -475,8 +476,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
     ),
     Command(
-        name="meteo spells",
-        operation_id="hydrolog_meteo_spells",
+        name="climate spells",
+        operation_id="meteorolog_climate_spells",
         summary_pl=(
             "Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i "
             "liczebnościami lat"
@@ -487,20 +488,20 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Ciągi dni z P poniżej `threshold_mm` (`dry`) albo co najmniej progu "
-            "(`wet`; CDD i CWD ETCCDI dla 1 mm) wg logiki ciągów `stats "
-            "threshold-events`: każdy ciąg, w każdym roku najdłuższy i liczba ciągów "
-            "co najmniej 10, 15 i 20 dni, rozkład długości. Dzień bez danych kończy "
-            "ciąg (otwarty)."
+            "(`wet`; CDD i CWD ETCCDI dla 1 mm) wg logiki ciągów Statystyka (`series "
+            "threshold-events`): każdy ciąg, w każdym roku najdłuższy i "
+            "liczba ciągów co najmniej 10, 15 i 20 dni, rozkład długości. Dzień bez "
+            "danych kończy ciąg (otwarty)."
         ),
         description=(
             "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; "
             "CDD "
-            "and CWD of the ETCCDI for 1 mm) by the run logic of `stats "
-            "threshold-events`: each spell, per year the longest and the spells of at "
+            "and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series "
+            "threshold-events`): each spell, per year the longest and the spells of at "
             "least 10, 15 and 20 days, and the distribution of durations. A day "
             "without a value ends a spell (open)."
         ),
-        result_schema="hydrolog-meteo-spells/1",
+        result_schema="meteorolog-climate-spells/1",
         cardinality="bounded",
         rules=(
             "A spell over a year's start counts whole in the year it ends (as ETCCDI).",
@@ -520,7 +521,7 @@ COMMANDS: tuple[Command, ...] = (
             {"kind": "wet", "threshold_mm": 0.1, "n_spells": 317},
             {"min_duration_days": 10, "n_spells": 333, "max_duration_days": 21},
         ),
-        function="hydrolog.operations.meteo_spells",
+        function="meteorolog.operations.climate_spells",
         options=(
             Option(
                 name="kind",
@@ -574,8 +575,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
     ),
     Command(
-        name="meteo spi",
-        operation_id="hydrolog_meteo_spi",
+        name="climate spi",
+        operation_id="meteorolog_climate_spi",
         summary_pl=(
             "Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach "
             "i latach"
@@ -600,7 +601,7 @@ COMMANDS: tuple[Command, ...] = (
             "1994). The fits and normals come from a reference period, by default the "
             "analysed years."
         ),
-        result_schema="hydrolog-meteo-spi/1",
+        result_schema="meteorolog-climate-spi/1",
         cardinality="bounded",
         rules=(
             "A fit needs sums in 80 % of the reference years; 30 or more are advised.",
@@ -622,7 +623,7 @@ COMMANDS: tuple[Command, ...] = (
                 "period": {"normal_mm": 732.47, "normal_years": 3},
             },
         ),
-        function="hydrolog.operations.meteo_spi",
+        function="meteorolog.operations.climate_spi",
         options=(
             Option(
                 name="scales_months",
@@ -665,8 +666,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
     ),
     Command(
-        name="meteo temperature",
-        operation_id="hydrolog_meteo_temperature",
+        name="climate temperature",
+        operation_id="meteorolog_climate_temperature",
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
             "charakterystyczne, stopniodni"
@@ -691,7 +692,7 @@ COMMANDS: tuple[Command, ...] = (
             "Eurostat; whole year), `range` (mean daily range). Missing days by "
             "WMO-No. 1203."
         ),
-        result_schema="hydrolog-meteo-temperature/1",
+        result_schema="meteorolog-climate-temperature/1",
         cardinality="bounded",
         rules=(
             "Give °C: `means` and `degree_days` need Tmean, `range` Tmax and Tmin.",
@@ -714,7 +715,7 @@ COMMANDS: tuple[Command, ...] = (
                 "period": {"normal_c": 8.2895, "normal_years": 3},
             },
         ),
-        function="hydrolog.operations.meteo_temperature",
+        function="meteorolog.operations.climate_temperature",
         options=(
             Option(
                 name="index",
@@ -828,8 +829,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
     ),
     Command(
-        name="meteo snow",
-        operation_id="hydrolog_meteo_snow",
+        name="climate snow",
+        operation_id="meteorolog_climate_snow",
         summary_pl=(
             "Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i "
             "ostatni dzień, śnieg świeży"
@@ -852,7 +853,7 @@ COMMANDS: tuple[Command, ...] = (
             "the sum of fresh snow. A winter needs enough days in October–May; "
             "`short_months` names the months without."
         ),
-        result_schema="hydrolog-meteo-snow/1",
+        result_schema="meteorolog-climate-snow/1",
         cardinality="bounded",
         rules=("Give depths in cm; 0 means no snow cover.",),
         rules_pl=("Podaj grubości w cm; 0 oznacza brak pokrywy.",),
@@ -872,7 +873,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        function="hydrolog.operations.meteo_snow",
+        function="meteorolog.operations.climate_snow",
         options=(
             _DATES,
             Option(
@@ -919,8 +920,8 @@ COMMANDS: tuple[Command, ...] = (
         examples=({"input_file": _METEO_DAILY},),
     ),
     Command(
-        name="meteo hydrothermal",
-        operation_id="hydrolog_meteo_hydrothermal",
+        name="climate hydrothermal",
+        operation_id="meteorolog_climate_hydrothermal",
         summary_pl=(
             "Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni "
             "IV–IX z Tśr > 10 °C"
@@ -942,7 +943,7 @@ COMMANDS: tuple[Command, ...] = (
             "eq. 4), with the nine classes of Skowera and Puła. Needs daily P [mm] "
             "and Tmean [°C]."
         ),
-        result_schema="hydrolog-meteo-hydrothermal/1",
+        result_schema="meteorolog-climate-hydrothermal/1",
         cardinality="bounded",
         rules=("The season needs both values on every day of April–September.",),
         rules_pl=("Sezon wymaga obu wartości w każdym dniu kwietnia–września.",),
@@ -950,7 +951,7 @@ COMMANDS: tuple[Command, ...] = (
         example_results=(
             {"first_year": 2019, "period": {"mean_season_class": "optimal"}},
         ),
-        function="hydrolog.operations.meteo_hydrothermal",
+        function="meteorolog.operations.climate_hydrothermal",
         options=(
             _DATES,
             _PRECIPITATION_MM,
