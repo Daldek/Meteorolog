@@ -1,0 +1,846 @@
+{
+  "command": "climate hydrothermal",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-hydrothermal/1",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "years": [
+            {
+              "year": 2019,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 2.1332807570977925,
+                  "sielianinov_class": "wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 0.5951818611242323,
+                  "sielianinov_class": "very_dry"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.6920651602732528,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 7,
+                  "coefficient": 0.764113628191298,
+                  "sielianinov_class": "dry"
+                },
+                {
+                  "month": 8,
+                  "coefficient": 1.340003573342862,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 9,
+                  "coefficient": 1.6141176470588239,
+                  "sielianinov_class": "fairly_wet"
+                }
+              ],
+              "season_coefficient": 1.1796459174814087,
+              "season_class": "fairly_dry",
+              "season_days": 162
+            },
+            {
+              "year": 2020,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 3.464322647362978,
+                  "sielianinov_class": "extremely_wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 1.7817966202193896,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.779029985912659,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 7,
+                  "coefficient": 1.143938029183931,
+                  "sielianinov_class": "fairly_dry"
+                },
+                {
+                  "month": 8,
+                  "coefficient": 1.3562183455261676,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 9,
+                  "coefficient": 2.1955516406077957,
+                  "sielianinov_class": "wet"
+                }
+              ],
+              "season_coefficient": 1.7775774463202754,
+              "season_class": "fairly_wet",
+              "season_days": 154
+            },
+            {
+              "year": 2021,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 4.265668849391956,
+                  "sielianinov_class": "extremely_wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 2.8430629264594383,
+                  "sielianinov_class": "very_wet"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.0611686535079143,
+                  "sielianinov_class": "fairly_dry"
+                },
+                {
+                  "month": 7,
+                  "coefficient": 2.259350091968118,
+                  "sielianinov_class": "wet"
+                },
+                {
+                  "month": 8,
+                  "coefficient": 1.4658848614072495,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 9,
+                  "coefficient": 1.0335731414868108,
+                  "sielianinov_class": "fairly_dry"
+                }
+              ],
+              "season_coefficient": 1.720932104479414,
+              "season_class": "fairly_wet",
+              "season_days": 146
+            },
+            {
+              "year": 2022,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 2.1950271950271953,
+                  "sielianinov_class": "wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 2.9038370440549506,
+                  "sielianinov_class": "very_wet"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.5960691291087763,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 7,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 8,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 9,
+                  "coefficient": 1.9651137116361228,
+                  "sielianinov_class": "fairly_wet"
+                }
+              ],
+              "season_coefficient": null,
+              "season_class": null,
+              "season_days": null
+            },
+            {
+              "year": 2023,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 1.3472803347280335,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 0.11540273198304289,
+                  "sielianinov_class": "extremely_dry"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.601068566340161,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 7,
+                  "coefficient": 1.722503677071417,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 8,
+                  "coefficient": 0.6991102233520972,
+                  "sielianinov_class": "very_dry"
+                },
+                {
+                  "month": 9,
+                  "coefficient": 0.6524087275869519,
+                  "sielianinov_class": "very_dry"
+                }
+              ],
+              "season_coefficient": 1.0232593551334273,
+              "season_class": "fairly_dry",
+              "season_days": 154
+            }
+          ],
+          "period": {
+            "n_years": 4,
+            "mean_season_coefficient": 1.4253537058536312,
+            "mean_season_class": "optimal",
+            "months": [
+              {
+                "month": 4,
+                "n_years": 5,
+                "mean_coefficient": 2.681115956721591,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 1,
+                  "fairly_wet": 0,
+                  "wet": 2,
+                  "very_wet": 0,
+                  "extremely_wet": 2
+                }
+              },
+              {
+                "month": 5,
+                "n_years": 5,
+                "mean_coefficient": 1.6478562367682108,
+                "class_counts": {
+                  "extremely_dry": 1,
+                  "very_dry": 1,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 1,
+                  "wet": 0,
+                  "very_wet": 2,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 6,
+                "n_years": 5,
+                "mean_coefficient": 1.5458802990285527,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 1,
+                  "optimal": 1,
+                  "fairly_wet": 3,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 7,
+                "n_years": 4,
+                "mean_coefficient": 1.472476356603691,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 1,
+                  "fairly_dry": 1,
+                  "optimal": 0,
+                  "fairly_wet": 1,
+                  "wet": 1,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 8,
+                "n_years": 4,
+                "mean_coefficient": 1.215304250907094,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 1,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 3,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 9,
+                "n_years": 5,
+                "mean_coefficient": 1.4921529736753012,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 1,
+                  "dry": 0,
+                  "fairly_dry": 1,
+                  "optimal": 0,
+                  "fairly_wet": 2,
+                  "wet": 1,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "683ef08bb5063b51a7e016982cfcd0f07e5154b7a060c8802276e0732c4f271c"
+    },
+    {
+      "name": "years",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "first_year": 2020,
+        "last_year": 2022
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-hydrothermal/1",
+          "first_year": 2020,
+          "last_year": 2022,
+          "period_years": 3,
+          "years": [
+            {
+              "year": 2020,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 3.464322647362978,
+                  "sielianinov_class": "extremely_wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 1.7817966202193896,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.779029985912659,
+                  "sielianinov_class": "fairly_wet"
+                },
+                {
+                  "month": 7,
+                  "coefficient": 1.143938029183931,
+                  "sielianinov_class": "fairly_dry"
+                },
+                {
+                  "month": 8,
+                  "coefficient": 1.3562183455261676,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 9,
+                  "coefficient": 2.1955516406077957,
+                  "sielianinov_class": "wet"
+                }
+              ],
+              "season_coefficient": 1.7775774463202754,
+              "season_class": "fairly_wet",
+              "season_days": 154
+            },
+            {
+              "year": 2021,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 4.265668849391956,
+                  "sielianinov_class": "extremely_wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 2.8430629264594383,
+                  "sielianinov_class": "very_wet"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.0611686535079143,
+                  "sielianinov_class": "fairly_dry"
+                },
+                {
+                  "month": 7,
+                  "coefficient": 2.259350091968118,
+                  "sielianinov_class": "wet"
+                },
+                {
+                  "month": 8,
+                  "coefficient": 1.4658848614072495,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 9,
+                  "coefficient": 1.0335731414868108,
+                  "sielianinov_class": "fairly_dry"
+                }
+              ],
+              "season_coefficient": 1.720932104479414,
+              "season_class": "fairly_wet",
+              "season_days": 146
+            },
+            {
+              "year": 2022,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": 2.1950271950271953,
+                  "sielianinov_class": "wet"
+                },
+                {
+                  "month": 5,
+                  "coefficient": 2.9038370440549506,
+                  "sielianinov_class": "very_wet"
+                },
+                {
+                  "month": 6,
+                  "coefficient": 1.5960691291087763,
+                  "sielianinov_class": "optimal"
+                },
+                {
+                  "month": 7,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 8,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 9,
+                  "coefficient": 1.9651137116361228,
+                  "sielianinov_class": "fairly_wet"
+                }
+              ],
+              "season_coefficient": null,
+              "season_class": null,
+              "season_days": null
+            }
+          ],
+          "period": {
+            "n_years": 2,
+            "mean_season_coefficient": 1.7492547753998446,
+            "mean_season_class": "fairly_wet",
+            "months": [
+              {
+                "month": 4,
+                "n_years": 3,
+                "mean_coefficient": 3.3083395639273765,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 1,
+                  "very_wet": 0,
+                  "extremely_wet": 2
+                }
+              },
+              {
+                "month": 5,
+                "n_years": 3,
+                "mean_coefficient": 2.509565530244593,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 1,
+                  "wet": 0,
+                  "very_wet": 2,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 6,
+                "n_years": 3,
+                "mean_coefficient": 1.4787559228431164,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 1,
+                  "optimal": 1,
+                  "fairly_wet": 1,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 7,
+                "n_years": 2,
+                "mean_coefficient": 1.7016440605760246,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 1,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 1,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 8,
+                "n_years": 2,
+                "mean_coefficient": 1.4110516034667087,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 2,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 9,
+                "n_years": 3,
+                "mean_coefficient": 1.7314128312435766,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 1,
+                  "optimal": 0,
+                  "fairly_wet": 1,
+                  "wet": 1,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 1,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2020,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "4d815928490689856c9b1932af0fda309add50de5f2017aac7baef4e5392eff1"
+    },
+    {
+      "name": "inline",
+      "options": {
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "precipitation_mm": [
+          0.0,
+          2.5,
+          12.0,
+          0.0,
+          0.0,
+          0.4,
+          7.7,
+          30.1,
+          0.0,
+          1.0
+        ],
+        "tmean_c": [
+          18.2,
+          21.5,
+          24.0,
+          26.3,
+          19.9,
+          17.0,
+          22.8,
+          25.1,
+          23.3,
+          20.4
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-hydrothermal/1",
+          "first_year": 2021,
+          "last_year": 2021,
+          "period_years": 1,
+          "years": [
+            {
+              "year": 2021,
+              "months": [
+                {
+                  "month": 4,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 5,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 6,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 7,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 8,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                },
+                {
+                  "month": 9,
+                  "coefficient": null,
+                  "sielianinov_class": null
+                }
+              ],
+              "season_coefficient": null,
+              "season_class": null,
+              "season_days": null
+            }
+          ],
+          "period": {
+            "n_years": 0,
+            "mean_season_coefficient": null,
+            "mean_season_class": null,
+            "months": [
+              {
+                "month": 4,
+                "n_years": 0,
+                "mean_coefficient": null,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 5,
+                "n_years": 0,
+                "mean_coefficient": null,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 6,
+                "n_years": 0,
+                "mean_coefficient": null,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 7,
+                "n_years": 0,
+                "mean_coefficient": null,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 8,
+                "n_years": 0,
+                "mean_coefficient": null,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              },
+              {
+                "month": 9,
+                "n_years": 0,
+                "mean_coefficient": null,
+                "class_counts": {
+                  "extremely_dry": 0,
+                  "very_dry": 0,
+                  "dry": 0,
+                  "fairly_dry": 0,
+                  "optimal": 0,
+                  "fairly_wet": 0,
+                  "wet": 0,
+                  "very_wet": 0,
+                  "extremely_wet": 0
+                }
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2021,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "6103393351ed41a9e97c87d561e07348ab41ada5234c1fa9291f214f9025729c"
+    },
+    {
+      "name": "error-lengths",
+      "options": {
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "precipitation_mm": [
+          0.0,
+          2.5,
+          12.0,
+          0.0,
+          0.0,
+          0.4,
+          7.7,
+          30.1,
+          0.0,
+          1.0
+        ],
+        "tmean_c": [
+          18.2,
+          21.5,
+          24.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "tmean_c",
+            "reason": "length_mismatch",
+            "dates": 10,
+            "values": 3
+          }
+        }
+      },
+      "sha256": "0dae8925a505a695b318aed543e35739e93064de39c1f20a4898227277d956cf"
+    }
+  ]
+}

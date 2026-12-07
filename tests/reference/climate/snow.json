@@ -1,0 +1,622 @@
+{
+  "command": "climate snow",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-snow/1",
+          "first_year": 2019,
+          "last_year": 2024,
+          "period_years": 6,
+          "years": [
+            {
+              "year": 2019,
+              "complete": false,
+              "short_months": [
+                10,
+                11,
+                12
+              ],
+              "cover_days": null,
+              "max_depth_cm": 41.0,
+              "max_date": "2019-02-01",
+              "first_date": "2019-01-04",
+              "last_date": "2019-03-17",
+              "fresh_snow_cm": 87.0,
+              "fresh_snow_days": 22
+            },
+            {
+              "year": 2020,
+              "complete": true,
+              "short_months": [],
+              "cover_days": 92.0,
+              "max_depth_cm": 52.0,
+              "max_date": "2020-01-23",
+              "first_date": "2019-11-30",
+              "last_date": "2020-03-22",
+              "fresh_snow_cm": 99.0,
+              "fresh_snow_days": 21
+            },
+            {
+              "year": 2021,
+              "complete": true,
+              "short_months": [],
+              "cover_days": 92.0,
+              "max_depth_cm": 68.0,
+              "max_date": "2021-02-12",
+              "first_date": "2020-10-27",
+              "last_date": "2021-03-09",
+              "fresh_snow_cm": 126.0,
+              "fresh_snow_days": 29
+            },
+            {
+              "year": 2022,
+              "complete": false,
+              "short_months": [
+                1,
+                3
+              ],
+              "cover_days": null,
+              "max_depth_cm": 26.0,
+              "max_date": "2022-03-10",
+              "first_date": "2021-11-27",
+              "last_date": "2022-03-13",
+              "fresh_snow_cm": 91.0,
+              "fresh_snow_days": 24
+            },
+            {
+              "year": 2023,
+              "complete": true,
+              "short_months": [],
+              "cover_days": 67.0,
+              "max_depth_cm": 21.0,
+              "max_date": "2023-03-26",
+              "first_date": "2022-11-16",
+              "last_date": "2023-03-29",
+              "fresh_snow_cm": 107.0,
+              "fresh_snow_days": 25
+            },
+            {
+              "year": 2024,
+              "complete": false,
+              "short_months": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "cover_days": null,
+              "max_depth_cm": 3.0,
+              "max_date": "2023-12-13",
+              "first_date": "2023-12-13",
+              "last_date": "2023-12-31",
+              "fresh_snow_cm": 8.0,
+              "fresh_snow_days": 4
+            }
+          ],
+          "period": {
+            "n_years": 3,
+            "incomplete_years": [
+              2019,
+              2022,
+              2024
+            ],
+            "mean_cover_days": 83.66666666666667,
+            "mean_max_depth_cm": 47.0,
+            "max_depth_cm": 68.0,
+            "max_date": "2021-02-12",
+            "median_first_day": "11-16",
+            "median_last_day": "03-22",
+            "earliest_first_date": "2020-10-27",
+            "latest_last_date": "2023-03-29",
+            "years_without_cover": 0,
+            "mean_fresh_snow_cm": 110.66666666666667,
+            "mean_fresh_snow_days": 25.0,
+            "months": [
+              {
+                "month": 8,
+                "cover_days": 0.0
+              },
+              {
+                "month": 9,
+                "cover_days": 0.0
+              },
+              {
+                "month": 10,
+                "cover_days": 0.6
+              },
+              {
+                "month": 11,
+                "cover_days": 1.6
+              },
+              {
+                "month": 12,
+                "cover_days": 18.0
+              },
+              {
+                "month": 1,
+                "cover_days": 26.75
+              },
+              {
+                "month": 2,
+                "cover_days": 23.0
+              },
+              {
+                "month": 3,
+                "cover_days": 12.25
+              },
+              {
+                "month": 4,
+                "cover_days": 0.0
+              },
+              {
+                "month": 5,
+                "cover_days": 0.0
+              },
+              {
+                "month": 6,
+                "cover_days": 0.0
+              },
+              {
+                "month": 7,
+                "cover_days": 0.0
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 6,
+              "first_year": 2019,
+              "last_year": 2024,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "e2f8e3d2a83ac675b7a21fa7698532dcaa06752a68e7d435082b3ab1346d438c"
+    },
+    {
+      "name": "years",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "first_year": 2020,
+        "last_year": 2022
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-snow/1",
+          "first_year": 2020,
+          "last_year": 2022,
+          "period_years": 3,
+          "years": [
+            {
+              "year": 2020,
+              "complete": true,
+              "short_months": [],
+              "cover_days": 92.0,
+              "max_depth_cm": 52.0,
+              "max_date": "2020-01-23",
+              "first_date": "2019-11-30",
+              "last_date": "2020-03-22",
+              "fresh_snow_cm": 99.0,
+              "fresh_snow_days": 21
+            },
+            {
+              "year": 2021,
+              "complete": true,
+              "short_months": [],
+              "cover_days": 92.0,
+              "max_depth_cm": 68.0,
+              "max_date": "2021-02-12",
+              "first_date": "2020-10-27",
+              "last_date": "2021-03-09",
+              "fresh_snow_cm": 126.0,
+              "fresh_snow_days": 29
+            },
+            {
+              "year": 2022,
+              "complete": false,
+              "short_months": [
+                1,
+                3
+              ],
+              "cover_days": null,
+              "max_depth_cm": 26.0,
+              "max_date": "2022-03-10",
+              "first_date": "2021-11-27",
+              "last_date": "2022-03-13",
+              "fresh_snow_cm": 91.0,
+              "fresh_snow_days": 24
+            }
+          ],
+          "period": {
+            "n_years": 2,
+            "incomplete_years": [
+              2022
+            ],
+            "mean_cover_days": 92.0,
+            "mean_max_depth_cm": 60.0,
+            "max_depth_cm": 68.0,
+            "max_date": "2021-02-12",
+            "median_first_day": "11-13",
+            "median_last_day": "03-15",
+            "earliest_first_date": "2020-10-27",
+            "latest_last_date": "2020-03-22",
+            "years_without_cover": 0,
+            "mean_fresh_snow_cm": 112.5,
+            "mean_fresh_snow_days": 25.0,
+            "months": [
+              {
+                "month": 8,
+                "cover_days": 0.0
+              },
+              {
+                "month": 9,
+                "cover_days": 0.0
+              },
+              {
+                "month": 10,
+                "cover_days": 1.0
+              },
+              {
+                "month": 11,
+                "cover_days": 2.0
+              },
+              {
+                "month": 12,
+                "cover_days": 18.666666666666668
+              },
+              {
+                "month": 1,
+                "cover_days": 31.0
+              },
+              {
+                "month": 2,
+                "cover_days": 28.333333333333332
+              },
+              {
+                "month": 3,
+                "cover_days": 10.5
+              },
+              {
+                "month": 4,
+                "cover_days": 0.0
+              },
+              {
+                "month": 5,
+                "cover_days": 0.0
+              },
+              {
+                "month": 6,
+                "cover_days": 0.0
+              },
+              {
+                "month": 7,
+                "cover_days": 0.0
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2020,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "ad36ae98aa0333c0933a8529da9257aa9ac58bb55241c445df08f994d8c9d920"
+    },
+    {
+      "name": "inline",
+      "options": {
+        "dates": [
+          "2021-01-01",
+          "2021-01-02",
+          "2021-01-03",
+          "2021-01-04",
+          "2021-01-05",
+          "2021-01-06",
+          "2021-01-07",
+          "2021-01-08",
+          "2021-01-09",
+          "2021-01-10"
+        ],
+        "snow_cover_cm": [
+          0.0,
+          3.0,
+          8.0,
+          12.0,
+          11.0,
+          6.0,
+          0.0,
+          0.0,
+          2.0,
+          1.0
+        ],
+        "fresh_snow_cm": [
+          0.0,
+          3.0,
+          5.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-snow/1",
+          "first_year": 2021,
+          "last_year": 2021,
+          "period_years": 1,
+          "years": [
+            {
+              "year": 2021,
+              "complete": false,
+              "short_months": [
+                10,
+                11,
+                12,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "cover_days": null,
+              "max_depth_cm": 12.0,
+              "max_date": "2021-01-04",
+              "first_date": "2021-01-02",
+              "last_date": "2021-01-10",
+              "fresh_snow_cm": 14.0,
+              "fresh_snow_days": 4
+            }
+          ],
+          "period": {
+            "n_years": 0,
+            "incomplete_years": [
+              2021
+            ],
+            "mean_cover_days": null,
+            "mean_max_depth_cm": null,
+            "max_depth_cm": null,
+            "max_date": null,
+            "median_first_day": null,
+            "median_last_day": null,
+            "earliest_first_date": null,
+            "latest_last_date": null,
+            "years_without_cover": 0,
+            "mean_fresh_snow_cm": null,
+            "mean_fresh_snow_days": null,
+            "months": [
+              {
+                "month": 8,
+                "cover_days": null
+              },
+              {
+                "month": 9,
+                "cover_days": null
+              },
+              {
+                "month": 10,
+                "cover_days": null
+              },
+              {
+                "month": 11,
+                "cover_days": null
+              },
+              {
+                "month": 12,
+                "cover_days": null
+              },
+              {
+                "month": 1,
+                "cover_days": null
+              },
+              {
+                "month": 2,
+                "cover_days": null
+              },
+              {
+                "month": 3,
+                "cover_days": null
+              },
+              {
+                "month": 4,
+                "cover_days": null
+              },
+              {
+                "month": 5,
+                "cover_days": null
+              },
+              {
+                "month": 6,
+                "cover_days": null
+              },
+              {
+                "month": 7,
+                "cover_days": null
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2021,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "6526d286b7635ed0bc962673a83dc0e87bdce7d67a9821d9cf87eff72600a902"
+    },
+    {
+      "name": "inline-cover-only",
+      "options": {
+        "dates": [
+          "2021-01-01",
+          "2021-01-02",
+          "2021-01-03",
+          "2021-01-04",
+          "2021-01-05",
+          "2021-01-06",
+          "2021-01-07",
+          "2021-01-08",
+          "2021-01-09",
+          "2021-01-10"
+        ],
+        "snow_cover_cm": [
+          0.0,
+          3.0,
+          8.0,
+          12.0,
+          11.0,
+          6.0,
+          0.0,
+          0.0,
+          2.0,
+          1.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-snow/1",
+          "first_year": 2021,
+          "last_year": 2021,
+          "period_years": 1,
+          "years": [
+            {
+              "year": 2021,
+              "complete": false,
+              "short_months": [
+                10,
+                11,
+                12,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "cover_days": null,
+              "max_depth_cm": 12.0,
+              "max_date": "2021-01-04",
+              "first_date": "2021-01-02",
+              "last_date": "2021-01-10",
+              "fresh_snow_cm": null,
+              "fresh_snow_days": null
+            }
+          ],
+          "period": {
+            "n_years": 0,
+            "incomplete_years": [
+              2021
+            ],
+            "mean_cover_days": null,
+            "mean_max_depth_cm": null,
+            "max_depth_cm": null,
+            "max_date": null,
+            "median_first_day": null,
+            "median_last_day": null,
+            "earliest_first_date": null,
+            "latest_last_date": null,
+            "years_without_cover": 0,
+            "mean_fresh_snow_cm": null,
+            "mean_fresh_snow_days": null,
+            "months": [
+              {
+                "month": 8,
+                "cover_days": null
+              },
+              {
+                "month": 9,
+                "cover_days": null
+              },
+              {
+                "month": 10,
+                "cover_days": null
+              },
+              {
+                "month": 11,
+                "cover_days": null
+              },
+              {
+                "month": 12,
+                "cover_days": null
+              },
+              {
+                "month": 1,
+                "cover_days": null
+              },
+              {
+                "month": 2,
+                "cover_days": null
+              },
+              {
+                "month": 3,
+                "cover_days": null
+              },
+              {
+                "month": 4,
+                "cover_days": null
+              },
+              {
+                "month": 5,
+                "cover_days": null
+              },
+              {
+                "month": 6,
+                "cover_days": null
+              },
+              {
+                "month": 7,
+                "cover_days": null
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2021,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "18e70261a601e275ba1cd8a5b4a7543e833b5074feac74cd8a27faad332b0cc3"
+    }
+  ]
+}

@@ -1,0 +1,1233 @@
+{
+  "command": "wind speed",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 4356,
+              "missing": 12,
+              "mean_ms": 4.722910927456382,
+              "std_ms": 2.6815041741384436,
+              "min_ms": 0.0,
+              "max_ms": 15.1,
+              "max_time": "2024-04-15T20:00:00Z",
+              "percentiles_ms": [
+                1.2,
+                2.8,
+                4.6,
+                6.5,
+                8.3,
+                9.3,
+                11.3
+              ],
+              "threshold_shares": [
+                0.4554637281910009,
+                0.03282828282828283,
+                0.0002295684113865932,
+                0.0
+              ],
+              "power_density_wm2": 130.72051548438935,
+              "weibull": {
+                "shape_k": 1.9708042448474805,
+                "scale_c_ms": 5.527749710142297,
+                "count": 4180,
+                "mean_ms": 4.900290271979908,
+                "power_density_wm2": 139.70940384471686
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "15ab7c876b17c1b7d3e21e5aeca0715d13cfe361c396364fb87a16926e18b5e1",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "by": "month",
+        "thresholds_ms": [
+          3.0,
+          5.0,
+          10.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "month",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            3.0,
+            5.0,
+            10.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": 1,
+              "count": 732,
+              "missing": 12,
+              "mean_ms": 4.118032786885245,
+              "std_ms": 2.2450681523061773,
+              "min_ms": 0.0,
+              "max_ms": 9.7,
+              "max_time": "2024-01-03T17:00:00Z",
+              "percentiles_ms": [
+                1.0,
+                2.475,
+                4.2,
+                5.6,
+                7.1,
+                8.1,
+                9.0
+              ],
+              "threshold_shares": [
+                0.6980874316939891,
+                0.34289617486338797,
+                0.0
+              ],
+              "power_density_wm2": 81.6047355532787,
+              "weibull": {
+                "shape_k": 2.055030918768324,
+                "scale_c_ms": 4.802383029535213,
+                "count": 705,
+                "mean_ms": 4.254280157311022,
+                "power_density_wm2": 87.70396544422793
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 2,
+              "count": 696,
+              "missing": 0,
+              "mean_ms": 5.191954022988505,
+              "std_ms": 2.0570968376140977,
+              "min_ms": 0.0,
+              "max_ms": 10.9,
+              "max_time": "2024-02-14T17:00:00Z",
+              "percentiles_ms": [
+                2.6,
+                3.7,
+                5.2,
+                6.525,
+                7.9,
+                8.7,
+                10.20999999999999
+              ],
+              "threshold_shares": [
+                0.8591954022988506,
+                0.5474137931034483,
+                0.022988505747126436
+              ],
+              "power_density_wm2": 127.08723250718394,
+              "weibull": {
+                "shape_k": 2.7613958479206557,
+                "scale_c_ms": 5.849893938013281,
+                "count": 694,
+                "mean_ms": 5.206350019283743,
+                "power_density_wm2": 127.48020219184156
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 3,
+              "count": 744,
+              "missing": 0,
+              "mean_ms": 4.44233870967742,
+              "std_ms": 2.6349642851809625,
+              "min_ms": 0.0,
+              "max_ms": 10.9,
+              "max_time": "2024-03-20T21:00:00Z",
+              "percentiles_ms": [
+                0.6,
+                2.4,
+                4.5,
+                6.2,
+                8.2,
+                9.0,
+                10.157000000000004
+              ],
+              "threshold_shares": [
+                0.7029569892473119,
+                0.4381720430107527,
+                0.016129032258064516
+              ],
+              "power_density_wm2": 111.5301818044355,
+              "weibull": {
+                "shape_k": 2.0270425383746513,
+                "scale_c_ms": 5.379700155757122,
+                "count": 689,
+                "mean_ms": 4.766574132458148,
+                "power_density_wm2": 125.01101529263661
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 4,
+              "count": 720,
+              "missing": 0,
+              "mean_ms": 5.26375,
+              "std_ms": 3.319044359295427,
+              "min_ms": 0.0,
+              "max_ms": 15.1,
+              "max_time": "2024-04-15T20:00:00Z",
+              "percentiles_ms": [
+                1.0900000000000007,
+                2.9,
+                4.8,
+                7.325,
+                10.0,
+                11.2,
+                13.9
+              ],
+              "threshold_shares": [
+                0.7388888888888889,
+                0.4888888888888889,
+                0.10555555555555556
+              ],
+              "power_density_wm2": 207.36141817708332,
+              "weibull": {
+                "shape_k": 1.7306741629614206,
+                "scale_c_ms": 6.135302023942295,
+                "count": 691,
+                "mean_ms": 5.467837133523712,
+                "power_density_wm2": 224.4551916559068
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 11,
+              "count": 720,
+              "missing": 0,
+              "mean_ms": 4.480555555555555,
+              "std_ms": 2.4464295966972673,
+              "min_ms": 0.0,
+              "max_ms": 11.3,
+              "max_time": "2023-11-22T20:00:00Z",
+              "percentiles_ms": [
+                1.3,
+                2.6,
+                4.35,
+                6.0,
+                7.9,
+                8.904999999999996,
+                10.480999999999995
+              ],
+              "threshold_shares": [
+                0.7194444444444444,
+                0.4125,
+                0.020833333333333332
+              ],
+              "power_density_wm2": 107.39392611111111,
+              "weibull": {
+                "shape_k": 1.9676724432664703,
+                "scale_c_ms": 5.137522545609459,
+                "count": 706,
+                "mean_ms": 4.554519096027518,
+                "power_density_wm2": 112.35532054832541
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 12,
+              "count": 744,
+              "missing": 0,
+              "mean_ms": 4.870967741935484,
+              "std_ms": 2.9708844891175787,
+              "min_ms": 0.0,
+              "max_ms": 12.4,
+              "max_time": "2023-12-11T12:00:00Z",
+              "percentiles_ms": [
+                0.6,
+                2.4,
+                5.0,
+                7.3,
+                8.670000000000003,
+                9.285000000000002,
+                11.3
+              ],
+              "threshold_shares": [
+                0.7043010752688172,
+                0.5067204301075269,
+                0.03225806451612903
+              ],
+              "power_density_wm2": 150.03881995967743,
+              "weibull": {
+                "shape_k": 1.8682077760210016,
+                "scale_c_ms": 5.825053548828376,
+                "count": 695,
+                "mean_ms": 5.17194373671055,
+                "power_density_wm2": 173.83158581081432
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "80353b020bf0665067d373ce3575c86ac7251a4f9acaa59a55715a0ae510fabe",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "input_file": "tests/fixtures/wind_10min.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2026,
+          "last_year": 2026,
+          "first_time": "2026-11-01T00:00:00Z",
+          "last_time": "2026-11-02T23:50:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 288,
+              "missing": 0,
+              "mean_ms": 5.281944444444444,
+              "std_ms": 2.1462438716242636,
+              "min_ms": 0.4,
+              "max_ms": 10.1,
+              "max_time": "2026-11-01T05:10:00Z",
+              "percentiles_ms": [
+                2.47,
+                3.5,
+                5.7,
+                6.7,
+                8.0,
+                8.564999999999998,
+                9.9
+              ],
+              "threshold_shares": [
+                0.5798611111111112,
+                0.006944444444444444,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 133.90372065972224,
+              "weibull": {
+                "shape_k": 2.685284638890626,
+                "scale_c_ms": 5.929635717336106,
+                "count": 288,
+                "mean_ms": 5.272149364126744,
+                "power_density_wm2": 134.76829705207535
+              },
+              "gust_count": 288,
+              "gust_max_ms": 13.9,
+              "gust_max_time": "2026-11-01T01:50:00Z",
+              "gust_factor": 1.3739029931385531,
+              "gust_factor_pairs": 199
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "3962ca23f6cb69fbecf0397c23a5dfd5b03b49dca9297a3912988aa6d729cb8d",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "example-4",
+      "options": {
+        "times": [
+          "2024-07-01T00:00Z",
+          "2024-07-01T01:00Z",
+          "2024-07-01T02:00Z",
+          "2024-07-01T03:00Z",
+          "2024-07-01T04:00Z",
+          "2024-07-01T05:00Z"
+        ],
+        "speed_ms": [
+          3.2,
+          0.3,
+          5.8,
+          7.1,
+          6.4,
+          4.4
+        ],
+        "gust_ms": [
+          5.1,
+          0.9,
+          9.0,
+          11.4,
+          9.9,
+          6.8
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T05:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 6,
+              "missing": 0,
+              "mean_ms": 4.533333333333332,
+              "std_ms": 2.505726774144912,
+              "min_ms": 0.3,
+              "max_ms": 7.1,
+              "max_time": "2024-07-01T03:00:00Z",
+              "percentiles_ms": [
+                1.75,
+                3.5,
+                5.1,
+                6.25,
+                6.75,
+                6.925,
+                7.0649999999999995
+              ],
+              "threshold_shares": [
+                0.5,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 95.25865416666666,
+              "weibull": {
+                "shape_k": 1.7025026369977256,
+                "scale_c_ms": 4.9543346958723005,
+                "count": 6,
+                "mean_ms": 4.420036343306696,
+                "power_density_wm2": 120.994780729563
+              },
+              "gust_count": 6,
+              "gust_max_ms": 11.4,
+              "gust_max_time": "2024-07-01T03:00:00Z",
+              "gust_factor": 1.5624218715506202,
+              "gust_factor_pairs": 4
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "6f3a38be98901eeccd90d0c04c6df63158a3acd61b8eb7b77bd360037480a9bd",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "by-year",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "by": "year"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "year",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": 2023,
+              "season": null,
+              "month": null,
+              "count": 1464,
+              "missing": 0,
+              "mean_ms": 4.6789617486338795,
+              "std_ms": 2.7316569026769324,
+              "min_ms": 0.0,
+              "max_ms": 12.4,
+              "max_time": "2023-12-11T12:00:00Z",
+              "percentiles_ms": [
+                1.0,
+                2.5,
+                4.6,
+                6.6,
+                8.3,
+                9.1,
+                11.1
+              ],
+              "threshold_shares": [
+                0.4603825136612022,
+                0.02663934426229508,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 129.06592134562842,
+              "weibull": {
+                "shape_k": 1.8986877520644723,
+                "scale_c_ms": 5.4804562905391725,
+                "count": 1401,
+                "mean_ms": 4.86326372946675,
+                "power_density_wm2": 142.00640561933898
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": 2024,
+              "season": null,
+              "month": null,
+              "count": 2892,
+              "missing": 12,
+              "mean_ms": 4.745159059474412,
+              "std_ms": 2.6559542126981457,
+              "min_ms": 0.0,
+              "max_ms": 15.1,
+              "max_time": "2024-04-15T20:00:00Z",
+              "percentiles_ms": [
+                1.3,
+                2.9,
+                4.65,
+                6.4,
+                8.3,
+                9.3,
+                11.709000000000014
+              ],
+              "threshold_shares": [
+                0.4529737206085754,
+                0.035961272475795295,
+                0.00034578146611341634,
+                0.0
+              ],
+              "power_density_wm2": 131.55811085753803,
+              "weibull": {
+                "shape_k": 2.006980798681719,
+                "scale_c_ms": 5.550990601165744,
+                "count": 2779,
+                "mean_ms": 4.919132109918204,
+                "power_density_wm2": 138.7597149663002
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "349372b770654c8a262e6449a6cd45b5ec5afec2206295c40d771cc13ea6bb6c",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "by-season-options",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "by": "season",
+        "percentiles": [
+          5,
+          50,
+          95
+        ],
+        "thresholds_ms": [
+          2.5,
+          7.5
+        ],
+        "air_density_kgm3": 1.2
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "season",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "percentiles": [
+            5.0,
+            50.0,
+            95.0
+          ],
+          "thresholds_ms": [
+            2.5,
+            7.5
+          ],
+          "air_density_kgm3": 1.2,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": "DJF",
+              "month": null,
+              "count": 2172,
+              "missing": 12,
+              "mean_ms": 4.720073664825046,
+              "std_ms": 2.504766969545147,
+              "min_ms": 0.0,
+              "max_ms": 12.4,
+              "max_time": "2023-12-11T12:00:00Z",
+              "percentiles_ms": [
+                0.4,
+                4.8,
+                8.8
+              ],
+              "threshold_shares": [
+                0.7969613259668509,
+                0.1514732965009208
+              ],
+              "power_density_wm2": 117.17950718232045,
+              "weibull": {
+                "shape_k": 2.124591463882896,
+                "scale_c_ms": 5.500426052892565,
+                "count": 2094,
+                "mean_ms": 4.871387243517886,
+                "power_density_wm2": 125.01153710500404
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": "MAM",
+              "month": null,
+              "count": 1464,
+              "missing": 0,
+              "mean_ms": 4.846311475409836,
+              "std_ms": 3.018070443448604,
+              "min_ms": 0.0,
+              "max_ms": 15.1,
+              "max_time": "2024-04-15T20:00:00Z",
+              "percentiles_ms": [
+                0.0,
+                4.6,
+                10.18499999999999
+              ],
+              "threshold_shares": [
+                0.7663934426229508,
+                0.1919398907103825
+              ],
+              "power_density_wm2": 155.42233278688525,
+              "weibull": {
+                "shape_k": 1.825659553952893,
+                "scale_c_ms": 5.761469906886959,
+                "count": 1380,
+                "mean_ms": 5.120251379386667,
+                "power_density_wm2": 169.5376862337069
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            },
+            {
+              "year": null,
+              "season": "SON",
+              "month": null,
+              "count": 720,
+              "missing": 0,
+              "mean_ms": 4.480555555555555,
+              "std_ms": 2.4464295966972673,
+              "min_ms": 0.0,
+              "max_ms": 11.3,
+              "max_time": "2023-11-22T20:00:00Z",
+              "percentiles_ms": [
+                0.7,
+                4.35,
+                8.904999999999996
+              ],
+              "threshold_shares": [
+                0.7708333333333334,
+                0.13333333333333333
+              ],
+              "power_density_wm2": 105.20221333333332,
+              "weibull": {
+                "shape_k": 1.9676724432664703,
+                "scale_c_ms": 5.137522545609459,
+                "count": 706,
+                "mean_ms": 4.554519096027518,
+                "power_density_wm2": 110.06235482284937
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "20c2a11af4aa32feb906dae238af05fe9847ca6b9b3f26c6a8a50641664bde45",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "ten-minutes-gusts",
+      "options": {
+        "input_file": "tests/fixtures/wind_10min.csv",
+        "gust_factor_min_speed_ms": 6.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2026,
+          "last_year": 2026,
+          "first_time": "2026-11-01T00:00:00Z",
+          "last_time": "2026-11-02T23:50:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 6.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 288,
+              "missing": 0,
+              "mean_ms": 5.281944444444444,
+              "std_ms": 2.1462438716242636,
+              "min_ms": 0.4,
+              "max_ms": 10.1,
+              "max_time": "2026-11-01T05:10:00Z",
+              "percentiles_ms": [
+                2.47,
+                3.5,
+                5.7,
+                6.7,
+                8.0,
+                8.564999999999998,
+                9.9
+              ],
+              "threshold_shares": [
+                0.5798611111111112,
+                0.006944444444444444,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 133.90372065972224,
+              "weibull": {
+                "shape_k": 2.685284638890626,
+                "scale_c_ms": 5.929635717336106,
+                "count": 288,
+                "mean_ms": 5.272149364126744,
+                "power_density_wm2": 134.76829705207535
+              },
+              "gust_count": 288,
+              "gust_max_ms": 13.9,
+              "gust_max_time": "2026-11-01T01:50:00Z",
+              "gust_factor": 1.39330885514902,
+              "gust_factor_pairs": 124
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "b8b2652b0e35e828e49b7a2ff69131bb109284614c8210607dbb8fe0f3d346d6",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "inline-gusts",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z",
+          "2024-07-01T04:00:00Z",
+          "2024-07-01T05:00:00Z",
+          "2024-07-01T06:00:00Z",
+          "2024-07-01T07:00:00Z"
+        ],
+        "speed_ms": [
+          3.2,
+          0.3,
+          5.8,
+          7.1,
+          4.4,
+          2.0,
+          9.5,
+          6.3
+        ],
+        "gust_ms": [
+          5.1,
+          0.9,
+          9.0,
+          11.4,
+          6.6,
+          3.0,
+          14.2,
+          9.1
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T07:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 8,
+              "missing": 0,
+              "mean_ms": 4.825,
+              "std_ms": 2.962503767327321,
+              "min_ms": 0.3,
+              "max_ms": 9.5,
+              "max_time": "2024-07-01T06:00:00Z",
+              "percentiles_ms": [
+                1.4900000000000002,
+                2.9000000000000004,
+                5.1,
+                6.5,
+                7.819999999999999,
+                8.659999999999998,
+                9.331999999999999
+              ],
+              "threshold_shares": [
+                0.5,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 136.7730875,
+              "weibull": {
+                "shape_k": 1.5814810557120726,
+                "scale_c_ms": 5.2967308160150575,
+                "count": 8,
+                "mean_ms": 4.75414148390394,
+                "power_density_wm2": 165.87728539203843
+              },
+              "gust_count": 8,
+              "gust_max_ms": 14.2,
+              "gust_max_time": "2024-07-01T06:00:00Z",
+              "gust_factor": 1.5193078454595288,
+              "gust_factor_pairs": 5
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "2edebb1f845d228e06cd8b8811b487ed19a00cf7304812def52f847ae9a9f9f0",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "inline-calms",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z"
+        ],
+        "speed_ms": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T03:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 4,
+              "missing": 0,
+              "mean_ms": 0.0,
+              "std_ms": 0.0,
+              "min_ms": 0.0,
+              "max_ms": 0.0,
+              "max_time": "2024-07-01T00:00:00Z",
+              "percentiles_ms": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "threshold_shares": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 0.0,
+              "weibull": null,
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "weibull_not_fitted",
+            "details": {
+              "by": "period",
+              "tables": [
+                "period"
+              ]
+            }
+          }
+        ]
+      },
+      "sha256": "b617909113dd9b071da6b22a861fedd547a236e047da460ff9eee8615c489ab2"
+    },
+    {
+      "name": "left-out-year",
+      "options": {
+        "input_file": "left_out.csv",
+        "by": "year"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "year",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-06-01T00:00:00Z",
+          "last_time": "2024-06-01T02:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": 2024,
+              "season": null,
+              "month": null,
+              "count": 3,
+              "missing": 0,
+              "mean_ms": 5.166666666666667,
+              "std_ms": 1.2583057392117916,
+              "min_ms": 4.0,
+              "max_ms": 6.5,
+              "max_time": "2024-06-01T01:00:00Z",
+              "percentiles_ms": [
+                4.2,
+                4.5,
+                5.0,
+                5.75,
+                6.2,
+                6.35,
+                6.47
+              ],
+              "threshold_shares": [
+                0.6666666666666666,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 94.65677083333334,
+              "weibull": {
+                "shape_k": 5.611119436568098,
+                "scale_c_ms": 5.59618372414301,
+                "count": 3,
+                "mean_ms": 5.172261594826967,
+                "power_density_wm2": 95.30537004299414
+              },
+              "gust_count": null,
+              "gust_max_ms": null,
+              "gust_max_time": null,
+              "gust_factor": null,
+              "gust_factor_pairs": null
+            }
+          ],
+          "tables_left_out": [
+            2023
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "groups_left_out",
+            "details": {
+              "by": "year",
+              "tables": [
+                2023
+              ]
+            }
+          }
+        ]
+      },
+      "sha256": "cb1825526c280d355d72c1585fc881260a5a92b839c7f0efe7f35e97d95a3ac1",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "error-negative",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z",
+          "2024-07-01T04:00:00Z",
+          "2024-07-01T05:00:00Z",
+          "2024-07-01T06:00:00Z",
+          "2024-07-01T07:00:00Z"
+        ],
+        "speed_ms": [
+          3.2,
+          0.3,
+          5.8,
+          7.1,
+          4.4,
+          2.0,
+          9.5,
+          -1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "speed_ms",
+            "reason": "minimum",
+            "index": 7,
+            "minimum": 0,
+            "value": -1.0
+          }
+        }
+      },
+      "sha256": "e87662502a7dcce983dad85620200d45a8e2715b7db3cbff5790e882ba97d1a1"
+    }
+  ]
+}

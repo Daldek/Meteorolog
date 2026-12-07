@@ -1,0 +1,5668 @@
+{
+  "command": "climate spi",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            1,
+            3,
+            6,
+            12
+          ],
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2023,
+          "reference_period_years": 5,
+          "months": [
+            {
+              "year": 2019,
+              "month": 1,
+              "total_mm": 44.0,
+              "percent_of_normal": 114.76264997391758,
+              "precipitation_class": "normal",
+              "spi": [
+                0.43794484842030784,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 2,
+              "total_mm": 22.1,
+              "percent_of_normal": 102.12569316081328,
+              "precipitation_class": "normal",
+              "spi": [
+                0.24180122236560325,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 3,
+              "total_mm": 58.8,
+              "percent_of_normal": 111.68091168091168,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5775983844625446,
+                0.3556299709890378,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 4,
+              "total_mm": 54.1,
+              "percent_of_normal": 80.86696562032884,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.3885294390190437,
+                -0.3731389000546507,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 5,
+              "total_mm": 25.2,
+              "percent_of_normal": 38.733476790654784,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -0.5597374902492841,
+                -0.52050012060845,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 6,
+              "total_mm": 96.6,
+              "percent_of_normal": 114.07652338214456,
+              "precipitation_class": "normal",
+              "spi": [
+                0.731517918150335,
+                -0.6290282731126456,
+                -0.3068636954514859,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 7,
+              "total_mm": 42.5,
+              "percent_of_normal": 47.38015607580825,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.2891845041722876,
+                -1.1296429334694205,
+                -0.9254119512121315,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 8,
+              "total_mm": 75.0,
+              "percent_of_normal": 111.81513231457323,
+              "precipitation_class": "normal",
+              "spi": [
+                0.49651062629597525,
+                -0.9535492135821226,
+                -0.7478535228290034,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 9,
+              "total_mm": 68.6,
+              "percent_of_normal": 103.75075620084695,
+              "precipitation_class": "normal",
+              "spi": [
+                0.22907449783217448,
+                -0.771708830633793,
+                -0.5698931114120859,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 10,
+              "total_mm": 65.7,
+              "percent_of_normal": 135.2965403624382,
+              "precipitation_class": "wet",
+              "spi": [
+                1.36389914289078,
+                0.7911830359663207,
+                -0.3153243192103297,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 11,
+              "total_mm": 41.1,
+              "percent_of_normal": 69.47261663286004,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.2226727338663121,
+                0.11894132417737241,
+                -0.40207106953524235,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 12,
+              "total_mm": 61.6,
+              "percent_of_normal": 141.93548387096774,
+              "precipitation_class": "wet",
+              "spi": [
+                0.9886525978633487,
+                0.8004082342413379,
+                -0.11039791626527856,
+                -0.22688166773515814
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 1,
+              "total_mm": 59.3,
+              "percent_of_normal": 154.66875326030254,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.0259797403497317,
+                0.8237990588896585,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 2,
+              "total_mm": 4.3,
+              "percent_of_normal": 19.87060998151571,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -1.834186380393281,
+                0.9231047063265584,
+                0.21433641484652016,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 3,
+              "total_mm": 35.3,
+              "percent_of_normal": 67.04653371320038,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.6007874557149424,
+                -1.3693671971283983,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 4,
+              "total_mm": 100.5,
+              "percent_of_normal": 150.22421524663676,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.2379177053871615,
+                -0.13330815412212144,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 5,
+              "total_mm": 60.1,
+              "percent_of_normal": 92.37626806025209,
+              "precipitation_class": "normal",
+              "spi": [
+                0.22832411511505138,
+                0.48896523637977435,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 6,
+              "total_mm": 88.4,
+              "percent_of_normal": 104.39300897496459,
+              "precipitation_class": "normal",
+              "spi": [
+                0.28110176764813405,
+                0.6039844774022606,
+                0.4774990805216369,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 7,
+              "total_mm": 63.5,
+              "percent_of_normal": 70.79152731326644,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.5556143424928124,
+                -0.1239149973991012,
+                -0.13840059459157078,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 8,
+              "total_mm": 72.3,
+              "percent_of_normal": 107.7897875512486,
+              "precipitation_class": "normal",
+              "spi": [
+                0.3627805753673034,
+                -0.5443176300109597,
+                0.16779743611801798,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 9,
+              "total_mm": 99.7,
+              "percent_of_normal": 150.78644888082277,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.1727420280519059,
+                0.5141320118227892,
+                0.7324392829866776,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 10,
+              "total_mm": 48.0,
+              "percent_of_normal": 98.84678747940691,
+              "precipitation_class": "normal",
+              "spi": [
+                0.03621470897683648,
+                0.9869349906186075,
+                0.596744071891935,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 11,
+              "total_mm": 67.9,
+              "percent_of_normal": 114.77349560513862,
+              "precipitation_class": "normal",
+              "spi": [
+                0.6253363252319237,
+                0.9792187663081668,
+                1.5296648134584827,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 12,
+              "total_mm": 37.4,
+              "percent_of_normal": 86.17511520737328,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.18139399704897075,
+                0.14675625030739836,
+                0.6665947097224693,
+                0.5566570508555746
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 1,
+              "total_mm": 52.1,
+              "percent_of_normal": 135.88941053729786,
+              "precipitation_class": "wet",
+              "spi": [
+                0.763365495003232,
+                0.6251014838019809,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 2,
+              "total_mm": 38.5,
+              "percent_of_normal": 177.91127541589645,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.2258737175417376,
+                1.063151998710825,
+                0.9428888792179481,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 3,
+              "total_mm": 51.5,
+              "percent_of_normal": 97.81576448243115,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.023781837887208186,
+                1.3684064038492192,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 4,
+              "total_mm": 91.2,
+              "percent_of_normal": 136.32286995515693,
+              "precipitation_class": "wet",
+              "spi": [
+                0.9595522415952815,
+                1.615287979312812,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 5,
+              "total_mm": 112.5,
+              "percent_of_normal": 172.91730710113745,
+              "precipitation_class": "very_wet",
+              "spi": [
+                0.9501441971414343,
+                1.3359482855692566,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 6,
+              "total_mm": 54.3,
+              "percent_of_normal": 64.12376003778932,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.9724550437404722,
+                0.7382356306405051,
+                1.26845136451981,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": 147.4,
+              "percent_of_normal": 164.32552954292083,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.328498317128581,
+                1.6062951268231263,
+                1.661770409276318,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 8,
+              "total_mm": 82.5,
+              "percent_of_normal": 122.99664554603056,
+              "precipitation_class": "normal",
+              "spi": [
+                0.8520633743612459,
+                1.66330860751057,
+                1.562618943771387,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 9,
+              "total_mm": 43.1,
+              "percent_of_normal": 65.18451300665458,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.7912393486956384,
+                1.374725782701429,
+                1.16911463751826,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 10,
+              "total_mm": 32.8,
+              "percent_of_normal": 67.54530477759472,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.3994692608687984,
+                -0.2438720394644316,
+                1.1835714575343388,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 11,
+              "total_mm": 41.9,
+              "percent_of_normal": 70.82488167680864,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.1570977815646692,
+                -1.3837553874283441,
+                0.0928027675032219,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 12,
+              "total_mm": 57.6,
+              "percent_of_normal": 132.7188940092166,
+              "precipitation_class": "wet",
+              "spi": [
+                0.8193524232432998,
+                -0.8379798150540101,
+                1.024214284033492,
+                1.1743763789976036
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 1,
+              "total_mm": 10.5,
+              "percent_of_normal": 27.38654147104851,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.7202987145595297,
+                -1.6939821204831043,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 2,
+              "total_mm": 20.4,
+              "percent_of_normal": 94.26987060998148,
+              "precipitation_class": "normal",
+              "spi": [
+                0.11472582160181231,
+                -1.1429183699413445,
+                -1.6722723724822863,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 3,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 4,
+              "total_mm": 56.5,
+              "percent_of_normal": 84.45440956651719,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.28516394519433264,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 5,
+              "total_mm": 122.6,
+              "percent_of_normal": 188.44143867199512,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.062156969748204,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 6,
+              "total_mm": 94.2,
+              "percent_of_normal": 111.24232404345773,
+              "precipitation_class": "normal",
+              "spi": [
+                0.6023963054512628,
+                0.9595739694084767,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 8,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 9,
+              "total_mm": 89.0,
+              "percent_of_normal": 134.60375075620087,
+              "precipitation_class": "wet",
+              "spi": [
+                0.8731415763600865,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 10,
+              "total_mm": 57.3,
+              "percent_of_normal": 117.998352553542,
+              "precipitation_class": "normal",
+              "spi": [
+                0.7677424807945851,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 11,
+              "total_mm": 78.5,
+              "percent_of_normal": 132.69100743745773,
+              "precipitation_class": "wet",
+              "spi": [
+                1.2197057276515992,
+                1.1609406737506243,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 12,
+              "total_mm": 44.6,
+              "percent_of_normal": 102.76497695852535,
+              "precipitation_class": "normal",
+              "spi": [
+                0.20915199663689,
+                1.2927274472470107,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 1,
+              "total_mm": 25.8,
+              "percent_of_normal": 67.29264475743348,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.4774190973847307,
+                0.24757499036327263,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "total_mm": 22.9,
+              "percent_of_normal": 105.82255083179295,
+              "precipitation_class": "normal",
+              "spi": [
+                0.29935004024726913,
+                -0.8433898173821324,
+                0.5186657263417098,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "total_mm": 65.0,
+              "percent_of_normal": 123.4567901234568,
+              "precipitation_class": "normal",
+              "spi": [
+                1.0506562745752968,
+                -0.35470876414785535,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "total_mm": 32.2,
+              "percent_of_normal": 48.13153961136024,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.5215727738692317,
+                -1.1106915972887,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "total_mm": 4.9,
+              "percent_of_normal": 7.531509375960654,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -1.635981161222347,
+                -1.3056987254891732,
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "total_mm": 89.9,
+              "percent_of_normal": 106.16438356164385,
+              "precipitation_class": "normal",
+              "spi": [
+                0.36550356767030046,
+                -1.6658706711154334,
+                -1.4383828022583487,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "total_mm": 105.4,
+              "percent_of_normal": 117.50278706800445,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5131322788569395,
+                -0.357186524421617,
+                -0.6019908391441701,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "total_mm": 38.5,
+              "percent_of_normal": 57.398434588147595,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.7022722206893064,
+                -0.1666479355562879,
+                -0.9851027470897723,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "total_mm": 30.2,
+              "percent_of_normal": 45.6745311554749,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.4783370297664256,
+                -1.1180914057130213,
+                -1.3311579944954979,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "total_mm": 39.0,
+              "percent_of_normal": 80.31301482701812,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.7684283310644786,
+                -1.5301325124194944,
+                -1.4641438117958783,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "total_mm": 66.4,
+              "percent_of_normal": 112.23799864773497,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5364068627582804,
+                -0.8743864344959624,
+                -1.2205912922559374,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "total_mm": 15.8,
+              "percent_of_normal": 36.40552995391705,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.8119062638648904,
+                -1.4015996457890911,
+                -1.5794091233992034,
+                -1.5031954451717509
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "total_mm": 655.3,
+              "percent_of_normal": 93.17701927383635,
+              "precipitation_class": "normal"
+            },
+            {
+              "year": 2020,
+              "total_mm": 736.7,
+              "percent_of_normal": 104.75127437667518,
+              "precipitation_class": "normal"
+            },
+            {
+              "year": 2021,
+              "total_mm": 805.4,
+              "percent_of_normal": 114.51971817968534,
+              "precipitation_class": "wet"
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2023,
+              "total_mm": 536.0,
+              "percent_of_normal": 76.2137682447372,
+              "precipitation_class": "dry"
+            }
+          ],
+          "period": {
+            "normal_mm": 703.285,
+            "normal_years": 4,
+            "months_normal_mm": [
+              38.34,
+              21.640000000000004,
+              52.65,
+              66.9,
+              65.05999999999999,
+              84.67999999999999,
+              89.7,
+              67.075,
+              66.11999999999999,
+              48.56,
+              59.160000000000004,
+              43.4
+            ],
+            "scales": [
+              {
+                "scale_months": 1,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": 3.2420630478179264,
+                    "beta": 11.825803334023616,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 2,
+                    "alpha": 2.6047569925994334,
+                    "beta": 8.307876727649834,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 3,
+                    "alpha": 20.031974488413674,
+                    "beta": 2.6282980756815717,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 4,
+                    "alpha": 6.479751409495628,
+                    "beta": 10.324470148957055,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 5,
+                    "alpha": 1.1736572870607604,
+                    "beta": 55.43355860119311,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 24.36591263343635,
+                    "beta": 3.475346943655912,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 7,
+                    "alpha": 4.764804855801864,
+                    "beta": 18.825534878050004,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 8,
+                    "alpha": 12.550161899685413,
+                    "beta": 5.344552567220773,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 9,
+                    "alpha": 5.5162803622448955,
+                    "beta": 11.986337832381658,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 10,
+                    "alpha": 16.251454436353747,
+                    "beta": 2.9880402514235,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 14.607094566915645,
+                    "beta": 4.0500867389463275,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 5.174517329421932,
+                    "beta": 8.3872557065817,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  }
+                ]
+              },
+              {
+                "scale_months": 3,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": 44.55954655379429,
+                    "beta": 3.244534811983837,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 2,
+                    "alpha": 36.24009553936157,
+                    "beta": 3.000819903520481,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 3,
+                    "alpha": 57.44789825745782,
+                    "beta": 2.087108556394136,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 4,
+                    "alpha": 43.2020844754482,
+                    "beta": 3.3354872050651214,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 5,
+                    "alpha": 8.654809477010216,
+                    "beta": 19.96866603003513,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 12.913164267783365,
+                    "beta": 16.776678086600985,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 7,
+                    "alpha": 17.522238057958177,
+                    "beta": 12.708136898006954,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 8,
+                    "alpha": 83.55779899669264,
+                    "beta": 2.8611931246473232,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 9,
+                    "alpha": 30.599196038182324,
+                    "beta": 7.097408694300479,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 10,
+                    "alpha": 13.418239642991512,
+                    "beta": 12.956244978886161,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 16.1625087377295,
+                    "beta": 10.75575597952753,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 46.51259730973636,
+                    "beta": 3.249012283568316,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  }
+                ]
+              },
+              {
+                "scale_months": 6,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 2,
+                    "alpha": 27.899700552612018,
+                    "beta": 10.471438553581478,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 29.052705253161314,
+                    "beta": 11.096212803278327,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 7,
+                    "alpha": 25.47912035147337,
+                    "beta": 14.395120198048387,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 8,
+                    "alpha": 28.2715551600023,
+                    "beta": 14.56941429889018,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 9,
+                    "alpha": 20.02271012077132,
+                    "beta": 20.958701268149515,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 10,
+                    "alpha": 39.13662851807806,
+                    "beta": 10.131812959229139,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 247.3332237245688,
+                    "beta": 1.617958938042373,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 69.50940768404507,
+                    "beta": 5.193181930722405,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  }
+                ]
+              },
+              {
+                "scale_months": 12,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 6,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 9,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 10,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 11,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 44.33410825275557,
+                    "beta": 15.41364035347495,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 6,
+              "months": [
+                1,
+                3,
+                4,
+                5
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 12,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "0951f78de56542a0474b54b1320e1a9325bd9bd35c1acd4496908b04da1ff939"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "scales_months": [
+          1,
+          3
+        ],
+        "year_type": "hydrological"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            1,
+            3
+          ],
+          "year_type": "hydrological",
+          "first_year": 2019,
+          "last_year": 2024,
+          "period_years": 6,
+          "reference_first_year": 2019,
+          "reference_last_year": 2024,
+          "reference_period_years": 6,
+          "months": [
+            {
+              "year": 2019,
+              "month": 1,
+              "total_mm": 44.0,
+              "percent_of_normal": 114.76264997391758,
+              "precipitation_class": "normal",
+              "spi": [
+                0.43794484842030784,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 2,
+              "total_mm": 22.1,
+              "percent_of_normal": 102.12569316081328,
+              "precipitation_class": "normal",
+              "spi": [
+                0.24180122236560325,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 3,
+              "total_mm": 58.8,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 4,
+              "total_mm": 54.1,
+              "percent_of_normal": 80.86696562032884,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.3885294390190437,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 5,
+              "total_mm": 25.2,
+              "percent_of_normal": 38.733476790654784,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -0.5597374902492841,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 6,
+              "total_mm": 96.6,
+              "percent_of_normal": 114.07652338214456,
+              "precipitation_class": "normal",
+              "spi": [
+                0.731517918150335,
+                -0.6290282731126456
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 7,
+              "total_mm": 42.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 8,
+              "total_mm": 75.0,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 9,
+              "total_mm": 68.6,
+              "percent_of_normal": 103.75075620084695,
+              "precipitation_class": "normal",
+              "spi": [
+                0.22907449783217448,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 10,
+              "total_mm": 65.7,
+              "percent_of_normal": 135.2965403624382,
+              "precipitation_class": "wet",
+              "spi": [
+                1.36389914289078,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 11,
+              "total_mm": 41.1,
+              "percent_of_normal": 69.47261663286004,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.2226727338663121,
+                0.11894132417737241
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 12,
+              "total_mm": 61.6,
+              "percent_of_normal": 141.93548387096774,
+              "precipitation_class": "wet",
+              "spi": [
+                0.9886525978633487,
+                0.8004082342413379
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 1,
+              "total_mm": 59.3,
+              "percent_of_normal": 154.66875326030254,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.0259797403497317,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 2,
+              "total_mm": 4.3,
+              "percent_of_normal": 19.87060998151571,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -1.834186380393281,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 3,
+              "total_mm": 35.3,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 4,
+              "total_mm": 100.5,
+              "percent_of_normal": 150.22421524663676,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.2379177053871615,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 5,
+              "total_mm": 60.1,
+              "percent_of_normal": 92.37626806025209,
+              "precipitation_class": "normal",
+              "spi": [
+                0.22832411511505138,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 6,
+              "total_mm": 88.4,
+              "percent_of_normal": 104.39300897496459,
+              "precipitation_class": "normal",
+              "spi": [
+                0.28110176764813405,
+                0.6039844774022606
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 7,
+              "total_mm": 63.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 8,
+              "total_mm": 72.3,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 9,
+              "total_mm": 99.7,
+              "percent_of_normal": 150.78644888082277,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.1727420280519059,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 10,
+              "total_mm": 48.0,
+              "percent_of_normal": 98.84678747940691,
+              "precipitation_class": "normal",
+              "spi": [
+                0.03621470897683648,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 11,
+              "total_mm": 67.9,
+              "percent_of_normal": 114.77349560513862,
+              "precipitation_class": "normal",
+              "spi": [
+                0.6253363252319237,
+                0.9792187663081668
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 12,
+              "total_mm": 37.4,
+              "percent_of_normal": 86.17511520737328,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.18139399704897075,
+                0.14675625030739836
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 1,
+              "total_mm": 52.1,
+              "percent_of_normal": 135.88941053729786,
+              "precipitation_class": "wet",
+              "spi": [
+                0.763365495003232,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 2,
+              "total_mm": 38.5,
+              "percent_of_normal": 177.91127541589645,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.2258737175417376,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 3,
+              "total_mm": 51.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 4,
+              "total_mm": 91.2,
+              "percent_of_normal": 136.32286995515693,
+              "precipitation_class": "wet",
+              "spi": [
+                0.9595522415952815,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 5,
+              "total_mm": 112.5,
+              "percent_of_normal": 172.91730710113745,
+              "precipitation_class": "very_wet",
+              "spi": [
+                0.9501441971414343,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 6,
+              "total_mm": 54.3,
+              "percent_of_normal": 64.12376003778932,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.9724550437404722,
+                0.7382356306405051
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": 147.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 8,
+              "total_mm": 82.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 9,
+              "total_mm": 43.1,
+              "percent_of_normal": 65.18451300665458,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.7912393486956384,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 10,
+              "total_mm": 32.8,
+              "percent_of_normal": 67.54530477759472,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.3994692608687984,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 11,
+              "total_mm": 41.9,
+              "percent_of_normal": 70.82488167680864,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.1570977815646692,
+                -1.3837553874283441
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 12,
+              "total_mm": 57.6,
+              "percent_of_normal": 132.7188940092166,
+              "precipitation_class": "wet",
+              "spi": [
+                0.8193524232432998,
+                -0.8379798150540101
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 1,
+              "total_mm": 10.5,
+              "percent_of_normal": 27.38654147104851,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.7202987145595297,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 2,
+              "total_mm": 20.4,
+              "percent_of_normal": 94.26987060998148,
+              "precipitation_class": "normal",
+              "spi": [
+                0.11472582160181231,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 3,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 4,
+              "total_mm": 56.5,
+              "percent_of_normal": 84.45440956651719,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.28516394519433264,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 5,
+              "total_mm": 122.6,
+              "percent_of_normal": 188.44143867199512,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.062156969748204,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 6,
+              "total_mm": 94.2,
+              "percent_of_normal": 111.24232404345773,
+              "precipitation_class": "normal",
+              "spi": [
+                0.6023963054512628,
+                0.9595739694084767
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 8,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 9,
+              "total_mm": 89.0,
+              "percent_of_normal": 134.60375075620087,
+              "precipitation_class": "wet",
+              "spi": [
+                0.8731415763600865,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 10,
+              "total_mm": 57.3,
+              "percent_of_normal": 117.998352553542,
+              "precipitation_class": "normal",
+              "spi": [
+                0.7677424807945851,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "total_mm": 78.5,
+              "percent_of_normal": 132.69100743745773,
+              "precipitation_class": "wet",
+              "spi": [
+                1.2197057276515992,
+                1.1609406737506243
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "total_mm": 44.6,
+              "percent_of_normal": 102.76497695852535,
+              "precipitation_class": "normal",
+              "spi": [
+                0.20915199663689,
+                1.2927274472470107
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 1,
+              "total_mm": 25.8,
+              "percent_of_normal": 67.29264475743348,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.4774190973847307,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "total_mm": 22.9,
+              "percent_of_normal": 105.82255083179295,
+              "precipitation_class": "normal",
+              "spi": [
+                0.29935004024726913,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "total_mm": 65.0,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "total_mm": 32.2,
+              "percent_of_normal": 48.13153961136024,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.5215727738692317,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "total_mm": 4.9,
+              "percent_of_normal": 7.531509375960654,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -1.635981161222347,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "total_mm": 89.9,
+              "percent_of_normal": 106.16438356164385,
+              "precipitation_class": "normal",
+              "spi": [
+                0.36550356767030046,
+                -1.6658706711154334
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "total_mm": 105.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "total_mm": 38.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "total_mm": 30.2,
+              "percent_of_normal": 45.6745311554749,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.4783370297664256,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "total_mm": 39.0,
+              "percent_of_normal": 80.31301482701812,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.7684283310644786,
+                null
+              ]
+            },
+            {
+              "year": 2024,
+              "month": 11,
+              "total_mm": 66.4,
+              "percent_of_normal": 112.23799864773497,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5364068627582804,
+                -0.8743864344959624
+              ]
+            },
+            {
+              "year": 2024,
+              "month": 12,
+              "total_mm": 15.8,
+              "percent_of_normal": 36.40552995391705,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.8119062638648904,
+                -1.4015996457890911
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2020,
+              "total_mm": 734.1,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2021,
+              "total_mm": 811.2,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2023,
+              "total_mm": 576.9,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2024,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            }
+          ],
+          "period": {
+            "normal_mm": null,
+            "normal_years": 4,
+            "months_normal_mm": [
+              38.34,
+              21.640000000000004,
+              null,
+              66.9,
+              65.05999999999999,
+              84.67999999999999,
+              null,
+              null,
+              66.11999999999999,
+              48.56,
+              59.160000000000004,
+              43.4
+            ],
+            "scales": [
+              {
+                "scale_months": 1,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": 3.2420630478179264,
+                    "beta": 11.825803334023616,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 2,
+                    "alpha": 2.6047569925994334,
+                    "beta": 8.307876727649834,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 4,
+                    "alpha": 6.479751409495628,
+                    "beta": 10.324470148957055,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 5,
+                    "alpha": 1.1736572870607604,
+                    "beta": 55.43355860119311,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 24.36591263343635,
+                    "beta": 3.475346943655912,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 9,
+                    "alpha": 5.5162803622448955,
+                    "beta": 11.986337832381658,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 10,
+                    "alpha": 16.251454436353747,
+                    "beta": 2.9880402514235,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 14.607094566915645,
+                    "beta": 4.0500867389463275,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 5.174517329421932,
+                    "beta": 8.3872557065817,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  }
+                ]
+              },
+              {
+                "scale_months": 3,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 12.913164267783365,
+                    "beta": 16.776678086600985,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 9,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 10,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 16.1625087377295,
+                    "beta": 10.75575597952753,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 46.51259730973636,
+                    "beta": 3.249012283568316,
+                    "zero_probability": 0.0,
+                    "n_values": 5
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 1,
+              "months": [
+                3,
+                7,
+                8
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 3,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "normal_not_computed",
+            "details": {
+              "years": 4,
+              "required": 5,
+              "first_year": 2019,
+              "last_year": 2024
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 6,
+              "first_year": 2019,
+              "last_year": 2024,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "afdb371a238e6ad1e3deace7f2f087d332e6b0c86dd7b0aa4915e090def8a40d"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "scales_months": [
+          1
+        ],
+        "reference_first_year": 2019,
+        "reference_last_year": 2021
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            1
+          ],
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2021,
+          "reference_period_years": 3,
+          "months": [
+            {
+              "year": 2019,
+              "month": 1,
+              "total_mm": 44.0,
+              "percent_of_normal": 84.94208494208493,
+              "precipitation_class": "normal",
+              "spi": [
+                -1.2663402904282255
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 2,
+              "total_mm": 22.1,
+              "percent_of_normal": 102.15716486902926,
+              "precipitation_class": "normal",
+              "spi": [
+                0.2910604764854958
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 3,
+              "total_mm": 58.8,
+              "percent_of_normal": 121.15384615384616,
+              "precipitation_class": "normal",
+              "spi": [
+                1.0095660481174187
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 4,
+              "total_mm": 54.1,
+              "percent_of_normal": 66.02929210740439,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.395140468366313
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 5,
+              "total_mm": 25.2,
+              "percent_of_normal": 38.22042467138524,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.242509416717819
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 6,
+              "total_mm": 96.6,
+              "percent_of_normal": 121.10321771834518,
+              "precipitation_class": "normal",
+              "spi": [
+                0.890089426911221
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 7,
+              "total_mm": 42.5,
+              "percent_of_normal": 50.315706393054455,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.016283856712241
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 8,
+              "total_mm": 75.0,
+              "percent_of_normal": 97.91122715404698,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.35800657517297146
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 9,
+              "total_mm": 68.6,
+              "percent_of_normal": 97.35099337748343,
+              "precipitation_class": "normal",
+              "spi": [
+                0.032386795821003116
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 10,
+              "total_mm": 65.7,
+              "percent_of_normal": 134.53924914675767,
+              "precipitation_class": "wet",
+              "spi": [
+                1.2084324497802754
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 11,
+              "total_mm": 41.1,
+              "percent_of_normal": 81.70974155069582,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.7460684117305929
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 12,
+              "total_mm": 61.6,
+              "percent_of_normal": 118.00766283524905,
+              "precipitation_class": "normal",
+              "spi": [
+                0.8651875888392505
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 1,
+              "total_mm": 59.3,
+              "percent_of_normal": 114.47876447876448,
+              "precipitation_class": "normal",
+              "spi": [
+                1.1784039561831614
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 2,
+              "total_mm": 4.3,
+              "percent_of_normal": 19.876733436055467,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -1.3414097153924847
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 3,
+              "total_mm": 35.3,
+              "percent_of_normal": 72.73351648351648,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.362172307132143
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 4,
+              "total_mm": 100.5,
+              "percent_of_normal": 122.6606997558991,
+              "precipitation_class": "normal",
+              "spi": [
+                0.8946194331621327
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 5,
+              "total_mm": 60.1,
+              "percent_of_normal": 91.15267947421637,
+              "precipitation_class": "normal",
+              "spi": [
+                0.03466398496420518
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 6,
+              "total_mm": 88.4,
+              "percent_of_normal": 110.82323443376515,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5089636490312228
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 7,
+              "total_mm": 63.5,
+              "percent_of_normal": 75.17758484609313,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.35257578527585237
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 8,
+              "total_mm": 72.3,
+              "percent_of_normal": 94.3864229765013,
+              "precipitation_class": "normal",
+              "spi": [
+                -1.0059224199811772
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 9,
+              "total_mm": 99.7,
+              "percent_of_normal": 141.48533585619677,
+              "precipitation_class": "wet",
+              "spi": [
+                1.208130253292798
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 10,
+              "total_mm": 48.0,
+              "percent_of_normal": 98.29351535836177,
+              "precipitation_class": "normal",
+              "spi": [
+                0.0319355963641939
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 11,
+              "total_mm": 67.9,
+              "percent_of_normal": 134.99005964214712,
+              "precipitation_class": "wet",
+              "spi": [
+                1.4122020202760217
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 12,
+              "total_mm": 37.4,
+              "percent_of_normal": 71.64750957854406,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.4008422269689742
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 1,
+              "total_mm": 52.1,
+              "percent_of_normal": 100.57915057915056,
+              "precipitation_class": "normal",
+              "spi": [
+                0.08806843939327463
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 2,
+              "total_mm": 38.5,
+              "percent_of_normal": 177.96610169491524,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.0638731532692642
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 3,
+              "total_mm": 51.5,
+              "percent_of_normal": 106.11263736263737,
+              "precipitation_class": "normal",
+              "spi": [
+                0.35426200312321765
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 4,
+              "total_mm": 91.2,
+              "percent_of_normal": 111.3100081366965,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5038273951363114
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 5,
+              "total_mm": 112.5,
+              "percent_of_normal": 170.62689585439838,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.2061591440800425
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 6,
+              "total_mm": 54.3,
+              "percent_of_normal": 68.07354784788969,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.3961348733601826
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": 147.4,
+              "percent_of_normal": 174.5067087608524,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.3556288671299639
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 8,
+              "total_mm": 82.5,
+              "percent_of_normal": 107.70234986945168,
+              "precipitation_class": "normal",
+              "spi": [
+                1.363798408482257
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 9,
+              "total_mm": 43.1,
+              "percent_of_normal": 61.16367076631977,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.2406783678467264
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 10,
+              "total_mm": 32.8,
+              "percent_of_normal": 67.16723549488053,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.2404145670264075
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 11,
+              "total_mm": 41.9,
+              "percent_of_normal": 83.30019880715705,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.6696579481885234
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 12,
+              "total_mm": 57.6,
+              "percent_of_normal": 110.3448275862069,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5379961544799146
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 1,
+              "total_mm": 10.5,
+              "percent_of_normal": 20.27027027027027,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -3.09
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 2,
+              "total_mm": 20.4,
+              "percent_of_normal": 94.29892141756547,
+              "precipitation_class": "normal",
+              "spi": [
+                0.19124402843367536
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 3,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 4,
+              "total_mm": 56.5,
+              "percent_of_normal": 68.95850284784377,
+              "precipitation_class": "dry",
+              "spi": [
+                -1.249130726853653
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 5,
+              "total_mm": 122.6,
+              "percent_of_normal": 185.94539939332657,
+              "precipitation_class": "very_wet",
+              "spi": [
+                1.3879772455689374
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 6,
+              "total_mm": 94.2,
+              "percent_of_normal": 118.09444212285834,
+              "precipitation_class": "normal",
+              "spi": [
+                0.7808200499586236
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 8,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 9,
+              "total_mm": 89.0,
+              "percent_of_normal": 126.30085146641437,
+              "precipitation_class": "wet",
+              "spi": [
+                0.835013332110869
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 10,
+              "total_mm": 57.3,
+              "percent_of_normal": 117.33788395904436,
+              "precipitation_class": "normal",
+              "spi": [
+                0.6801767184111578
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 11,
+              "total_mm": 78.5,
+              "percent_of_normal": 156.06361829025843,
+              "precipitation_class": "very_wet",
+              "spi": [
+                2.1083455662586337
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 12,
+              "total_mm": 44.6,
+              "percent_of_normal": 85.44061302681993,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.6431916085394175
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 1,
+              "total_mm": 25.8,
+              "percent_of_normal": 49.8069498069498,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -3.09
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "total_mm": 22.9,
+              "percent_of_normal": 105.85516178736516,
+              "precipitation_class": "normal",
+              "spi": [
+                0.3362621129677991
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "total_mm": 65.0,
+              "percent_of_normal": 133.92857142857144,
+              "precipitation_class": "wet",
+              "spi": [
+                1.525311152763025
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "total_mm": 32.2,
+              "percent_of_normal": 39.30024410089504,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -3.000537661352928
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "total_mm": 4.9,
+              "percent_of_normal": 7.431749241658241,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                -2.978377665157432
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "total_mm": 89.9,
+              "percent_of_normal": 112.70371918094442,
+              "precipitation_class": "normal",
+              "spi": [
+                0.5803728746227905
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "total_mm": 105.4,
+              "percent_of_normal": 124.78295185477505,
+              "precipitation_class": "normal",
+              "spi": [
+                0.6158133573983964
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "total_mm": 38.5,
+              "percent_of_normal": 50.26109660574412,
+              "precipitation_class": "dry",
+              "spi": [
+                -3.09
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "total_mm": 30.2,
+              "percent_of_normal": 42.857142857142854,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -2.099159619955214
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "total_mm": 39.0,
+              "percent_of_normal": 79.86348122866893,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.6811435425857815
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "total_mm": 66.4,
+              "percent_of_normal": 132.00795228628232,
+              "precipitation_class": "wet",
+              "spi": [
+                1.308123023051174
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "total_mm": 15.8,
+              "percent_of_normal": 30.268199233716476,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -3.09
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "total_mm": 655.3,
+              "percent_of_normal": 89.4648220624374,
+              "precipitation_class": "dry"
+            },
+            {
+              "year": 2020,
+              "total_mm": 736.7,
+              "percent_of_normal": 100.57795576590516,
+              "precipitation_class": "normal"
+            },
+            {
+              "year": 2021,
+              "total_mm": 805.4,
+              "percent_of_normal": 109.9572221716574,
+              "precipitation_class": "normal"
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2023,
+              "total_mm": 536.0,
+              "percent_of_normal": 73.17739146263766,
+              "precipitation_class": "very_dry"
+            }
+          ],
+          "period": {
+            "normal_mm": 732.4666666666667,
+            "normal_years": 3,
+            "months_normal_mm": [
+              51.800000000000004,
+              21.633333333333336,
+              48.53333333333333,
+              81.93333333333334,
+              65.93333333333334,
+              79.76666666666667,
+              84.46666666666667,
+              76.60000000000001,
+              70.46666666666667,
+              48.833333333333336,
+              50.300000000000004,
+              52.199999999999996
+            ],
+            "scales": [
+              {
+                "scale_months": 1,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": 67.71386769663795,
+                    "beta": 0.7649836253936492,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 2,
+                    "alpha": 1.6248486015165742,
+                    "beta": 13.314060961212986,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 3,
+                    "alpha": 22.50484965339861,
+                    "beta": 2.1565722091373307,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 4,
+                    "alpha": 14.63365026768668,
+                    "beta": 5.598967573678768,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 5,
+                    "alpha": 3.041929650606964,
+                    "beta": 21.674838311983148,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 16.768566266130176,
+                    "beta": 4.7569163278903925,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 7,
+                    "alpha": 3.77078943834704,
+                    "beta": 22.40026075380475,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 8,
+                    "alpha": 320.63186504493234,
+                    "beta": 0.23890326680183682,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 9,
+                    "alpha": 8.913118718725629,
+                    "beta": 7.905949521195403,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 10,
+                    "alpha": 12.821584376094929,
+                    "beta": 3.8086816653002837,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 17.877775324629,
+                    "beta": 2.813549174136063,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 21.78161917655654,
+                    "beta": 2.396516052221803,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2019,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "a9e3e10e26505e830450436ec80849533b6d11914a596224bd0d4340613d954c"
+    },
+    {
+      "name": "long-scales",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "scales_months": [
+          9,
+          24
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            9,
+            24
+          ],
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2023,
+          "reference_period_years": 5,
+          "months": [
+            {
+              "year": 2019,
+              "month": 1,
+              "total_mm": 44.0,
+              "percent_of_normal": 114.76264997391758,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 2,
+              "total_mm": 22.1,
+              "percent_of_normal": 102.12569316081328,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 3,
+              "total_mm": 58.8,
+              "percent_of_normal": 111.68091168091168,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 4,
+              "total_mm": 54.1,
+              "percent_of_normal": 80.86696562032884,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 5,
+              "total_mm": 25.2,
+              "percent_of_normal": 38.733476790654784,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 6,
+              "total_mm": 96.6,
+              "percent_of_normal": 114.07652338214456,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 7,
+              "total_mm": 42.5,
+              "percent_of_normal": 47.38015607580825,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 8,
+              "total_mm": 75.0,
+              "percent_of_normal": 111.81513231457323,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 9,
+              "total_mm": 68.6,
+              "percent_of_normal": 103.75075620084695,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.494801596278088,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 10,
+              "total_mm": 65.7,
+              "percent_of_normal": 135.2965403624382,
+              "precipitation_class": "wet",
+              "spi": [
+                -0.3391324346195468,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 11,
+              "total_mm": 41.1,
+              "percent_of_normal": 69.47261663286004,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.557755989771333,
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 12,
+              "total_mm": 61.6,
+              "percent_of_normal": 141.93548387096774,
+              "precipitation_class": "wet",
+              "spi": [
+                -0.2828099679289493,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 1,
+              "total_mm": 59.3,
+              "percent_of_normal": 154.66875326030254,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 2,
+              "total_mm": 4.3,
+              "percent_of_normal": 19.87060998151571,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 3,
+              "total_mm": 35.3,
+              "percent_of_normal": 67.04653371320038,
+              "precipitation_class": "dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 4,
+              "total_mm": 100.5,
+              "percent_of_normal": 150.22421524663676,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 5,
+              "total_mm": 60.1,
+              "percent_of_normal": 92.37626806025209,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 6,
+              "total_mm": 88.4,
+              "percent_of_normal": 104.39300897496459,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 7,
+              "total_mm": 63.5,
+              "percent_of_normal": 70.79152731326644,
+              "precipitation_class": "dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 8,
+              "total_mm": 72.3,
+              "percent_of_normal": 107.7897875512486,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 9,
+              "total_mm": 99.7,
+              "percent_of_normal": 150.78644888082277,
+              "precipitation_class": "very_wet",
+              "spi": [
+                0.4961324149925187,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 10,
+              "total_mm": 48.0,
+              "percent_of_normal": 98.84678747940691,
+              "precipitation_class": "normal",
+              "spi": [
+                0.4207961658247778,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 11,
+              "total_mm": 67.9,
+              "percent_of_normal": 114.77349560513862,
+              "precipitation_class": "normal",
+              "spi": [
+                0.827266644411778,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 12,
+              "total_mm": 37.4,
+              "percent_of_normal": 86.17511520737328,
+              "precipitation_class": "normal",
+              "spi": [
+                0.780146383664977,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 1,
+              "total_mm": 52.1,
+              "percent_of_normal": 135.88941053729786,
+              "precipitation_class": "wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 2,
+              "total_mm": 38.5,
+              "percent_of_normal": 177.91127541589645,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 3,
+              "total_mm": 51.5,
+              "percent_of_normal": 97.81576448243115,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 4,
+              "total_mm": 91.2,
+              "percent_of_normal": 136.32286995515693,
+              "precipitation_class": "wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 5,
+              "total_mm": 112.5,
+              "percent_of_normal": 172.91730710113745,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 6,
+              "total_mm": 54.3,
+              "percent_of_normal": 64.12376003778932,
+              "precipitation_class": "dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": 147.4,
+              "percent_of_normal": 164.32552954292083,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 8,
+              "total_mm": 82.5,
+              "percent_of_normal": 122.99664554603056,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 9,
+              "total_mm": 43.1,
+              "percent_of_normal": 65.18451300665458,
+              "precipitation_class": "dry",
+              "spi": [
+                1.3238490456575844,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 10,
+              "total_mm": 32.8,
+              "percent_of_normal": 67.54530477759472,
+              "precipitation_class": "dry",
+              "spi": [
+                1.3202689116222184,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 11,
+              "total_mm": 41.9,
+              "percent_of_normal": 70.82488167680864,
+              "precipitation_class": "dry",
+              "spi": [
+                1.0836862958828744,
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 12,
+              "total_mm": 57.6,
+              "percent_of_normal": 132.7188940092166,
+              "precipitation_class": "wet",
+              "spi": [
+                1.0147883345516089,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 1,
+              "total_mm": 10.5,
+              "percent_of_normal": 27.38654147104851,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 2,
+              "total_mm": 20.4,
+              "percent_of_normal": 94.26987060998148,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 3,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 4,
+              "total_mm": 56.5,
+              "percent_of_normal": 84.45440956651719,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 5,
+              "total_mm": 122.6,
+              "percent_of_normal": 188.44143867199512,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 6,
+              "total_mm": 94.2,
+              "percent_of_normal": 111.24232404345773,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 8,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 9,
+              "total_mm": 89.0,
+              "percent_of_normal": 134.60375075620087,
+              "precipitation_class": "wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 10,
+              "total_mm": 57.3,
+              "percent_of_normal": 117.998352553542,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 11,
+              "total_mm": 78.5,
+              "percent_of_normal": 132.69100743745773,
+              "precipitation_class": "wet",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 12,
+              "total_mm": 44.6,
+              "percent_of_normal": 102.76497695852535,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 1,
+              "total_mm": 25.8,
+              "percent_of_normal": 67.29264475743348,
+              "precipitation_class": "dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "total_mm": 22.9,
+              "percent_of_normal": 105.82255083179295,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "total_mm": 65.0,
+              "percent_of_normal": 123.4567901234568,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "total_mm": 32.2,
+              "percent_of_normal": 48.13153961136024,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "total_mm": 4.9,
+              "percent_of_normal": 7.531509375960654,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "total_mm": 89.9,
+              "percent_of_normal": 106.16438356164385,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "total_mm": 105.4,
+              "percent_of_normal": 117.50278706800445,
+              "precipitation_class": "normal",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "total_mm": 38.5,
+              "percent_of_normal": 57.398434588147595,
+              "precipitation_class": "dry",
+              "spi": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "total_mm": 30.2,
+              "percent_of_normal": 45.6745311554749,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.3253005909987945,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "total_mm": 39.0,
+              "percent_of_normal": 80.31301482701812,
+              "precipitation_class": "normal",
+              "spi": [
+                -1.4017232558270794,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "total_mm": 66.4,
+              "percent_of_normal": 112.23799864773497,
+              "precipitation_class": "normal",
+              "spi": [
+                -1.3528459007937728,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "total_mm": 15.8,
+              "percent_of_normal": 36.40552995391705,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -1.5105575571230356,
+                null
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "total_mm": 655.3,
+              "percent_of_normal": 93.17701927383635,
+              "precipitation_class": "normal"
+            },
+            {
+              "year": 2020,
+              "total_mm": 736.7,
+              "percent_of_normal": 104.75127437667518,
+              "precipitation_class": "normal"
+            },
+            {
+              "year": 2021,
+              "total_mm": 805.4,
+              "percent_of_normal": 114.51971817968534,
+              "precipitation_class": "wet"
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2023,
+              "total_mm": 536.0,
+              "percent_of_normal": 76.2137682447372,
+              "precipitation_class": "dry"
+            }
+          ],
+          "period": {
+            "normal_mm": 703.285,
+            "normal_years": 4,
+            "months_normal_mm": [
+              38.34,
+              21.640000000000004,
+              52.65,
+              66.9,
+              65.05999999999999,
+              84.67999999999999,
+              89.7,
+              67.075,
+              66.11999999999999,
+              48.56,
+              59.160000000000004,
+              43.4
+            ],
+            "scales": [
+              {
+                "scale_months": 9,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 6,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 9,
+                    "alpha": 30.32273872384076,
+                    "beta": 17.79357745069998,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 10,
+                    "alpha": 41.829923291751754,
+                    "beta": 12.92436030133967,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 54.85549330168815,
+                    "beta": 10.445626600214462,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 32.57292318258389,
+                    "beta": 17.298109747216845,
+                    "zero_probability": 0.0,
+                    "n_values": 4
+                  }
+                ]
+              },
+              {
+                "scale_months": 24,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 6,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 9,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 10,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 11,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 1
+                  },
+                  {
+                    "month": 12,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 9,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 24,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "fcc2d70ca150a54e66749bd53d0112d1f21e18733326ef6d646e948aaff14e03"
+    },
+    {
+      "name": "years",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "scales_months": [
+          3
+        ],
+        "first_year": 2021,
+        "last_year": 2023
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            3
+          ],
+          "year_type": "calendar",
+          "first_year": 2021,
+          "last_year": 2023,
+          "period_years": 3,
+          "reference_first_year": 2021,
+          "reference_last_year": 2023,
+          "reference_period_years": 3,
+          "months": [
+            {
+              "year": 2021,
+              "month": 1,
+              "total_mm": 52.1,
+              "percent_of_normal": 176.80995475113122,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 2,
+              "total_mm": 38.5,
+              "percent_of_normal": 141.19804400977995,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 3,
+              "total_mm": 51.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 4,
+              "total_mm": 91.2,
+              "percent_of_normal": 152.08449138410228,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 5,
+              "total_mm": 112.5,
+              "percent_of_normal": 140.625,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 6,
+              "total_mm": 54.3,
+              "percent_of_normal": 68.33053691275168,
+              "precipitation_class": "dry",
+              "spi": [
+                0.6140451476912807
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": 147.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 8,
+              "total_mm": 82.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 9,
+              "total_mm": 43.1,
+              "percent_of_normal": 79.66728280961183,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 10,
+              "total_mm": 32.8,
+              "percent_of_normal": 76.21998450813322,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 11,
+              "total_mm": 41.9,
+              "percent_of_normal": 67.29122055674517,
+              "precipitation_class": "dry",
+              "spi": [
+                -0.9270263363044721
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 12,
+              "total_mm": 57.6,
+              "percent_of_normal": 146.44067796610167,
+              "precipitation_class": "wet",
+              "spi": [
+                -0.45080191522601515
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 1,
+              "total_mm": 10.5,
+              "percent_of_normal": 35.633484162895925,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 2,
+              "total_mm": 20.4,
+              "percent_of_normal": 74.81662591687041,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 3,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 4,
+              "total_mm": 56.5,
+              "percent_of_normal": 94.21901056142302,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 5,
+              "total_mm": 122.6,
+              "percent_of_normal": 153.25,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 6,
+              "total_mm": 94.2,
+              "percent_of_normal": 118.54026845637584,
+              "precipitation_class": "normal",
+              "spi": [
+                0.8002035519359585
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 8,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 9,
+              "total_mm": 89.0,
+              "percent_of_normal": 164.5101663585952,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 10,
+              "total_mm": 57.3,
+              "percent_of_normal": 133.15259488768396,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 11,
+              "total_mm": 78.5,
+              "percent_of_normal": 126.07066381156315,
+              "precipitation_class": "wet",
+              "spi": [
+                1.387092226000548
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 12,
+              "total_mm": 44.6,
+              "percent_of_normal": 113.38983050847457,
+              "precipitation_class": "normal",
+              "spi": [
+                1.3855914819483663
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 1,
+              "total_mm": 25.8,
+              "percent_of_normal": 87.55656108597285,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "total_mm": 22.9,
+              "percent_of_normal": 83.98533007334963,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "total_mm": 65.0,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "total_mm": 32.2,
+              "percent_of_normal": 53.69649805447472,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "total_mm": 4.9,
+              "percent_of_normal": 6.125000000000001,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "total_mm": 89.9,
+              "percent_of_normal": 113.12919463087248,
+              "precipitation_class": "normal",
+              "spi": [
+                -1.4085336508449955
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "total_mm": 105.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "total_mm": 38.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "total_mm": 30.2,
+              "percent_of_normal": 55.82255083179298,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "total_mm": 39.0,
+              "percent_of_normal": 90.6274206041828,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "total_mm": 66.4,
+              "percent_of_normal": 106.63811563169165,
+              "precipitation_class": "normal",
+              "spi": [
+                -0.46440220336248716
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "total_mm": 15.8,
+              "percent_of_normal": 40.16949152542372,
+              "precipitation_class": "very_dry",
+              "spi": [
+                -0.9363310006414582
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2021,
+              "total_mm": 805.4,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2023,
+              "total_mm": 536.0,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            }
+          ],
+          "period": {
+            "normal_mm": null,
+            "normal_years": 2,
+            "months_normal_mm": [
+              29.46666666666667,
+              27.266666666666666,
+              null,
+              59.96666666666666,
+              80.0,
+              79.46666666666667,
+              null,
+              null,
+              54.099999999999994,
+              43.03333333333333,
+              62.26666666666667,
+              39.333333333333336
+            ],
+            "scales": [
+              {
+                "scale_months": 3,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 6,
+                    "alpha": 9.231065003157909,
+                    "beta": 23.771182767997633,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 9,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 10,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 11,
+                    "alpha": 12.629020271673447,
+                    "beta": 12.621723345993031,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 12,
+                    "alpha": 33.56251135482689,
+                    "beta": 4.3093716022693425,
+                    "zero_probability": 0.0,
+                    "n_values": 3
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 1,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 3,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "normal_not_computed",
+            "details": {
+              "years": 2,
+              "required": 3,
+              "first_year": 2021,
+              "last_year": 2023
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2021,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "fbe86fc94fad14484b061d9dc3e64ff77ace1e363c67a9d126d4b92fb2ae28dd"
+    },
+    {
+      "name": "hydrological-reference",
+      "options": {
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "scales_months": [
+          6
+        ],
+        "year_type": "hydrological",
+        "reference_first_year": 2019,
+        "reference_last_year": 2022
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            6
+          ],
+          "year_type": "hydrological",
+          "first_year": 2019,
+          "last_year": 2024,
+          "period_years": 6,
+          "reference_first_year": 2019,
+          "reference_last_year": 2022,
+          "reference_period_years": 4,
+          "months": [
+            {
+              "year": 2019,
+              "month": 1,
+              "total_mm": 44.0,
+              "percent_of_normal": 106.08800482218203,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 2,
+              "total_mm": 22.1,
+              "percent_of_normal": 103.63423212192261,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 3,
+              "total_mm": 58.8,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 4,
+              "total_mm": 54.1,
+              "percent_of_normal": 71.584518690043,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 5,
+              "total_mm": 25.2,
+              "percent_of_normal": 31.460674157303373,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 6,
+              "total_mm": 96.6,
+              "percent_of_normal": 115.86206896551724,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 7,
+              "total_mm": 42.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 8,
+              "total_mm": 75.0,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 9,
+              "total_mm": 68.6,
+              "percent_of_normal": 91.34487350199733,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2019,
+              "month": 10,
+              "total_mm": 65.7,
+              "percent_of_normal": 128.94995093228655,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 11,
+              "total_mm": 41.1,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 12,
+              "total_mm": 61.6,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 1,
+              "total_mm": 59.3,
+              "percent_of_normal": 142.97769740807715,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 2,
+              "total_mm": 4.3,
+              "percent_of_normal": 20.164126611957794,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 3,
+              "total_mm": 35.3,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 4,
+              "total_mm": 100.5,
+              "percent_of_normal": 132.9804829639431,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 5,
+              "total_mm": 60.1,
+              "percent_of_normal": 75.03121098626717,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 6,
+              "total_mm": 88.4,
+              "percent_of_normal": 106.02698650674662,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 7,
+              "total_mm": 63.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 8,
+              "total_mm": 72.3,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 9,
+              "total_mm": 99.7,
+              "percent_of_normal": 132.75632490013317,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "month": 10,
+              "total_mm": 48.0,
+              "percent_of_normal": 94.21000981354268,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 11,
+              "total_mm": 67.9,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 12,
+              "total_mm": 37.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 1,
+              "total_mm": 52.1,
+              "percent_of_normal": 125.61784207353827,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 2,
+              "total_mm": 38.5,
+              "percent_of_normal": 180.53927315357558,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 3,
+              "total_mm": 51.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 4,
+              "total_mm": 91.2,
+              "percent_of_normal": 120.67482633145882,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 5,
+              "total_mm": 112.5,
+              "percent_of_normal": 140.4494382022472,
+              "precipitation_class": "wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 6,
+              "total_mm": 54.3,
+              "percent_of_normal": 65.12743628185908,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": 147.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 8,
+              "total_mm": 82.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 9,
+              "total_mm": 43.1,
+              "percent_of_normal": 57.39014647137151,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2021,
+              "month": 10,
+              "total_mm": 32.8,
+              "percent_of_normal": 64.37684003925416,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 11,
+              "total_mm": 41.9,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 12,
+              "total_mm": 57.6,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 1,
+              "total_mm": 10.5,
+              "percent_of_normal": 25.31645569620253,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 2,
+              "total_mm": 20.4,
+              "percent_of_normal": 95.66236811254394,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 3,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 4,
+              "total_mm": 56.5,
+              "percent_of_normal": 74.76017201455508,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 5,
+              "total_mm": 122.6,
+              "percent_of_normal": 153.05867665418228,
+              "precipitation_class": "very_wet",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 6,
+              "total_mm": 94.2,
+              "percent_of_normal": 112.98350824587706,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 8,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 9,
+              "total_mm": 89.0,
+              "percent_of_normal": 118.50865512649801,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2022,
+              "month": 10,
+              "total_mm": 57.3,
+              "percent_of_normal": 112.46319921491659,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "total_mm": 78.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "total_mm": 44.6,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 1,
+              "total_mm": 25.8,
+              "percent_of_normal": 62.206148282097644,
+              "precipitation_class": "dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "total_mm": 22.9,
+              "percent_of_normal": 107.3856975381008,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "total_mm": 65.0,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "total_mm": 32.2,
+              "percent_of_normal": 42.606682103870334,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "total_mm": 4.9,
+              "percent_of_normal": 6.117353308364545,
+              "precipitation_class": "extremely_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "total_mm": 89.9,
+              "percent_of_normal": 107.82608695652173,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "total_mm": 105.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "total_mm": 38.5,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "total_mm": 30.2,
+              "percent_of_normal": 40.21304926764314,
+              "precipitation_class": "very_dry",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "total_mm": 39.0,
+              "percent_of_normal": 76.54563297350343,
+              "precipitation_class": "normal",
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2024,
+              "month": 11,
+              "total_mm": 66.4,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            },
+            {
+              "year": 2024,
+              "month": 12,
+              "total_mm": 15.8,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2020,
+              "total_mm": 734.1,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2021,
+              "total_mm": 811.2,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2023,
+              "total_mm": 576.9,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            },
+            {
+              "year": 2024,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            }
+          ],
+          "period": {
+            "normal_mm": null,
+            "normal_years": 3,
+            "months_normal_mm": [
+              41.475,
+              21.325000000000003,
+              null,
+              75.575,
+              80.1,
+              83.375,
+              null,
+              null,
+              75.1,
+              50.95,
+              null,
+              null
+            ],
+            "scales": [
+              {
+                "scale_months": 6,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 2
+                  },
+                  {
+                    "month": 6,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 9,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 10,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 11,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  },
+                  {
+                    "month": 12,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 3
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 6,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "normal_not_computed",
+            "details": {
+              "years": 3,
+              "required": 4,
+              "first_year": 2019,
+              "last_year": 2022
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 6,
+              "first_year": 2019,
+              "last_year": 2024,
+              "minimum": 30
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 4,
+              "first_year": 2019,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "660a88185784940932d604a6d0fc57458a12586aa710e2abc0dff254b82fe80b"
+    },
+    {
+      "name": "inline-short",
+      "options": {
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "precipitation_mm": [
+          0.0,
+          2.5,
+          12.0,
+          0.0,
+          0.0,
+          0.4,
+          7.7,
+          30.1,
+          0.0,
+          1.0
+        ],
+        "scales_months": [
+          1
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-spi/1",
+          "scales_months": [
+            1
+          ],
+          "year_type": "calendar",
+          "first_year": 2021,
+          "last_year": 2021,
+          "period_years": 1,
+          "reference_first_year": 2021,
+          "reference_last_year": 2021,
+          "reference_period_years": 1,
+          "months": [
+            {
+              "year": 2021,
+              "month": 7,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null,
+              "spi": [
+                null
+              ]
+            }
+          ],
+          "years": [
+            {
+              "year": 2021,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "precipitation_class": null
+            }
+          ],
+          "period": {
+            "normal_mm": null,
+            "normal_years": 0,
+            "months_normal_mm": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "scales": [
+              {
+                "scale_months": 1,
+                "fits": [
+                  {
+                    "month": 1,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 2,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 3,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 4,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 5,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 6,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 7,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 8,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 9,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 10,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 11,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  },
+                  {
+                    "month": 12,
+                    "alpha": null,
+                    "beta": null,
+                    "zero_probability": null,
+                    "n_values": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "spi_not_fitted",
+            "details": {
+              "scale_months": 1,
+              "months": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "normal_not_computed",
+            "details": {
+              "years": 0,
+              "required": 1,
+              "first_year": 2021,
+              "last_year": 2021
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2021,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "1693b0388d252eef2eeb7577062db91c7664a963eba6ced4d1851998fd7527a8"
+    }
+  ]
+}

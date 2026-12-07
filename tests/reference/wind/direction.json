@@ -1,0 +1,674 @@
+{
+  "command": "wind direction",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 4107,
+              "calm_count": 246,
+              "calm_share": 0.05651274982770503,
+              "missing": 15,
+              "prevailing_sector": 11,
+              "prevailing_direction_deg": 247.5,
+              "prevailing_share": 0.10591672753834916,
+              "resultant_direction_deg": 191.93253913540778,
+              "resultant_speed_ms": 1.0801424248646991,
+              "mean_speed_ms": 5.002288775261747,
+              "steadiness": 0.21592964208832188,
+              "mean_direction_deg": 188.97298956078905,
+              "mean_resultant_length": 0.2425723430294009
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "22a30191753830383e4c7852e1a2e8da18b1c0384633a0196431f51762668c2c"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "by": "season",
+        "sectors": 8
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "season",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "sectors": 8,
+          "sector_width_deg": 45.0,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": "DJF",
+              "month": null,
+              "count": 2059,
+              "calm_count": 113,
+              "calm_share": 0.05202578268876611,
+              "missing": 12,
+              "prevailing_sector": 2,
+              "prevailing_direction_deg": 90.0,
+              "prevailing_share": 0.2083535696940262,
+              "resultant_direction_deg": 134.20761802186166,
+              "resultant_speed_ms": 1.864873987305947,
+              "mean_speed_ms": 4.974113647401651,
+              "steadiness": 0.37491583817754326,
+              "mean_direction_deg": 133.6400198176679,
+              "mean_resultant_length": 0.37712720510463893
+            },
+            {
+              "year": null,
+              "season": "MAM",
+              "month": null,
+              "count": 1354,
+              "calm_count": 107,
+              "calm_share": 0.0732375085557837,
+              "missing": 3,
+              "prevailing_sector": 6,
+              "prevailing_direction_deg": 270.0,
+              "prevailing_share": 0.276218611521418,
+              "resultant_direction_deg": 244.95168961693875,
+              "resultant_speed_ms": 2.3465082346736708,
+              "mean_speed_ms": 5.228803545051698,
+              "steadiness": 0.44876580549565676,
+              "mean_direction_deg": 233.5854338897603,
+              "mean_resultant_length": 0.4096321259132437
+            },
+            {
+              "year": null,
+              "season": "SON",
+              "month": null,
+              "count": 694,
+              "calm_count": 26,
+              "calm_share": 0.03611111111111111,
+              "missing": 0,
+              "prevailing_sector": 6,
+              "prevailing_direction_deg": 270.0,
+              "prevailing_share": 0.3414985590778098,
+              "resultant_direction_deg": 248.11773643613668,
+              "resultant_speed_ms": 1.2286891197903733,
+              "mean_speed_ms": 4.643948126801153,
+              "steadiness": 0.26457856251652834,
+              "mean_direction_deg": 246.30653312565,
+              "mean_resultant_length": 0.42641560190714645
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "82325b0642f06fe94eec9e05485a68c6b24ab80ea1de788cb1ec62734b4a5535"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "times": [
+          "2024-07-01T00:00Z",
+          "2024-07-01T01:00Z",
+          "2024-07-01T02:00Z",
+          "2024-07-01T03:00Z",
+          "2024-07-01T04:00Z",
+          "2024-07-01T05:00Z"
+        ],
+        "speed_ms": [
+          3.2,
+          0.3,
+          5.8,
+          7.1,
+          6.4,
+          4.4
+        ],
+        "direction_deg": [
+          270.0,
+          90.0,
+          255.0,
+          260.0,
+          348.75,
+          11.25
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T05:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 5,
+              "calm_count": 1,
+              "calm_share": 0.16666666666666666,
+              "missing": 0,
+              "prevailing_sector": 12,
+              "prevailing_direction_deg": 270.0,
+              "prevailing_share": 0.4,
+              "resultant_direction_deg": 295.8987609734984,
+              "resultant_speed_ms": 3.598327071034843,
+              "mean_speed_ms": 5.38,
+              "steadiness": 0.668834028073391,
+              "mean_direction_deg": 297.3936989260738,
+              "mean_resultant_length": 0.6646799432632836
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "06aca80376b29a99e6235672148f17ddf5c78b95c928815ac7d00f5e261440cf"
+    },
+    {
+      "name": "by-year",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "by": "year",
+        "sectors": 36
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "year",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "sectors": 36,
+          "sector_width_deg": 10.0,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": 2023,
+              "season": null,
+              "month": null,
+              "count": 1369,
+              "calm_count": 95,
+              "calm_share": 0.06489071038251366,
+              "missing": 0,
+              "prevailing_sector": 26,
+              "prevailing_direction_deg": 260.0,
+              "prevailing_share": 0.0635500365230095,
+              "resultant_direction_deg": 186.56707956581047,
+              "resultant_speed_ms": 1.2958458560386534,
+              "mean_speed_ms": 4.997151205259313,
+              "steadiness": 0.2593169193429297,
+              "mean_direction_deg": 209.2751577079618,
+              "mean_resultant_length": 0.3074789580477632
+            },
+            {
+              "year": 2024,
+              "season": null,
+              "month": null,
+              "count": 2738,
+              "calm_count": 151,
+              "calm_share": 0.05226722049151956,
+              "missing": 15,
+              "prevailing_sector": 11,
+              "prevailing_direction_deg": 110.0,
+              "prevailing_share": 0.05076698319941563,
+              "resultant_direction_deg": 195.48782978691983,
+              "resultant_speed_ms": 0.977009905149996,
+              "mean_speed_ms": 5.004857560262965,
+              "steadiness": 0.19521232989868784,
+              "mean_direction_deg": 175.32386604357654,
+              "mean_resultant_length": 0.22605395754165095
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "ed43324299e92246ccc656fb0c0e9afda1db3f49dd42c60124078eab9d84c75e"
+    },
+    {
+      "name": "by-month",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "by": "month",
+        "calm_ms": 1.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "month",
+          "first_year": 2023,
+          "last_year": 2024,
+          "first_time": "2023-11-01T00:00:00Z",
+          "last_time": "2024-04-30T23:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 1.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": 1,
+              "count": 660,
+              "calm_count": 72,
+              "calm_share": 0.09836065573770492,
+              "missing": 12,
+              "prevailing_sector": 4,
+              "prevailing_direction_deg": 90.0,
+              "prevailing_share": 0.14545454545454545,
+              "resultant_direction_deg": 103.9148227175887,
+              "resultant_speed_ms": 1.5571776677366813,
+              "mean_speed_ms": 4.527121212121213,
+              "steadiness": 0.3439664181218278,
+              "mean_direction_deg": 99.80310274197717,
+              "mean_resultant_length": 0.42863670011961325
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 2,
+              "count": 690,
+              "calm_count": 6,
+              "calm_share": 0.008620689655172414,
+              "missing": 0,
+              "prevailing_sector": 8,
+              "prevailing_direction_deg": 180.0,
+              "prevailing_share": 0.13768115942028986,
+              "resultant_direction_deg": 130.48986409765925,
+              "resultant_speed_ms": 2.1911820956066324,
+              "mean_speed_ms": 5.2330434782608695,
+              "steadiness": 0.41872040710329467,
+              "mean_direction_deg": 140.18336149564746,
+              "mean_resultant_length": 0.44149875183447373
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 3,
+              "count": 654,
+              "calm_count": 87,
+              "calm_share": 0.11740890688259109,
+              "missing": 3,
+              "prevailing_sector": 11,
+              "prevailing_direction_deg": 247.5,
+              "prevailing_share": 0.13761467889908258,
+              "resultant_direction_deg": 209.44995923790435,
+              "resultant_speed_ms": 2.1913370376309453,
+              "mean_speed_ms": 5.013149847094801,
+              "steadiness": 0.43711780107687376,
+              "mean_direction_deg": 202.4835569192858,
+              "mean_resultant_length": 0.39363544648509885
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 4,
+              "count": 652,
+              "calm_count": 68,
+              "calm_share": 0.09444444444444444,
+              "missing": 0,
+              "prevailing_sector": 12,
+              "prevailing_direction_deg": 270.0,
+              "prevailing_share": 0.16717791411042945,
+              "resultant_direction_deg": 267.7463757084222,
+              "resultant_speed_ms": 3.3397847786656754,
+              "mean_speed_ms": 5.77776073619632,
+              "steadiness": 0.578041378166234,
+              "mean_direction_deg": 257.9867379931892,
+              "mean_resultant_length": 0.5517392165907486
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 11,
+              "count": 675,
+              "calm_count": 45,
+              "calm_share": 0.0625,
+              "missing": 0,
+              "prevailing_sector": 11,
+              "prevailing_direction_deg": 247.5,
+              "prevailing_share": 0.18074074074074073,
+              "resultant_direction_deg": 247.98811304010076,
+              "resultant_speed_ms": 1.2487967739886459,
+              "mean_speed_ms": 4.755111111111111,
+              "steadiness": 0.26262199658607843,
+              "mean_direction_deg": 245.77953595609537,
+              "mean_resultant_length": 0.41801694425487373
+            },
+            {
+              "year": null,
+              "season": null,
+              "month": 12,
+              "count": 649,
+              "calm_count": 95,
+              "calm_share": 0.12768817204301075,
+              "missing": 0,
+              "prevailing_sector": 7,
+              "prevailing_direction_deg": 157.5,
+              "prevailing_share": 0.12018489984591679,
+              "resultant_direction_deg": 157.85917080918213,
+              "resultant_speed_ms": 2.4032087756803837,
+              "mean_speed_ms": 5.547765793528505,
+              "steadiness": 0.4331849730361253,
+              "mean_direction_deg": 165.84201683833948,
+              "mean_resultant_length": 0.3947860805750776
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "6864e9d7cbb8cbf742496601a5d976c06117c11e7f8bd756dfcaea43d6879ec9"
+    },
+    {
+      "name": "ten-minutes",
+      "options": {
+        "input_file": "tests/fixtures/wind_10min.csv",
+        "sectors": 8
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2026,
+          "last_year": 2026,
+          "first_time": "2026-11-01T00:00:00Z",
+          "last_time": "2026-11-02T23:50:00Z",
+          "sectors": 8,
+          "sector_width_deg": 45.0,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 287,
+              "calm_count": 1,
+              "calm_share": 0.003472222222222222,
+              "missing": 0,
+              "prevailing_sector": 1,
+              "prevailing_direction_deg": 45.0,
+              "prevailing_share": 0.6724738675958188,
+              "resultant_direction_deg": 33.676126751679725,
+              "resultant_speed_ms": 5.096402634138878,
+              "mean_speed_ms": 5.298954703832753,
+              "steadiness": 0.961775089425209,
+              "mean_direction_deg": 36.463675887897814,
+              "mean_resultant_length": 0.9473796114712985
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "ada7c85f8ad837765496fe86f4d052455ec9b4e15ad403110ebadb504a67c9c3"
+    },
+    {
+      "name": "inline-edges",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z",
+          "2024-07-01T04:00:00Z",
+          "2024-07-01T05:00:00Z",
+          "2024-07-01T06:00:00Z",
+          "2024-07-01T07:00:00Z"
+        ],
+        "speed_ms": [
+          3.2,
+          0.3,
+          5.8,
+          7.1,
+          4.4,
+          2.0,
+          9.5,
+          6.3
+        ],
+        "direction_deg": [
+          270.0,
+          90.0,
+          255.0,
+          260.0,
+          0.0,
+          360.0,
+          11.25,
+          348.75
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T07:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 7,
+              "calm_count": 1,
+              "calm_share": 0.125,
+              "missing": 0,
+              "prevailing_sector": 0,
+              "prevailing_direction_deg": 0.0,
+              "prevailing_share": 0.42857142857142855,
+              "resultant_direction_deg": 321.63248121152697,
+              "resultant_speed_ms": 3.491480281557354,
+              "mean_speed_ms": 5.471428571428571,
+              "steadiness": 0.6381295553760178,
+              "mean_direction_deg": 320.1005238856009,
+              "mean_resultant_length": 0.657164580798698
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "c6ce934e70c1deb098430db0d91dc6dea08ce19ae95efebf6c5028b00dd2fb54"
+    },
+    {
+      "name": "left-out-year",
+      "options": {
+        "input_file": "left_out.csv",
+        "by": "year"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "year",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-06-01T00:00:00Z",
+          "last_time": "2024-06-01T02:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": 2024,
+              "season": null,
+              "month": null,
+              "count": 3,
+              "calm_count": 0,
+              "calm_share": 0.0,
+              "missing": 0,
+              "prevailing_sector": 8,
+              "prevailing_direction_deg": 180.0,
+              "prevailing_share": 0.3333333333333333,
+              "resultant_direction_deg": 203.06520862245864,
+              "resultant_speed_ms": 5.074779242542938,
+              "mean_speed_ms": 5.166666666666667,
+              "steadiness": 0.9822153372663751,
+              "mean_direction_deg": 201.65334366947602,
+              "mean_resultant_length": 0.9839875074114313
+            }
+          ],
+          "tables_left_out": [
+            2023
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "groups_left_out",
+            "details": {
+              "by": "year",
+              "tables": [
+                2023
+              ]
+            }
+          }
+        ]
+      },
+      "sha256": "13033a77d7d502b26c0ebc0975c9a7242fb3c3017b2e5e3b3cb26da0c361a941"
+    },
+    {
+      "name": "inline-calms",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z"
+        ],
+        "speed_ms": [
+          0.0,
+          0.2,
+          0.4,
+          0.1
+        ],
+        "direction_deg": [
+          0.0,
+          90.0,
+          180.0,
+          270.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T03:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 0,
+              "calm_count": 4,
+              "calm_share": 1.0,
+              "missing": 0,
+              "prevailing_sector": null,
+              "prevailing_direction_deg": null,
+              "prevailing_share": null,
+              "resultant_direction_deg": null,
+              "resultant_speed_ms": null,
+              "mean_speed_ms": null,
+              "steadiness": null,
+              "mean_direction_deg": null,
+              "mean_resultant_length": null
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "77fed46d40e32e485782038ace77ef43d348c2b5c349a522583a7fea6c299cd7"
+    },
+    {
+      "name": "error-times",
+      "options": {
+        "times": [
+          "2024-07-01T07:00:00Z",
+          "2024-07-01T06:00:00Z",
+          "2024-07-01T05:00:00Z",
+          "2024-07-01T04:00:00Z",
+          "2024-07-01T03:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T00:00:00Z"
+        ],
+        "speed_ms": [
+          3.2,
+          0.3,
+          5.8,
+          7.1,
+          4.4,
+          2.0,
+          9.5,
+          6.3
+        ],
+        "direction_deg": [
+          270.0,
+          90.0,
+          255.0,
+          260.0,
+          0.0,
+          360.0,
+          11.25,
+          348.75
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "times",
+            "reason": "times_not_increasing",
+            "index": 1,
+            "value": "2024-07-01T06:00:00Z"
+          }
+        }
+      },
+      "sha256": "f55c843d2987abd4d331c782088630dd758ae628a594783acbd91c7217ed62ce"
+    }
+  ]
+}

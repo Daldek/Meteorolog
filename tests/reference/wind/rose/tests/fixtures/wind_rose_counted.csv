@@ -1,0 +1,17 @@
+time,year,wind_speed [m/s],wind_speed_flag,wind_speed_tier,wind_direction [deg],wind_direction_flag,wind_direction_tier
+2024-01-01T00:00:00Z,2024,3.0,value,operational,0,value,operational
+2024-01-01T01:00:00Z,2024,3.0,value,operational,360,value,operational
+2024-01-01T02:00:00Z,2024,3.0,value,operational,11.24,value,operational
+2024-01-01T03:00:00Z,2024,3.0,value,operational,11.25,value,operational
+2024-01-01T04:00:00Z,2024,3.0,value,operational,348.75,value,operational
+2024-01-01T05:00:00Z,2024,3.0,value,operational,348.74,value,operational
+2024-01-01T06:00:00Z,2024,0.4,value,operational,90,value,operational
+2024-01-01T07:00:00Z,2024,0.0,value,operational,,missing,
+2024-01-01T08:00:00Z,2024,0.5,value,operational,90,value,operational
+2024-01-01T09:00:00Z,2024,1.6,value,operational,180,value,operational
+2024-01-01T10:00:00Z,2024,1.59,value,operational,180,value,operational
+2024-01-01T11:00:00Z,2024,32.7,value,operational,270,value,operational
+2024-01-01T12:00:00Z,2024,,missing,,270,value,operational
+2024-01-01T13:00:00Z,2024,5.0,value,operational,,missing,
+2024-07-01T00:00:00Z,2024,8.0,value,operational,191.25,value,operational
+2024-07-01T01:00:00Z,2024,7.99,value,operational,191.24,value,operational
