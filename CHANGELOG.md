@@ -4,15 +4,16 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-08
 
-The content of the first release, `0.1.0`: the meteorological statistics cut from
-Hydrolog `0.12.0` (`cf9e0e1`) with their git history, and the wind, on the framework
-Szkarpawa `v0.3.0` and on Statystyk `v0.2.0` (step M1 of Nogat's plan
+The first release of Meteorolog: the meteorological statistics cut from Hydrolog
+`0.12.0` (`cf9e0e1`) with their git history, and the wind, on the framework Szkarpawa
+`v0.3.0` and on Statystyk `v0.2.0` (step M1 of Nogat's plan
 `2026-12-06-computation-tools`;
 [ADR-001](docs/decisions/001-the-cut-from-hydrolog-and-the-wind.md)). On the inputs they
-share, its climate results equal Hydrolog `0.12.0`'s. A tool will depend on it by its
-tag, `meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.1.0` (Nogat REL-5.1).
+share, its climate results equal Hydrolog `0.12.0`'s. A tool depends on it by this tag,
+`meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.1.0` (Nogat REL-5.1). An
+individual release by Nogat REL-2.1, approved by the author on 2026-12-08.
 
 ### Added
 

@@ -1,7 +1,7 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-07
-**Status:** living specification of version `0.1.0` (not yet released): the
+**Status:** living specification of version `0.1.0` (tag `v0.1.0`, 2026-12-08): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind, step M1 of Nogat's
 plan
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md)
@@ -427,7 +427,7 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release (M1). Semantic versioning (REL-1.1): in 0.y a minor
-release may break the interface. A new command, option or optional result field is
-additive within a result schema's `/1` (AGI-4.1); a removed or renamed one is a new
-schema version and a minor release of 0.y.
+`0.1.0` is the first release, tagged on 2026-12-08 (M1). Semantic versioning
+(REL-1.1): in 0.y a minor release may break the interface. A new command, option or
+optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
+or renamed one is a new schema version and a minor release of 0.y.

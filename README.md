@@ -52,8 +52,8 @@ the rules of WMO-No. 1203.
 
 ## Install
 
-Python 3.12 or newer. The current release is `v0.1.0`. Meteorolog is not on PyPI; it
-depends on Szkarpawa and Statystyk by their tags
+Python 3.12 or newer. The current release is `v0.1.0` (2026-12-08). Meteorolog is not
+on PyPI; it depends on Szkarpawa and Statystyk by their tags
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0`,
 `statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0`, Nogat REL-5.1).
 
