@@ -4,7 +4,7 @@
 
 Meteorolog does not fetch measurement series, which Obserwator exports to CSV, it leaves the general statistics of a series (frequency of annual maxima, trends) to Statystyk and design precipitation to Hydrolog. The `climate` commands read a daily series by calendar years (or hydrological years, November to October); the `wind` commands an hourly or 10-minute series by calendar years in UTC, directions in degrees from which the wind blows.
 
-Interfaces: Python (<!-- meteorolog:python_example -->), the CLI (`meteorolog <group> <verb> --option value --json`), the MCP server (`meteorolog mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`meteorolog server`, `POST /api/v1/<group>/<verb>`). Install with `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.0"`; the extras are `mcp`, `server` and `all`.
+Interfaces: Python (<!-- meteorolog:python_example -->), the CLI (`meteorolog <group> <verb> --option value --json`), the MCP server (`meteorolog mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`meteorolog server`, `POST /api/v1/<group>/<verb>`). Install with `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`; the extras are `mcp`, `server` and `all`.
 
 Work in four steps: discover (`meteorolog commands list`, `meteorolog commands schema --command NAME`), check (`--check` for commands that write a file), run, read (`result`, `notices`). A result is a `meteorolog-result/1` envelope with the command's `computation_version`; an error is a `meteorolog-error/1` document whose `code` is one of: <!-- meteorolog:error_codes -->.
 

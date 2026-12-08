@@ -14,7 +14,7 @@ Use it on numbers or local CSV/JSON files; it computes offline, with no network 
 
 ## Install
 
-Python >= 3.12: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
