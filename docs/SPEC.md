@@ -1,16 +1,16 @@
 # Meteorolog — specification
 
-**Date:** 2026-12-07
-**Status:** living specification of version `0.1.0` (tag `v0.1.0`, 2026-12-08): the
+**Date:** 2026-12-08
+**Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind, step M1 of Nogat's
 plan
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md)
 (with its design W1); decisions: [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.3.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.2.0` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.2.1` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
@@ -427,7 +427,8 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release, tagged on 2026-12-08 (M1). Semantic versioning
+`0.1.0` is the first release, tagged on 2026-12-08 (M1); `0.1.1` (2026-12-08) only
+re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y.

@@ -3,8 +3,8 @@
 Meteorolog computes the climatology of a station (precipitation, spells, SPI, air
 temperature, snow cover, the hydrothermal coefficient; group `climate`) and its wind
 (the rose with its SVG, speed and direction statistics; group `wind`). Profile `tool`
-(DEV-1.1), on the framework Szkarpawa (pinned by its tag `v0.3.0`) and on Statystyk
-(pinned by its tag `v0.2.0`): Meteorolog declares `meteorolog.tool.TOOL` and Szkarpawa
+(DEV-1.1), on the framework Szkarpawa (pinned by its tag `v0.4.0`) and on Statystyk
+(pinned by its tag `v0.2.1`): Meteorolog declares `meteorolog.tool.TOOL` and Szkarpawa
 makes its Python API, CLI (`meteorolog`), MCP server (`meteorolog mcp`), REST server
 (`meteorolog server`) and agent guides. It computes offline and keeps no store. It was
 cut from Hydrolog `0.12.0` with its git history (ADR-001). User documentation:
