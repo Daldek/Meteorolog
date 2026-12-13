@@ -1,6 +1,6 @@
 # Meteorolog — specification
 
-**Date:** 2026-12-08
+**Date:** 2026-12-13
 **Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind, step M1 of Nogat's
 plan
@@ -59,7 +59,7 @@ Meteorolog is not:
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`meteorolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (steps O1, O3) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
+| Obserwator (steps O1, O3, planned) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
 | Hydrolog (step H1) | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
 | A web client, Latarnik | REST (`meteorolog server`) |
 
@@ -398,9 +398,8 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
   floats are compared within 1e-12 relative, or 1e-6 for a case flagged `iterative`
   (the Weibull fit of `wind speed`), which writes no file. The corpus is recorded and
   checked on Linux (ECO-097), on OpenBLAS's Haswell kernels on one thread on x86-64. A
-  dependency update whose only differences are floating values within a relative
-  1e-12 is re-recorded without a bump, in a commit that names the dependency and the
-  largest difference.
+  dependency update whose cases all hold may be recorded again without a bump, in a
+  commit that names the dependency.
 
 ## 8. Settings
 
