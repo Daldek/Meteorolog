@@ -48,7 +48,7 @@ Meteorolog is not:
   duration curves are Statystyk's (`statystyk series frequency` on the maxima of
   `climate precipitation`);
 - a hydrological tool: design precipitation (design storms, hyetographs) and
-  everything about runoff stay in Hydrolog (plan question 5, ADR-001);
+  everything about runoff stay in Hydrolog (plan question 5, [ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md));
 - a store: it writes no file but the one named by `--output` of `wind rose`,
   `commands guide` and `commands batch`, and keeps no cache;
 - a GUI: people use Obserwator's, which draws the rose from stored results (O3).
@@ -297,7 +297,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   the bounds at or below `calm_ms` are dropped and `calm_ms` is the first; a speed
   below `calm_ms` is a calm, whatever its direction; shares are fractions of all
   observations counted, calms included. The
-  counting is Statystyk's `statystyk.directions.rose` (ADR-001). With `output` the
+  counting is Statystyk's `statystyk.directions.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
@@ -329,7 +329,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   mean speed; Berkovic, 2018) and the unit-vector mean direction with its mean
   resultant length.
 - **Rules:** the resultant vector is Statystyk's `statystyk.directions.mean_vector`,
-  its Tier A formula `resultant_vector` (ADR-001); directions are where the wind blows
+  its Tier A formula `resultant_vector` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)); directions are where the wind blows
   from, and so are the resultant's.
 - **Notices:** `groups_left_out`.
 
@@ -380,7 +380,7 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
   of the SPI; the Weibull fit) is declared once by its `FormulaSpec` in the `SPECS` of
   its module, each Tier B formula (a calendar, a run, the missing-day rules) by its
   `TierBSpec` in `TIER_B`; `_formulas.FORMULA_MODULES` lists the modules (CMP-2.4).
-  `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from them
+  [`docs/FORMULAS.md`](FORMULAS.md) and `formulas/<name>.toml` are generated from them
   (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the version
   of each spec a run used (ADR-0050, ADR-0059 of Hydrolog).
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
