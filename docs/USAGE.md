@@ -509,6 +509,7 @@ The operation ids and result schemas of the other commands follow the same patte
 
 ## Installation options
 
+Meteorolog is not on PyPI; install it from its tag.
 The tagged release is `v0.1.1` (Python 3.12 or newer). For a Python project use
 `uv add "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`;
 for the CLI with MCP and REST dependencies use

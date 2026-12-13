@@ -1,41 +1,43 @@
 # Meteorolog: the climatology of a station and its wind
 
-Meteorolog analyses precipitation, temperature, snow, dry and wet spells and the SPI
-of a station, as well as wind speed and direction. Engineers and researchers can use
-its CLI or Python library with daily and sub-daily measurements in local files.
+## What it is
 
-## Install
+Meteorolog computes the climate of a station from its daily measurements:
+precipitation, air temperature, snow cover, dry and wet spells, the SPI and the
+hydrothermal coefficient. From sub-daily measurements it computes wind speed and
+direction statistics and draws the wind rose as SVG. It reads local files and
+downloads nothing. Engineers and researchers use it through its CLI, its Python
+library or its MCP and REST servers.
 
-1. Install Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install the tagged release (not on PyPI):
+## Installation
 
-   ```sh
-   uv tool install "git+https://github.com/Daldek/Meteorolog.git@v0.1.1"
-   ```
+Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-3. Check the installed tool:
-
-   ```sh
-   meteorolog --version
-   meteorolog commands list
-   ```
-
-For the Python library or optional MCP/REST servers, see the [usage guide](docs/USAGE.md).
+```sh
+uv tool install "git+https://github.com/Daldek/Meteorolog.git@v0.1.1"
+meteorolog --version
+```
 
 ## First use
 
-```sh
-meteorolog commands schema --command "climate precipitation"
-meteorolog climate precipitation --index sums --input-file /data/meteo_daily.csv --json
-meteorolog wind rose --input-file /data/wind_hourly.csv --by season --output /data/wind_rose.svg --json
-```
+1. List the commands: `meteorolog commands list`.
+2. See the options of one command: `meteorolog commands schema --command "climate precipitation"`.
+3. Compute the precipitation sums of your own daily station export:
 
-Replace the example paths with your daily and sub-daily station exports. The [usage guide](docs/USAGE.md)
-explains file formats, wind drawings and the other analyses.
+   ```sh
+   meteorolog climate precipitation --index sums --input-file meteo_daily.csv --json
+   ```
+
+4. Draw the wind rose of your own sub-daily wind export by season:
+
+   ```sh
+   meteorolog wind rose --input-file wind_hourly.csv --by season --output wind_rose.svg --json
+   ```
 
 ## More
 
-- [Usage guide](docs/USAGE.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)
-- [Specification](docs/SPEC.md) · [Decisions](docs/DECISIONS.md) · [Formulas](docs/FORMULAS.md)
+- [Usage guide](docs/USAGE.md)
+- [Changelog](CHANGELOG.md)
+- [Licence](LICENSE)
 
-Author: Piotr de Bever ([Daldek](https://github.com/Daldek)).
+MIT licence · Author: Piotr de Bever ([Daldek](https://github.com/Daldek))
