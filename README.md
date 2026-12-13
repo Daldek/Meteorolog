@@ -36,8 +36,8 @@ meteorolog --version
 
 ## More
 
-- [Usage guide](docs/USAGE.md)
-- [Changelog](CHANGELOG.md)
-- [Licence](LICENSE)
+- [Usage guide](https://github.com/Daldek/Meteorolog/blob/main/docs/USAGE.md)
+- [Changelog](https://github.com/Daldek/Meteorolog/blob/main/CHANGELOG.md)
+- [Licence](https://github.com/Daldek/Meteorolog/blob/main/LICENSE)
 
 MIT licence · Author: Piotr de Bever ([Daldek](https://github.com/Daldek))
