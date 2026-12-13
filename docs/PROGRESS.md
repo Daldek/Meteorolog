@@ -22,10 +22,10 @@ the command names follow the precedent of the plan's question 4
 | Six `climate` commands | done | `climate precipitation`, `spells`, `spi`, `temperature`, `snow`, `hydrothermal`, `computation_version` 1 each |
 | Three `wind` commands (W1) | done | `wind rose` (with its SVG), `wind speed` (with `meteorolog.weibull`), `wind direction`, `computation_version` 1 each; fixtures: a synthetic hourly series, two days of ČHMÚ's 10-minute data (CC BY 4.0), a hand-counted rose |
 | Reference corpus (C2) | done | `tests/reference/<group>/<verb>.json`, 89 cases (the catalog examples and branch cases), recorded on Linux on the Haswell kernels; the 9 `wind speed` cases that fit Weibull flagged `iterative` |
-| Equality with Hydrolog `0.12.0` | done | the 20 catalog examples of Hydrolog's `meteo` commands and 32 branch cases, run by both programs: 52 of 52 equal (ADR-001) |
+| Equality with Hydrolog `0.12.0` | done | the 20 catalog examples of Hydrolog's `meteo` commands and 32 branch cases, run by both programs: 52 of 52 equal ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)) |
 | Tests | done | 1,787 passed, coverage 95.85 %; Hydrolog's tests of the moved code adapted; the wind's unit tests; the contract tests (catalog, guides, formulas, result schemas, doctests, corpus) |
-| Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, the nine result schemas, each from its generator |
-| Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001 and the inherited records), CHANGELOG, CLAUDE, the guide's texts and templates |
+| Generated files | done | `AGENTS.md`, `llms.txt`, [`docs/FORMULAS.md`](FORMULAS.md), `formulas/*.toml`, the nine result schemas, each from its generator |
+| Docs | done | README, [SPEC](SPEC.md), [USAGE](USAGE.md), [DECISIONS](DECISIONS.md) ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md) and the inherited records), CHANGELOG, CLAUDE, the guide's texts and templates |
 | Gate and CI | done | 0.1.1: `scripts/gate.sh` green as a user unit on `hotfix/szkarpawa-0.4.0` (Szkarpawa `v0.4.0`, Statystyk `v0.2.1`: 1,787 passed, 95.85 %, as 0.1.0); 0.1.0: green as a user unit on the release branch (Python 3.15: 1,787 passed, 95.85 %); CI on Ubuntu, macOS and Windows, green on `develop` `6f2b617` |
 
 ## Next
