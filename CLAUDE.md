@@ -64,7 +64,7 @@ uv run meteorolog commands guide --format llms --output llms.txt --force
 ```
 
 Record the corpus only for a new command or a raised version (or a dependency update
-within the relative 1e-12, named in the commit), and on Linux: the check runs there
+whose cases all hold, named in the commit), and on Linux: the check runs there
 only (ECO-097), and on x86-64 every run takes OpenBLAS's Haswell kernels on one thread
 (`tests/__init__.py`). A case whose run enters an iterative solver (the Weibull fit of
 `wind speed`) carries `"iterative": "<the solver>"` and is compared within 1e-6; it
@@ -119,8 +119,10 @@ Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosy
 (Meteorolog). Depends on Szkarpawa and Statystyk (tags). Inputs come from Obserwator
 (daily and sub-daily CSV exports) and Archiwista (`hydrolog-series/1`,
 `nogat-handoff/1`). Consumers: Hydrolog (its aliases `hydrolog meteo <verb>` through
-`0.14.x`, step H1), Obserwator (its registry, O1; the wind rose on the meteorological
-stations' cards, O3), Retman and Latarnik (R1).
+`0.14.x`, removed in `0.15.0` with its dependency on Meteorolog, step H1; Hydrolog
+`0.14.2` pins `v0.1.1`). Planned: Obserwator (its registry, O1; the wind rose on the
+meteorological stations' cards, O3), Retman and Latarnik (R1). Meteorolog `v0.1.1` is
+a member of Nogat's release set `v0.9.0`, which installs it with Hydrolog.
 
 ## Deviations
 
