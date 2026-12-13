@@ -478,7 +478,7 @@ directory (`forbidden` otherwise), and `wind rose` writes its SVG only with
 `/api/v1/<group>/<verb>`, `GET /api/v1/server` and `GET /api/v1/openapi.json`; it takes
 no path, so give `dates` with the daily values or `times` with the wind's values, and
 `commands batch` and `config show` need `METEOROLOG_API_KEY` in the header `X-API-Key`.
-The client configurations are in the [README](../README.md#mcp-server).
+MCP client configurations are [below](#mcp-server).
 
 ## Hydrolog's names
 
@@ -506,3 +506,142 @@ no alias (Hydrolog maps `hydrolog meteo <verb>` to these commands through `0.14.
 The operation ids and result schemas of the other commands follow the same pattern:
 `hydrolog_meteo_<verb>` → `meteorolog_climate_<verb>`, `hydrolog-meteo-<verb>/1` →
 `meteorolog-climate-<verb>/1`.
+
+## Installation options
+
+The tagged release is `v0.1.1` (Python 3.12 or newer). For a Python project use
+`uv add "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`;
+for the CLI with MCP and REST dependencies use
+`uv tool install "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`.
+With pip: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`.
+The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
+(both); the ordinary install runs every analysis without them.
+
+## For AI agents
+
+- [llms.txt](../llms.txt) and [AGENTS.md](../AGENTS.md) state the scope, the workflow, the
+  error codes and typical flows (precipitation normals and the SPI from an Obserwator
+  daily export, a wind rose and the wind's speed from its hourly export); both are
+  generated from the command catalog. `meteorolog commands guide --format agents` (or
+  `llms`) prints them; `--format agents-md-block --inject AGENTS.md` puts a compact
+  block into another repository's AGENTS.md.
+- The catalog is served by the tool: `meteorolog commands list` and
+  `meteorolog commands schema --command "climate precipitation"`; in MCP the tools
+  `meteorolog_commands_list` and `meteorolog_commands_schema`; `--schema` after any
+  command prints its description instead of running it.
+- Work in four steps: discover, check, run, read. A result is a `meteorolog-result/1`
+  envelope, an error a `meteorolog-error/1` document. `wind rose` writes its SVG only
+  with `--output`, `commands guide` and `commands batch` theirs with `--output`;
+  `--check` returns the plan and an existing file is replaced only with `--force`.
+
+## MCP server
+
+`meteorolog mcp` (extra `mcp`) serves the catalog over stdio: one tool per command,
+named by its `operation_id`, with its input schema and the envelope as output. Replace
+`/path/to/data` with the directory that holds your input files.
+
+Claude Code:
+
+```sh
+claude mcp add meteorolog -- uvx --from "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1" meteorolog mcp --allow-dir /path/to/data
+```
+
+Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
+`"type": "stdio"`):
+
+```json
+{
+  "mcpServers": {
+    "meteorolog": {
+      "command": "uvx",
+      "args": [
+        "--from", "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1",
+        "meteorolog", "mcp", "--allow-dir", "/path/to/data"
+      ]
+    }
+  }
+}
+```
+
+- `--allow-dir DIR` (repeatable): the only directories in which tools read and write
+  files; without it every path option is refused (`forbidden`), while values given
+  inline still work.
+- `--allow-writes`: lets `wind rose` (its SVG), `commands guide` and `commands batch`
+  write inside the allowed directories; without it they run as `check` and return the
+  plan.
+- `--tools FAMILIES`: comma-separated families, a command group (`climate`, `wind`,
+  `config`, `commands`) or `core` (`commands list`, `commands schema`).
+
+## REST server
+
+`meteorolog server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8070`
+(`--host`, `--port`): each command at `/api/v1/<group>/<verb>` (`POST` with the
+options as a JSON object for the analyses) answering the `meteorolog-result/1`
+envelope, errors as `application/problem+json`, `GET /api/v1/server`
+(`nogat-server/1`), `GET /api/v1/openapi.json` and the jobs of `commands batch` at
+`POST /api/v1/jobs` (`nogat-job/1`). The server takes no file path: the data come in
+the request (`dates` with the daily values, or `times` with the wind's values), and
+`wind rose` returns its table without the SVG. `commands batch` and `config show` need
+the key `METEOROLOG_API_KEY` in the header `X-API-Key`.
+
+```bash
+curl -s -X POST http://127.0.0.1:8070/api/v1/climate/spells -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04"], "precipitation_mm": [0, 0.4, 12.5, 0]}'
+```
+
+## Errors and exit codes
+
+An error exits with a registry code and, with `--json`, ends stderr with a
+`meteorolog-error/1` JSON line (`code`, `title`, `message`, `hint`, `details`,
+`exit_code`); Python raises `meteorolog.SzkarpawaError` subclasses with the same
+`code`, `details` and `hint`, MCP returns the document in an `isError` result and REST
+in a problem document. The shared registry:
+[ERROR_REGISTRY.md](https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md).
+
+| Code | Exit | Typical cause |
+|---|---|---|
+| `validation_error` | 2 | missing, unknown or out-of-range option |
+| `not_found` | 3 | unknown command or missing input file |
+| `conflict` | 4 | the SVG of `wind rose` or the output of `commands guide` or `commands batch` exists |
+| `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
+| `data_error` | 7 | malformed CSV or JSON, a missing column |
+| `forbidden` | 12 | a path outside `--allow-dir` |
+| `calculation_error` | 13 | valid input without a result (fewer than 100 wet days for `climate precipitation --index heavy`) |
+
+Also `internal_error` (1), `io_error` (9), `cancelled` (130) and `terminated` (143).
+
+```python
+import json
+
+import meteorolog
+
+try:
+    meteorolog.run_command("climate spi", dates=["2024-07-01"], precipitation_mm=[0.0], scales_months=[60])
+except meteorolog.SzkarpawaError as error:
+    print(json.dumps({"code": error.code, "exit_code": error.exit_code, "details": error.details}))
+```
+
+```json output
+{"code": "validation_error", "exit_code": 2, "details": {"option": "scales_months", "reason": "maximum", "index": 0, "maximum": 48, "value": 60.0}}
+```
+
+## Data and settings
+
+Meteorolog downloads nothing, needs no account and keeps no store or cache. Input is
+numbers or local files: CSV (comma or semicolon) and JSON tables, Obserwator's daily
+and sub-daily exports unchanged, and `hydrolog-series/1` alone or in Archiwista's
+`nogat-handoff/1`. The data keep the licence of their source; the providers' lines of
+an input (its attribution columns, a hand-off's `attribution` and `terms_notice`, or
+the option `attribution`) are carried into the envelope, to pass on with the result,
+and `wind rose` prints them under its drawing. A command writes only the file named by
+`--output`.
+
+Settings (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`,
+`request_window`) come from, in order: the command-line option, `METEOROLOG_<KEY>`,
+`NOGAT_<KEY>`, `nogat.toml` (section `[meteorolog]`, then `[nogat]`) in the user config
+directory or at `NOGAT_CONFIG`, then the default. The variables: `METEOROLOG_LANG`,
+`METEOROLOG_LOG_LEVEL`, `METEOROLOG_DATA_DIR`, `METEOROLOG_STATE_DIR`,
+`METEOROLOG_REQUEST_LIMIT`, `METEOROLOG_REQUEST_WINDOW` (each before its
+`NOGAT_<KEY>`), `NOGAT_CONFIG`, and the server's key `METEOROLOG_API_KEY` or
+`METEOROLOG_API_KEY_FILE`; [.env.example](../.env.example) describes each.
+`meteorolog config show` prints every setting with its source.
+
