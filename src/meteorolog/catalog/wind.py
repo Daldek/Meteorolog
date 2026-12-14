@@ -1,6 +1,6 @@
 """Group ``wind``: the rose, the speed and the direction of a station's wind.
 
-A sub-daily wind series (hourly or ten-minute; Nogat's plan, W1) is summed up per
+A sub-daily wind series (hourly or ten-minute) is summed up per
 table: the period, each calendar year, each season or each calendar month (``by``).
 The operations are in :mod:`meteorolog.operations.wind`, the statistics in
 :mod:`meteorolog.wind`.

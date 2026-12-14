@@ -2,8 +2,8 @@
 
 Precipitation (sums and normals, maxima, days, intensity, heavy precipitation,
 seasonality), dry and wet spells, the standardized precipitation index, air
-temperature, snow cover and Sielianinov's hydrothermal coefficient (plan 2026-11-13,
-D12). The operations are in :mod:`meteorolog.operations.climate`.
+temperature, snow cover and Sielianinov's hydrothermal coefficient. The operations are
+in :mod:`meteorolog.operations.climate`.
 """
 
 from __future__ import annotations

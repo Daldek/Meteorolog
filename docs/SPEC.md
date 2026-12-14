@@ -2,10 +2,8 @@
 
 **Date:** 2026-12-13
 **Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
-meteorological statistics cut from Hydrolog `0.12.0` and the wind, step M1 of Nogat's
-plan
-[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md)
-(with its design W1); decisions: [DECISIONS.md](DECISIONS.md); usage:
+meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
+[DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
 **Dependencies:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
@@ -26,7 +24,7 @@ Meteorolog's record, „ADR-00NN” (four digits) Hydrolog's, inherited; „CMP-
 Hydrolog `0.12.0` held the meteorological statistics of a station (precipitation,
 spells, SPI, air temperature, snow cover, the hydrothermal coefficient) beside its
 hydrology. Obserwator calls them for the meteorological stations it stores, and the
-author asked for the wind: its rose drawn as a picture, the statistics of its speed and
+wind was missing: its rose drawn as a picture, the statistics of its speed and
 direction. Nogat ECO-105 makes the meteorology a tool of its own that uses Statystyk's
 general statistics and no domain tool.
 
@@ -48,10 +46,10 @@ Meteorolog is not:
   duration curves are Statystyk's (`statystyk series frequency` on the maxima of
   `climate precipitation`);
 - a hydrological tool: design precipitation (design storms, hyetographs) and
-  everything about runoff stay in Hydrolog (plan question 5, [ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md));
+  everything about runoff stay in Hydrolog ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md));
 - a store: it writes no file but the one named by `--output` of `wind rose`,
   `commands guide` and `commands batch`, and keeps no cache;
-- a GUI: people use Obserwator's, which draws the rose from stored results (O3).
+- a GUI: people use Obserwator's, which draws the rose from stored results (planned).
 
 ### 1.4 Users and modes
 
@@ -59,8 +57,8 @@ Meteorolog is not:
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`meteorolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (steps O1, O3, planned) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
-| Hydrolog (step H1) | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
+| Obserwator (planned) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
+| Hydrolog | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
 | A web client, Latarnik | REST (`meteorolog server`) |
 
 ## 2. Glossary
@@ -426,7 +424,7 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release, tagged on 2026-12-08 (M1); `0.1.1` (2026-12-08) only
+`0.1.0` is the first release, tagged on 2026-12-08; `0.1.1` (2026-12-08) only
 re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed

@@ -4,8 +4,7 @@ Precipitation (sums and normals, maxima, days, intensity, heavy precipitation,
 seasonality), dry and wet spells, the standardized precipitation index with the
 relative precipitation, air temperature (means and normals, characteristic days,
 degree days, the daily range), snow cover and Sielianinov's hydrothermal coefficient
-of a daily series (Nogat's plan, M1 to M14 without M3, M12 and M13; plan 2026-11-13,
-D12). The computations are in the statistics modules of Meteorolog
+of a daily series. The computations are in the statistics modules of Meteorolog
 (:mod:`meteorolog.precipitation`, :mod:`meteorolog.spi`...).
 
 A series comes from Obserwator's daily export of a meteorological station
@@ -22,7 +21,7 @@ Years are calendar years by default and hydrological years (November - October, 
 after the year in which they end) with ``year_type`` ``hydrological``; ``first_year``
 and ``last_year`` choose the years of that kind (by default the whole record), and a
 result that describes the period carries the notice ``short_reference_period`` when
-it has fewer than 30 years with a value (plan 2026-11-13, D1). The normals, the
+it has fewer than 30 years with a value. The normals, the
 percentiles of the wet days and the SPI's fits come from the reference period
 ``reference_first_year`` to ``reference_last_year`` (by default the analysed years;
 WMO-No. 1203, 2017), which has its own notice when it is another period of fewer than

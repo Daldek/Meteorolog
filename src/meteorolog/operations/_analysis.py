@@ -29,8 +29,7 @@ __all__ = [
 
 MIN_REFERENCE_YEARS = 30
 """Recommended shortest reference period [years]: a climatological standard normal
-(WMO-No. 1203, 2017) and the author's minimum for characteristic values (plan
-2026-11-13, D1)."""
+(WMO-No. 1203, 2017) and the minimum for characteristic values."""
 
 
 def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:

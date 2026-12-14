@@ -27,7 +27,7 @@ Missing data follow the WMO Guidelines on the Calculation of Climate Normals
 An annual value needs all twelve monthly values; annual extremes of daily values,
 spells and percentile sums need every day of the year.
 
-A period keeps the days of its own years only (plan 2026-11-13, D1): the analysed
+A period keeps the days of its own years only: the analysed
 years (:func:`period_days`) and the reference period of the baselines
 (:func:`reference_period`; by default the analysed years) each lie on a grid of
 their own. The normals that serve as the benchmark of anomalies (WMO-No. 1203,
@@ -342,7 +342,7 @@ def check_daily(dates: NDArray[np.datetime64], *arrays: NDArray[np.float64]) -> 
         raise InvalidParameterError("dates must be strictly increasing")
 
 
-# --- the analysed years and the reference period (plan 2026-11-13, D1) ---------------
+# --- the analysed years and the reference period --------------------------------------
 
 
 def in_years(
@@ -1047,7 +1047,7 @@ def precipitation_periods(
 ) -> PrecipitationPeriods:
     """Check a daily precipitation series and lay its two periods on their years.
 
-    Each period keeps the days of its own years only (plan 2026-11-13, D1).
+    Each period keeps the days of its own years only.
 
     Raises
     ------

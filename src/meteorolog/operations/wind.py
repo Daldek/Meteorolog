@@ -1,6 +1,6 @@
 """Operations of the group ``wind``: the rose, the speed and the direction of the wind.
 
-A sub-daily wind series (hourly or ten-minute; Nogat's plan, W1) comes from
+A sub-daily wind series (hourly or ten-minute) comes from
 Obserwator's export of a station (``obserwator series export``: ``time`` in UTC,
 ``wind_speed [m/s]``, ``wind_direction [deg]`` and, in some files, ``wind_gust
 [m/s]``), each variable from its column (``speed_column`` and the like, by default the

@@ -123,7 +123,7 @@ BEAUFORT_BOUNDS_MS: Final[tuple[float, ...]] = (
 )  # fmt: skip
 """The lower bounds of the Beaufort forces 0 to 12 [m/s] (WMO-No. 8, Table 5.1)."""
 DEFAULT_CALM_MS: Final = 0.5
-"""A speed below it is a calm [m/s] (Nogat's plan W1; Berkovic, 2018)."""
+"""A speed below it is a calm [m/s] (Berkovic, 2018)."""
 SECTOR_CHOICES: Final[tuple[int, ...]] = (8, 16, 36)
 """The numbers of direction sectors a rose may have."""
 DEFAULT_SECTORS: Final = 16

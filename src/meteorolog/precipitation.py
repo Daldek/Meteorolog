@@ -5,7 +5,7 @@ hydrological years November - October), each a function of this module:
 
 * :func:`precipitation_sums` -- sums of the months, half-years (XI-IV, V-X), seasons
   (DJF, MAM, JJA, SON) and years, the normals of the period and the sums in % of
-  them (M1 of Nogat's plan);
+  them (M1);
 * :func:`precipitation_maxima` -- the largest daily sum of each year and month and the
   largest sums of n consecutive days, with their dates (M2);
 * :func:`precipitation_days` -- days with P at or above thresholds, per month and year
@@ -206,7 +206,7 @@ PRECIPITATION_INDICES: tuple[str, ...] = (
 )
 """The indices of ``climate precipitation``, one function of this module each."""
 DEFAULT_DURATIONS_DAYS: tuple[int, ...] = (2, 3, 5, 10)
-"""Durations [days] of the largest multi-day sums (Nogat's plan, M2; Rx5day of the
+"""Durations [days] of the largest multi-day sums (M2; Rx5day of the
 ETCCDI for 5)."""
 DEFAULT_THRESHOLDS_MM: tuple[float, ...] = (0.1, 1.0, 10.0, 20.0)
 """Thresholds [mm] of the days with precipitation: a day with precipitation (0.1 mm),
