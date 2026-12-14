@@ -2,14 +2,10 @@
 
 - Status: accepted
 - Date: 2026-12-07
-- Deciders: the names by the precedent of the plan's question 4 (Fable, under the
-  author's delegation, 2026-12-07); the plan approved by Fable on 2026-12-06; the
-  wind (design W1) requested by the author on 2026-12-07
-- Builds on: Nogat's plan
-  [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md),
-  step M1, its design W (W1) and its questions 4 and 5; Nogat ECO-105 (the family of
-  computation tools), ECO-106 (the framework Szkarpawa), ECO-107 (computation versions,
-  CMP-2.9) and ECO-108 (Hydrolog's aliases through `0.14.x`); Statystyk's
+- Deciders: the maintainer
+- Builds on: Nogat ECO-105 (the family of computation tools), ECO-106 (the framework
+  Szkarpawa), ECO-107 (computation versions, CMP-2.9) and ECO-108 (Hydrolog's aliases
+  through `0.14.x`); Statystyk's
   [ADR-001](https://github.com/Daldek/Statystyk/blob/main/docs/decisions/001-the-cut-from-hydrolog.md)
 
 ## Context
@@ -21,17 +17,16 @@ ADR-0059) and their modules `hydrolog.statistics.meteo_*` and `_climate`. No
 hydrological package imported them. Obserwator's registry calls `hydrolog meteo …`
 for the meteorological stations it stores.
 
-The plan makes them a tool of their own, Meteorolog, on the framework Szkarpawa
-(ECO-106) and on Statystyk, the general statistics cut from Hydrolog in step S1
-(ECO-105): dependencies go one way, Meteorolog uses Statystyk and no domain tool. Step
-M1 is Meteorolog `0.1.0`: the meteorological statistics cut from Hydrolog `0.12.0` with
-their git history, each command with an integer `computation_version` guarded by a
-reference corpus (C1, C2; ECO-107), and the wind (W1), which the author asked for on
-2026-12-07 as required content of `0.1.0`: the wind rose drawn as a picture, the
-statistics of the wind's speed and of its direction. Its check: on the inputs it shares
-with Hydrolog, each moved command's result equals Hydrolog `0.12.0`'s; the rose equals a
-hand-counted fixture (sectors, classes, calms); the speeds of a known Weibull sample
-give its parameters within tolerance.
+They form a tool of their own, Meteorolog, on the framework Szkarpawa (ECO-106) and on
+Statystyk, the general statistics cut from Hydrolog (ECO-105): dependencies go one
+way, Meteorolog uses Statystyk and no domain tool. Meteorolog `0.1.0` is the
+meteorological statistics cut from Hydrolog `0.12.0` with their git history, each
+command with an integer `computation_version` guarded by a reference corpus
+(ECO-107), and the wind, required content of `0.1.0` (decided 2026-12-07): the wind
+rose drawn as a picture, the statistics of the wind's speed and of its direction. Its
+check: on the inputs it shares with Hydrolog, each moved command's result equals
+Hydrolog `0.12.0`'s; the rose equals a hand-counted fixture (sectors, classes, calms);
+the speeds of a known Weibull sample give its parameters within tolerance.
 
 ## Decision
 
@@ -55,10 +50,11 @@ give its parameters within tolerance.
 3. **What stayed in Hydrolog.** Design precipitation (`precipitation/`, the design
    storms and hyetographs): it is the input of the design hydrograph, Hydrograf and
    Hydraulik import it, and Meteorolog describes a station's climate, not a design
-   storm; a dependency Meteorolog → Hydrolog is not opened (question 5). The flow
+   storm; a dependency Meteorolog → Hydrolog is not opened. The flow
    regime and everything outside the meteorological statistics stay too.
-4. **Names: the group `climate`, by question 4's precedent.** Question 4 gave Statystyk
-   one real group with the verbs Hydrolog already used (`stats` became `series`). The
+4. **Names: the group `climate`, by Statystyk's precedent.** Statystyk has one real
+   group with the verbs Hydrolog already used (`stats` became `series`; its ADR-001,
+   decision 4). The
    verbs of the `meteo` commands were already neutral and stay; the group becomes
    `climate`, which names what the commands describe, a station's climate:
 
@@ -73,11 +69,11 @@ give its parameters within tolerance.
 
    The route is `/api/v1/<group>/<verb>`, the corpus file
    `tests/reference/<group>/<verb>.json`.
-5. **No aliases in Meteorolog.** A new tool has no past. The aliases live in Hydrolog
-   (its step H1): `hydrolog meteo <verb>` dispatches to Meteorolog through `0.14.x` with
+5. **No aliases in Meteorolog.** A new tool has no past. The aliases live in Hydrolog:
+   `hydrolog meteo <verb>` dispatches to Meteorolog through `0.14.x` with
    the notice `deprecated`, and `0.15.0` removes them and with them Hydrolog's
    dependency on Meteorolog (ECO-108).
-6. **The group `wind` (W1).** Three commands, each over an hourly or 10-minute series:
+6. **The group `wind`.** Three commands, each over an hourly or 10-minute series:
    inline `times` (ISO 8601 instants; `Z`, an offset or no zone, which is UTC; strictly
    increasing) with `speed_ms` [m/s], `direction_deg` [°] (`wind rose`, `wind
    direction`) and `gust_ms` [m/s] (`wind speed`, which reads no direction), or
@@ -154,7 +150,7 @@ give its parameters within tolerance.
    Weibull fit of `wind speed`, carries `"iterative": "<the solver>"` and is compared
    within 1e-6 instead of 1e-12 (Szkarpawa `0.3.0`); such a case writes no file.
 9. **`computation_version` 1 for every command.** A moved command keeps its version
-   (C1) and none was published before; the new commands start at 1. The corpus records
+   and none was published before; the new commands start at 1. The corpus records
    each command at 1.
 
 ## Consequences
@@ -166,15 +162,15 @@ give its parameters within tolerance.
   periods, reference periods, inline and file inputs, refusals) ran with both
   programs, and all 52 canonical forms (result, notices, errors) and providers' lines
   were equal. The corpus and the oracles kept from Hydrolog guard them from then on.
-- Consumers move by name: Obserwator's registry (O1) calls `meteorolog climate …` and
-  reads `meteorolog-climate-*/1`, and draws the wind rose on the meteorological
-  stations' cards (O3); until then Hydrolog's aliases answer the old names.
+- Consumers move by name: Obserwator's registry calls `meteorolog climate …` and
+  reads `meteorolog-climate-*/1`, and is to draw the wind rose on the meteorological
+  stations' cards; until then Hydrolog's aliases answer the old names.
 - The code, tests and docs keep four-digit references to Hydrolog's records
   (`ADR-0059`), listed in [DECISIONS.md](../DECISIONS.md); Meteorolog's own records
   have three digits.
 - The wind needs a sub-daily series with directions: Obserwator captures ČHMÚ's
   10-minute data and Gdańskie Wody's hourly meteorology, IMGW-PIB's hourly synop terms
-  come with Obserwator's step O-w; IMGW-PIB's daily synop has speed only, so no rose
+  are planned in Obserwator; IMGW-PIB's daily synop has speed only, so no rose
   can be drawn from it. The fixture `tests/fixtures/wind_10min.csv` is two days of
   ČHMÚ's open data of Milešovka (CC BY 4.0) in Obserwator's export layout.
 - A change of Statystyk's `rose` or `resultant_vector` that changes a result raises the
@@ -186,7 +182,7 @@ give its parameters within tolerance.
   but repeats the tool's name in every command and names no subject of its own.
 - **Aliases of Hydrolog's names in Meteorolog**: a new tool has no past; one alias
   layer, Hydrolog's, is enough and ends with `0.15.0`.
-- **Design precipitation in Meteorolog** (question 5): it would open a dependency
+- **Design precipitation in Meteorolog**: it would open a dependency
   Meteorolog → Hydrolog or move the design hydrograph's input out of Hydrolog.
 - **The rose counted in Meteorolog**: Oceanolog would count the same sectors and
   classes again for currents and waves, with its own edge rules.

@@ -98,20 +98,22 @@ scripts/  gate.sh, check-commits.sh, generate_formulas.py, generate_result_schem
 
 | For | Read |
 |---|---|
-| Current state, next steps | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | What each command computes | [docs/SPEC.md](docs/SPEC.md) |
 | Using it | [docs/USAGE.md](docs/USAGE.md), [README.md](README.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md) (and Hydrolog's inherited records) |
 | Formulas and sources | [docs/FORMULAS.md](docs/FORMULAS.md) (generated) |
 | Changes for users | [CHANGELOG.md](CHANGELOG.md) |
-| Why it exists | Nogat's plan `docs/plans/2026-12-06-computation-tools.md` (M1, design W1), ECO-105 to ECO-108 |
+| Why it exists | Nogat ECO-105 to ECO-108 |
 
 ## Session workflow
 
-Start (DEV-17.1): read this file and `docs/PROGRESS.md`, run `git status` and
+Start (DEV-17.1): read this file and the progress note, run `git status` and
 `git log --oneline -10`, confirm the branch, list the open GitHub issues labelled
-`request`. End (DEV-17.3): update `docs/PROGRESS.md` before the last commit. Change only
-this repository (DEV-17.5); a need in another project is a `request` issue there.
+`request`. The progress note and the plans are kept outside the repository (ECO-116);
+the host's local agent configuration says where. Work on a topic branch from `develop`
+(DEV-3.1). End: update the progress note (DEV-17.3) and the CHANGELOG (DOC-7.2) before
+the last commit. Change only this repository (DEV-17.5); a need in another project is a
+`request` issue there.
 
 ## Cross-project context
 
@@ -119,9 +121,9 @@ Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosy
 (Meteorolog). Depends on Szkarpawa and Statystyk (tags). Inputs come from Obserwator
 (daily and sub-daily CSV exports) and Archiwista (`hydrolog-series/1`,
 `nogat-handoff/1`). Consumers: Hydrolog (its aliases `hydrolog meteo <verb>` through
-`0.14.x`, removed in `0.15.0` with its dependency on Meteorolog, step H1; Hydrolog
-`0.14.2` pins `v0.1.1`). Planned: Obserwator (its registry, O1; the wind rose on the
-meteorological stations' cards, O3), Retman and Latarnik (R1). Meteorolog `v0.1.1` is
+`0.14.x`, removed in `0.15.0` with its dependency on Meteorolog; Hydrolog
+`0.14.2` pins `v0.1.1`). Planned: Obserwator (its registry; the wind rose on the
+meteorological stations' cards), Retman and Latarnik. Meteorolog `v0.1.1` is
 a member of Nogat's release set `v0.9.0`, which installs it with Hydrolog.
 
 ## Deviations

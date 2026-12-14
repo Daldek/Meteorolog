@@ -101,7 +101,7 @@ __all__ = [
 DEFAULT_SPELL_THRESHOLD_MM = 1.0
 """Dry days have less, wet days at least this precipitation [mm] (ETCCDI)."""
 SPELL_COUNT_DAYS: tuple[int, ...] = (10, 15, 20)
-"""The yearly counts of spells of at least this many days (Nogat's plan, M6)."""
+"""The yearly counts of spells of at least this many days (M6)."""
 SPELL_CLASSES: tuple[tuple[int, int | None], ...] = (
     (1, 1),
     (2, 2),
