@@ -4,7 +4,7 @@ The daily series of Warszawa-Okęcie 1991-2020 (``tests/unit/_warszawa.py``, wit
 IMGW-PIB's attribution). The published values are IMGW-PIB's climate normals 1991-2020
 of the station WARSZAWA 12375 (klimat.imgw.pl, „Normy klimatyczne 1991-2020”, read
 2026-11-18), printed to 0.1; the others are independent recounts of the same rows named
-in each test (the audit of the formulas of 2026-11-18, research ``meteo-indices``).
+in each test (an audit of the formulas, 2026-11-18).
 A test of a whole series is written by hand: the generator of the computation standard
 takes the inputs of one formula, not 10,958 days through the calendar (CMP-6.5).
 """

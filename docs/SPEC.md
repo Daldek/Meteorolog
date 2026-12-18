@@ -1,11 +1,9 @@
 # Meteorolog — specification
 
-**Date:** 2026-12-08
+**Date:** 2026-12-13
 **Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
-meteorological statistics cut from Hydrolog `0.12.0` and the wind, step M1 of Nogat's
-plan
-[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md)
-(with its design W1); decisions: [DECISIONS.md](DECISIONS.md); usage:
+meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
+[DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
 **Dependencies:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
@@ -26,7 +24,7 @@ Meteorolog's record, „ADR-00NN” (four digits) Hydrolog's, inherited; „CMP-
 Hydrolog `0.12.0` held the meteorological statistics of a station (precipitation,
 spells, SPI, air temperature, snow cover, the hydrothermal coefficient) beside its
 hydrology. Obserwator calls them for the meteorological stations it stores, and the
-author asked for the wind: its rose drawn as a picture, the statistics of its speed and
+wind was missing: its rose drawn as a picture, the statistics of its speed and
 direction. Nogat ECO-105 makes the meteorology a tool of its own that uses Statystyk's
 general statistics and no domain tool.
 
@@ -48,10 +46,10 @@ Meteorolog is not:
   duration curves are Statystyk's (`statystyk series frequency` on the maxima of
   `climate precipitation`);
 - a hydrological tool: design precipitation (design storms, hyetographs) and
-  everything about runoff stay in Hydrolog (plan question 5, ADR-001);
+  everything about runoff stay in Hydrolog ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md));
 - a store: it writes no file but the one named by `--output` of `wind rose`,
   `commands guide` and `commands batch`, and keeps no cache;
-- a GUI: people use Obserwator's, which draws the rose from stored results (O3).
+- a GUI: people use Obserwator's, which draws the rose from stored results (planned).
 
 ### 1.4 Users and modes
 
@@ -59,8 +57,8 @@ Meteorolog is not:
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`meteorolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (steps O1, O3) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
-| Hydrolog (step H1) | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
+| Obserwator (planned) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
+| Hydrolog | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
 | A web client, Latarnik | REST (`meteorolog server`) |
 
 ## 2. Glossary
@@ -297,7 +295,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   the bounds at or below `calm_ms` are dropped and `calm_ms` is the first; a speed
   below `calm_ms` is a calm, whatever its direction; shares are fractions of all
   observations counted, calms included. The
-  counting is Statystyk's `statystyk.directions.rose` (ADR-001). With `output` the
+  counting is Statystyk's `statystyk.directions.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
@@ -329,7 +327,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   mean speed; Berkovic, 2018) and the unit-vector mean direction with its mean
   resultant length.
 - **Rules:** the resultant vector is Statystyk's `statystyk.directions.mean_vector`,
-  its Tier A formula `resultant_vector` (ADR-001); directions are where the wind blows
+  its Tier A formula `resultant_vector` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)); directions are where the wind blows
   from, and so are the resultant's.
 - **Notices:** `groups_left_out`.
 
@@ -380,7 +378,7 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
   of the SPI; the Weibull fit) is declared once by its `FormulaSpec` in the `SPECS` of
   its module, each Tier B formula (a calendar, a run, the missing-day rules) by its
   `TierBSpec` in `TIER_B`; `_formulas.FORMULA_MODULES` lists the modules (CMP-2.4).
-  `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from them
+  [`docs/FORMULAS.md`](FORMULAS.md) and `formulas/<name>.toml` are generated from them
   (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the version
   of each spec a run used (ADR-0050, ADR-0059 of Hydrolog).
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
@@ -398,9 +396,8 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
   floats are compared within 1e-12 relative, or 1e-6 for a case flagged `iterative`
   (the Weibull fit of `wind speed`), which writes no file. The corpus is recorded and
   checked on Linux (ECO-097), on OpenBLAS's Haswell kernels on one thread on x86-64. A
-  dependency update whose only differences are floating values within a relative
-  1e-12 is re-recorded without a bump, in a commit that names the dependency and the
-  largest difference.
+  dependency update whose cases all hold may be recorded again without a bump, in a
+  commit that names the dependency.
 
 ## 8. Settings
 
@@ -427,7 +424,7 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release, tagged on 2026-12-08 (M1); `0.1.1` (2026-12-08) only
+`0.1.0` is the first release, tagged on 2026-12-08; `0.1.1` (2026-12-08) only
 re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed

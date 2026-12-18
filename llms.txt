@@ -13,7 +13,7 @@ Command groups: `climate`, `wind`, `config`, `commands`.
 ## Documentation
 
 - [AGENTS.md](https://raw.githubusercontent.com/Daldek/Meteorolog/main/AGENTS.md): the full guide for agents: interfaces, envelope, error codes, command index, typical flows
-- [README.md](https://raw.githubusercontent.com/Daldek/Meteorolog/main/README.md): what Meteorolog is for, installation, quick start and MCP client configuration
+- [README.md](https://raw.githubusercontent.com/Daldek/Meteorolog/main/README.md): what Meteorolog is for, installation and first use
 - [Usage](https://raw.githubusercontent.com/Daldek/Meteorolog/main/docs/USAGE.md): task-oriented guide to the commands, the inputs and the Python modules, and the names of Hydrolog 0.12.0
 - [Specification](https://raw.githubusercontent.com/Daldek/Meteorolog/main/docs/SPEC.md): what each command computes, its inputs, results, notices and versions
 - [Changelog](https://raw.githubusercontent.com/Daldek/Meteorolog/main/CHANGELOG.md): changes per release

@@ -6,7 +6,7 @@ and wet spells, snow cover and Sielianinov's hydrothermal coefficient of a daily
 series, cut from Hydrolog 0.12.0 with their history (the group ``climate``), and the
 wind of an hourly or ten-minute series (the group ``wind``): the wind rose with its
 SVG drawing, the statistics of the speed with its Weibull fit and of the direction
-(Nogat plan 2026-12-06-computation-tools, step M1; docs/decisions/001). The general
+(docs/decisions/001). The general
 statistics they rest on come from Statystyk.
 
 The public API is exactly :data:`__all__` (AGI-7.1): the error classes, the error
@@ -45,7 +45,7 @@ from szkarpawa.exceptions import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __author__ = "Piotr de Bever"
 
 __all__ = [

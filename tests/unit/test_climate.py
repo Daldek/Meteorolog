@@ -1,4 +1,4 @@
-"""Meteorological statistics (``climate`` group; plan 2026-11-13, D12).
+"""Meteorological statistics (``climate`` group).
 
 Hand-computed sequences for each index, the WMO-No. 1203 rules on missing days, and
 the ETCCDI counts of the fixture year 2021 (Zhang et al., 2011) counted directly from
@@ -450,7 +450,7 @@ class TestErrors:
     @pytest.mark.parametrize("percentiles", [[100], [50, 100]])
     def test_percentile_100_is_refused_by_the_catalog(self, percentiles):
         """The declared range is the code's open interval (0, 100): the catalog
-        refuses 100 before the operation runs (research meteo-indices §26)."""
+        refuses 100 before the operation runs."""
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "climate precipitation",
