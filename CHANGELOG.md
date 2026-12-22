@@ -4,6 +4,17 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Added
+
+- `interface/`, the snapshot of Meteorolog's public interfaces (Nogat AGI-4.5): its
+  catalog, command line, MCP tools, OpenAPI and routes, library, configuration
+  defaults and error codes, written by Szkarpawa (`uv run python -m
+  szkarpawa.testing.interface write --tool meteorolog.tool:TOOL --directory
+  interface`); the gate fails while it is stale
+  (`tests/contract/test_interface_snapshot.py`).
+
 ## [0.1.2] - 2026-12-19
 
 ### Changed
