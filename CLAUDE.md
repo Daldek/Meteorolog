@@ -33,8 +33,9 @@ cut from Hydrolog `0.12.0` with its git history (ADR-001). User documentation:
   `docs/decisions/NNN-*.md`). Four-digit references (`ADR-0059`) are Hydrolog's records,
   inherited ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`,
-  `docs/FORMULAS.md`, `formulas/*.toml`, `src/meteorolog/schemas/*.json`; regenerate
-  them (Environment and commands). Contract tests compare them with their generators.
+  `docs/FORMULAS.md`, `formulas/*.toml`, `src/meteorolog/schemas/*.json`, `interface/`;
+  regenerate them (Environment and commands). Contract tests compare them with their
+  generators.
 - General statistics belong to Statystyk (the rose's counting, the resultant vector,
   threshold runs, frequency, trends), design precipitation and hydrology to Hydrolog.
   Meteorolog carries no alias of Hydrolog's former names.
@@ -61,6 +62,8 @@ uv run python -m tests.contract.test_reference_corpus ["<group> <verb>" ...]   #
 # regenerate the guides after changing the catalog, src/meteorolog/guide.py or the templates:
 uv run meteorolog commands guide --format agents --output AGENTS.md --force
 uv run meteorolog commands guide --format llms --output llms.txt --force
+# the interface snapshot (Nogat AGI-4.5) after changing the catalog, the CLI, the server or __all__:
+uv run python -m szkarpawa.testing.interface write --tool meteorolog.tool:TOOL --directory interface
 ```
 
 Record the corpus only for a new command or a raised version (or a dependency update
