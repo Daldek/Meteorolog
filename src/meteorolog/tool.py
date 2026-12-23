@@ -47,6 +47,7 @@ TOOL: Final = Tool(
     notices=NOTICES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
+    port=8072,
     guide=GUIDE,
     mcp_instructions=(
         "Meteorolog computes offline on numbers or local CSV/JSON files: a "

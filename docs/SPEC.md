@@ -417,10 +417,13 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
 From the command-line option, `METEOROLOG_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
 (`[meteorolog]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory),
 then the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`,
-`state_dir` (the REST server's logs in `<state_dir>/meteorolog/logs`), `request_limit`
-(300), `request_window` (60). Credentials from the environment only: the REST server's
-key `METEOROLOG_API_KEY` or the file in `METEOROLOG_API_KEY_FILE`. `config show` lists
-each with its source; `.env.example` describes them.
+`state_dir` (the REST server's logs in `<state_dir>/meteorolog/logs`), and those of the
+REST server: `port` (8072; only `METEOROLOG_PORT` or `[meteorolog]`), `hosts` (none),
+`request_limit` (300), `request_window` (60), `job_limit` (2). Credentials from key
+files only (DEV-13.1): the server's run key, `keys/meteorolog-api.key` or the file
+`METEOROLOG_API_KEY_FILE` names, and the keys of its clients,
+`keys/meteorolog-front.key` or the file `METEOROLOG_FRONT_KEY_FILE` names. `config show`
+lists each with its source; `.env.example` describes them.
 
 ## 9. Non-functional requirements
 
