@@ -1,0 +1,1409 @@
+{
+  "programs": [
+    {
+      "commands": [
+        {
+          "name": "climate hydrothermal",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-flag-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tmean-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--tmean-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "climate precipitation",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--durations-days",
+              "required": false,
+              "type": "string",
+              "unit": "d"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--index",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--percentiles",
+              "required": false,
+              "type": "string",
+              "unit": "%"
+            },
+            {
+              "name": "--precipitation-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-flag-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--reference-first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--reference-last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--thresholds-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--wet-day-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--year-type",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "climate snow",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--fresh-snow-cm",
+              "required": false,
+              "type": "string",
+              "unit": "cm"
+            },
+            {
+              "name": "--fresh-snow-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--snow-cover-cm",
+              "required": false,
+              "type": "string",
+              "unit": "cm"
+            },
+            {
+              "name": "--snow-cover-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "climate spells",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--kind",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-duration-days",
+              "required": false,
+              "type": "string",
+              "unit": "d"
+            },
+            {
+              "name": "--precipitation-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-flag-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--threshold-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--year-type",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "climate spi",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-flag-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--precipitation-mm",
+              "required": false,
+              "type": "string",
+              "unit": "mm"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--reference-first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--reference-last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--scales-months",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--year-type",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "climate temperature",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--frost-tmin-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--growing-base-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--heating-base-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--heating-limit-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--hot-tmax-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--ice-tmax-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--index",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--reference-first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--reference-last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--summer-tmax-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--tmax-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--tmax-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--tmean-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--tmean-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--tmin-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--tmin-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--tropical-tmin-c",
+              "required": false,
+              "type": "string",
+              "unit": "°C"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--year-type",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "commands batch",
+          "options": [
+            {
+              "name": "--calls",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands guide",
+          "options": [
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--format",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--inject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands list",
+          "options": [
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands schema",
+          "options": [
+            {
+              "name": "--command",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "config show",
+          "options": [
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "mcp",
+          "options": [
+            {
+              "name": "--allow-dir",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--allow-writes",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tools",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "meteorolog",
+          "options": [
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "server",
+          "options": [
+            {
+              "default": "127.0.0.1",
+              "name": "--host",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": 8070,
+              "name": "--port",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wind direction",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--by",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--calm-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-deg",
+              "required": false,
+              "type": "string",
+              "unit": "°"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wind rose",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--by",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--calm-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--class-bounds-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-deg",
+              "required": false,
+              "type": "string",
+              "unit": "°"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wind speed",
+          "options": [
+            {
+              "name": "--air-density-kgm3",
+              "required": false,
+              "type": "string",
+              "unit": "kg/m³"
+            },
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--by",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--gust-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--gust-factor-min-speed-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--gust-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--percentiles",
+              "required": false,
+              "type": "string",
+              "unit": "%"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--thresholds-ms",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "name": "meteorolog"
+    }
+  ],
+  "schema": "meteorolog-cli/1"
+}

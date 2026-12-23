@@ -1,0 +1,3669 @@
+{
+  "commands": [
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "k = P/(0.1 Σt) of each month April–September (Σt the monthly mean temperature times its days; Skowera and Puła, 2004) and of the season: the days of April–September with Tmean > 10 °C of each year (Miś, 2026, eq. 4), with the nine classes of Skowera and Puła. Needs daily P [mm] and Tmean [°C].",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog climate hydrothermal --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "first_year": 2019,
+            "period": {
+              "mean_season_class": "optimal"
+            }
+          }
+        }
+      ],
+      "families": [
+        "climate"
+      ],
+      "function": "meteorolog.operations.climate_hydrothermal",
+      "i18n": {
+        "pl": {
+          "description": "k = P/(0,1 Σt) każdego miesiąca IV–IX (Σt to średnia miesięczna temperatura razy liczba dni; Skowera i Puła, 2004) i sezonu: dni kwietnia–września z Tśr > 10 °C każdego roku (Miś, 2026, wzór 4), z 9 klasami Skowery i Puły. Wymaga dobowego opadu [mm] i Tśr [°C].",
+          "rules": [
+            "Sezon wymaga obu wartości w każdym dniu kwietnia–września."
+          ],
+          "summary": "Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni IV–IX z Tśr > 10 °C"
+        }
+      },
+      "name": "climate hydrothermal",
+      "one_of": [
+        [
+          "dates",
+          "precipitation_mm",
+          "tmean_c"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_climate_hydrothermal",
+      "options": [
+        {
+          "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych podanych w treści, ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline daily precipitation [mm], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Dobowe sumy opadu [mm] podane w treści, po jednej na datę."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "precipitation_mm",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "mm"
+        },
+        {
+          "description": "Inline daily mean air temperature [°C], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Średnia dobowa temperatura [°C] w treści, po jednej na datę."
+            }
+          },
+          "items": "number",
+          "name": "tmean_c",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "°C"
+        },
+        {
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "examples": [
+            "tests/fixtures/meteo_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO dates in `input_file`; default `date`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dat ISO w `input_file`; domyślnie `date`."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dobowego opadu [mm] w `input_file`; domyślnie `P` (znajduje `P [mm]`)."
+            }
+          },
+          "name": "precipitation_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna flag opadu; wartość z flagą `accumulated` to suma dni bez pomiaru przed nią: w sumach miesięcznych zastępuje te dni (WMO-No. 1203), w statystykach dobowych jest brakiem. Domyślnie `P_flag`, gdy plik ją ma."
+            }
+          },
+          "name": "precipitation_flag_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily mean temperature [°C]; default `Tmean`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna średniej dobowej temperatury [°C]; domyślnie `Tmean`."
+            }
+          },
+          "name": "tmean_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First calendar year of the period; by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok kalendarzowy okresu; domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last calendar year of the period; by default the last with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok kalendarzowy okresu; domyślnie ostatni z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/climate/hydrothermal"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-climate-hydrothermal/1"
+      },
+      "rules": [
+        "The season needs both values on every day of April–September."
+      ],
+      "summary": "Compute Sielianinov's hydrothermal coefficient of the months IV–IX and of their days above 10 °C"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "One `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95pTOT, R99pTOT), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog climate precipitation --index sums --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "first_year": 2019,
+            "index": "sums",
+            "last_year": 2023,
+            "period": {
+              "normal_mm": 703.285,
+              "normal_years": 4
+            }
+          }
+        },
+        {
+          "call": "meteorolog climate precipitation --index maxima --input-file tests/fixtures/meteo_daily.csv --durations-days 2,5",
+          "result": {
+            "durations_days": [
+              1,
+              2,
+              5
+            ],
+            "index": "maxima",
+            "period": {
+              "incomplete_years": [
+                2019,
+                2022
+              ],
+              "n_years": 3
+            }
+          }
+        },
+        {
+          "call": "meteorolog climate precipitation --index days --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "index": "days",
+            "thresholds_mm": [
+              0.1,
+              1.0,
+              10.0,
+              20.0
+            ]
+          }
+        },
+        {
+          "call": "meteorolog climate precipitation --index intensity --input-file tests/fixtures/meteo_daily.csv --year-type hydrological --first-year 2020 --last-year 2023",
+          "result": {
+            "index": "intensity",
+            "period_years": 4,
+            "year_type": "hydrological"
+          }
+        },
+        {
+          "call": "meteorolog climate precipitation --index heavy --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "index": "heavy",
+            "period": {
+              "n_years": 3,
+              "wet_days": 601
+            }
+          }
+        },
+        {
+          "call": "meteorolog climate precipitation --index seasonality --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "index": "seasonality",
+            "period_years": 5
+          }
+        },
+        {
+          "call": "meteorolog climate precipitation --index sums --input-file tests/fixtures/meteo_daily.csv --first-year 2022 --last-year 2023 --reference-first-year 2019 --reference-last-year 2021",
+          "result": {
+            "first_year": 2022,
+            "index": "sums",
+            "period": {
+              "normal_mm": 732.47,
+              "normal_years": 3
+            },
+            "reference_first_year": 2019,
+            "reference_period_years": 3
+          }
+        }
+      ],
+      "families": [
+        "climate"
+      ],
+      "function": "meteorolog.operations.climate_precipitation",
+      "i18n": {
+        "pl": {
+          "description": "Jeden wskaźnik `index` na wywołanie: `sums` (miesiące, półrocza, pory roku, lata, normalne i % normalnej), `maxima` (największe sumy 1 i n dni z datami), `days` (dni z P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95pTOT, R99pTOT), `seasonality` (reżim, PCI, SI). Normalne i percentyle z okresu odniesienia. Braki wg WMO-No. 1203; wskaźniki ETCCDI.",
+          "rules": [
+            "Podaj dobowy opad [mm]; eksport Obserwatora (`date`, `P`, `P_flag`) wczytuje się wprost.",
+            "Kwantyle `maxima`: `series frequency` Statystyka na ich wartościach."
+          ],
+          "summary": "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim"
+        }
+      },
+      "name": "climate precipitation",
+      "one_of": [
+        [
+          "dates",
+          "precipitation_mm"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_climate_precipitation",
+      "options": [
+        {
+          "description": "The statistic to compute.",
+          "enum": [
+            {
+              "meaning": "Sums of months, half-years, seasons, years; normals, %.",
+              "value": "sums"
+            },
+            {
+              "meaning": "Largest daily and n-day sums of years and months.",
+              "value": "maxima"
+            },
+            {
+              "meaning": "Days with P at or above each of `thresholds_mm`.",
+              "value": "days"
+            },
+            {
+              "meaning": "Mean annual sum and mean P of a wet day (SDII).",
+              "value": "intensity"
+            },
+            {
+              "meaning": "Sums above percentiles of wet days (R95pTOT).",
+              "value": "heavy"
+            },
+            {
+              "meaning": "Regime of the normals, PCI and SI.",
+              "value": "seasonality"
+            }
+          ],
+          "examples": [
+            "sums",
+            "maxima",
+            "days"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Obliczany wskaźnik.",
+              "enum": {
+                "days": "Dni z P co najmniej każdego z `thresholds_mm`.",
+                "heavy": "Sumy powyżej percentyli dni mokrych (R95pTOT).",
+                "intensity": "Średnia suma roczna i wskaźnik intensywności opadu (SDII).",
+                "maxima": "Największe sumy dobowe i n-dniowe lat i miesięcy.",
+                "seasonality": "Reżim normalnych, PCI i SI.",
+                "sums": "Sumy miesięcy, półroczy, pór roku, lat; normalne, %."
+              }
+            }
+          },
+          "name": "index",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych podanych w treści, ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline daily precipitation [mm], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Dobowe sumy opadu [mm] podane w treści, po jednej na datę."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "precipitation_mm",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "mm"
+        },
+        {
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "examples": [
+            "tests/fixtures/meteo_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO dates in `input_file`; default `date`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dat ISO w `input_file`; domyślnie `date`."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dobowego opadu [mm] w `input_file`; domyślnie `P` (znajduje `P [mm]`)."
+            }
+          },
+          "name": "precipitation_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna flag opadu; wartość z flagą `accumulated` to suma dni bez pomiaru przed nią: w sumach miesięcznych zastępuje te dni (WMO-No. 1203), w statystykach dobowych jest brakiem. Domyślnie `P_flag`, gdy plik ją ma."
+            }
+          },
+          "name": "precipitation_flag_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "calendar",
+          "description": "The kind of year of the results and of the period.",
+          "enum": [
+            {
+              "meaning": "Calendar years, January to December.",
+              "value": "calendar"
+            },
+            {
+              "meaning": "Hydrological years, November to October, named after the end.",
+              "value": "hydrological"
+            }
+          ],
+          "examples": [
+            "hydrological"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj roku wyników i okresu.",
+              "enum": {
+                "calendar": "Lata kalendarzowe, styczeń–grudzień.",
+                "hydrological": "Lata hydrologiczne XI–X, nazwane rokiem, w którym się kończą."
+              }
+            }
+          },
+          "name": "year_type",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "examples": [
+            2020,
+            2022
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "examples": [
+            2023
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only for `index` sums, heavy and seasonality: first year (of `year_type`) of the reference period of the normals, the wet-day percentiles and the regime; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+          "examples": [
+            2019
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` sums, heavy i seasonality: pierwszy rok (rodzaju `year_type`) okresu odniesienia normalnych, percentyli dni mokrych i reżimu; domyślnie `first_year` wyniku (okres analizy). Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu."
+            }
+          },
+          "min": 1,
+          "name": "reference_first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only for `index` sums, heavy and seasonality: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
+          "examples": [
+            2021
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` sums, heavy i seasonality: ostatni rok okresu odniesienia; domyślnie `last_year` wyniku. Zalecane co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "reference_last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only for `index` maxima: durations of the multi-day sums [days], whole numbers from 1; default 2, 3, 5, 10 (1 day is always given).",
+          "examples": [
+            [
+              2,
+              5
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` maxima: długości sum wielodniowych [doby], całkowite od 1; domyślnie 2, 3, 5, 10 (suma 1 doby jest zawsze)."
+            }
+          },
+          "items": "number",
+          "min": 1,
+          "name": "durations_days",
+          "required": false,
+          "type": "array",
+          "unit": "d"
+        },
+        {
+          "description": "Only for `index` days: thresholds of daily precipitation [mm], positive; default 0.1, 1, 10, 20 (R10mm, R20mm of the ETCCDI).",
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` days: progi opadu dobowego [mm], dodatnie; domyślnie 0,1, 1, 10, 20 (R10mm, R20mm ETCCDI)."
+            }
+          },
+          "items": "number",
+          "name": "thresholds_mm",
+          "required": false,
+          "type": "array",
+          "unit": "mm"
+        },
+        {
+          "description": "Only for `index` intensity and heavy: a wet day has at least this precipitation [mm]; default 1 (ETCCDI).",
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` intensity i heavy: dzień mokry ma co najmniej tyle opadu [mm]; domyślnie 1 (ETCCDI)."
+            }
+          },
+          "name": "wet_day_mm",
+          "required": false,
+          "type": "number",
+          "unit": "mm"
+        },
+        {
+          "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95pTOT, R99pTOT).",
+          "exclusive_maximum": 100,
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` heavy: percentyle opadu dni mokrych okresu odniesienia [%], w (0, 100); domyślnie 95 i 99 (R95pTOT, R99pTOT)."
+            }
+          },
+          "items": "number",
+          "name": "percentiles",
+          "required": false,
+          "type": "array",
+          "unit": "%"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/climate/precipitation"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-climate-precipitation/1"
+      },
+      "rules": [
+        "Give daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads.",
+        "For quantiles of `maxima` run Statystyk's `series frequency` on them."
+      ],
+      "summary": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Each winter is a season August–July named after the hydrological year it ends in: days with snow cover ≥ 1 cm (scaled per month by WMO-No. 1203), the largest depth with its day, the first and the last day with cover and the sum of fresh snow. A winter needs enough days in October–May; `short_months` names the months without.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog climate snow --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "first_year": 2019,
+            "period": {
+              "earliest_first_date": "2020-10-27",
+              "incomplete_years": [
+                2019,
+                2022,
+                2024
+              ],
+              "max_depth_cm": 68.0,
+              "n_years": 3
+            },
+            "years": [
+              {
+                "complete": false,
+                "short_months": [
+                  10,
+                  11,
+                  12
+                ],
+                "year": 2019
+              },
+              {
+                "complete": true,
+                "short_months": [],
+                "year": 2020
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "climate"
+      ],
+      "function": "meteorolog.operations.climate_snow",
+      "i18n": {
+        "pl": {
+          "description": "Każda zima to sezon VIII–VII nazwany rokiem hydrologicznym, w którym się kończy: dni z pokrywą ≥ 1 cm (skalowane w miesiącach wg WMO-No. 1203), największa grubość z datą, pierwszy i ostatni dzień z pokrywą, suma śniegu świeżego. Zima wymaga dość danych w miesiącach X–V; te bez nich podaje `short_months`.",
+          "rules": [
+            "Podaj grubości w cm; 0 oznacza brak pokrywy."
+          ],
+          "summary": "Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i ostatni dzień, śnieg świeży"
+        }
+      },
+      "name": "climate snow",
+      "one_of": [
+        [
+          "dates",
+          "snow_cover_cm"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_climate_snow",
+      "options": [
+        {
+          "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych podanych w treści, ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline depth of the snow cover [cm], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Grubość pokrywy śnieżnej [cm] w treści, na datę."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "snow_cover_cm",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "cm"
+        },
+        {
+          "description": "Inline depth of fresh snow [cm], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Grubość śniegu świeżego [cm] w treści, na datę."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "fresh_snow_cm",
+          "required": false,
+          "type": "array",
+          "unit": "cm"
+        },
+        {
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "examples": [
+            "tests/fixtures/meteo_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO dates in `input_file`; default `date`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dat ISO w `input_file`; domyślnie `date`."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the snow depth [cm]; default `snow_cover`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna grubości pokrywy [cm]; domyślnie `snow_cover`."
+            }
+          },
+          "name": "snow_cover_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of fresh snow [cm]; default `fresh_snow` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna śniegu świeżego [cm]; domyślnie `fresh_snow`, gdy plik ją ma."
+            }
+          },
+          "name": "fresh_snow_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First winter of the period (the season August–July named after the year in which it ends); by default the first with a value. At least 30 are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwsza zima okresu (sezon VIII–VII nazwany rokiem, w którym się kończy); domyślnie pierwsza z danymi. Zalecane co najmniej 30 zim."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last winter of the period; by default the last with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatnia zima okresu; domyślnie ostatnia z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/climate/snow"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-climate-snow/1"
+      },
+      "rules": [
+        "Give depths in cm; 0 means no snow cover."
+      ],
+      "summary": "Compute the snow cover of each winter: days, largest depth, first and last day, fresh snow"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the distribution of durations. A day without a value ends a spell (open).",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog climate spells --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "kind": "dry",
+            "max_duration_days": 21,
+            "n_spells": 333
+          }
+        },
+        {
+          "call": "meteorolog climate spells --kind wet --threshold-mm 0.1 --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "kind": "wet",
+            "n_spells": 317,
+            "threshold_mm": 0.1
+          }
+        },
+        {
+          "call": "meteorolog climate spells --min-duration-days 10 --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "max_duration_days": 21,
+            "min_duration_days": 10,
+            "n_spells": 333
+          }
+        }
+      ],
+      "families": [
+        "climate"
+      ],
+      "function": "meteorolog.operations.climate_spells",
+      "i18n": {
+        "pl": {
+          "description": "Ciągi dni z P poniżej `threshold_mm` (`dry`) albo co najmniej progu (`wet`; CDD i CWD ETCCDI dla 1 mm) wg logiki ciągów Statystyka (`series threshold-events`): każdy ciąg, w każdym roku najdłuższy i liczba ciągów co najmniej 10, 15 i 20 dni, rozkład długości. Dzień bez danych kończy ciąg (otwarty).",
+          "rules": [
+            "Ciąg przez początek roku liczy się w całości w roku, w którym się kończy (jak w ETCCDI).",
+            "Liczebności roku wymagają danych z każdego dnia.",
+            "`spells` wymienia ciągi co najmniej `min_duration_days`; podsumowania biorą wszystkie."
+          ],
+          "summary": "Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i liczebnościami lat"
+        }
+      },
+      "name": "climate spells",
+      "one_of": [
+        [
+          "dates",
+          "precipitation_mm"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_climate_spells",
+      "options": [
+        {
+          "default": "dry",
+          "description": "Dry or wet spells.",
+          "enum": [
+            {
+              "meaning": "Days with P below `threshold_mm`.",
+              "value": "dry"
+            },
+            {
+              "meaning": "Days with P at or above `threshold_mm`.",
+              "value": "wet"
+            }
+          ],
+          "examples": [
+            "wet"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ciągi dni bezopadowych albo opadowych.",
+              "enum": {
+                "dry": "Dni z P poniżej `threshold_mm`.",
+                "wet": "Dni z P co najmniej `threshold_mm`."
+              }
+            }
+          },
+          "name": "kind",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 1.0,
+          "description": "Threshold of daily precipitation [mm]; default 1.",
+          "examples": [
+            0.1
+          ],
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Próg opadu dobowego [mm], dodatni; domyślnie 1."
+            }
+          },
+          "name": "threshold_mm",
+          "required": false,
+          "type": "number",
+          "unit": "mm"
+        },
+        {
+          "default": 1,
+          "description": "Shortest spell listed in `spells`, in days, at least 1; the yearly and period summaries take every spell.",
+          "examples": [
+            10
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Najkrótszy ciąg wymieniony w `spells` w dobach, co najmniej 1; podsumowania lat i okresu biorą każdy ciąg."
+            }
+          },
+          "min": 1,
+          "name": "min_duration_days",
+          "required": false,
+          "type": "integer",
+          "unit": "d"
+        },
+        {
+          "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych podanych w treści, ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline daily precipitation [mm], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Dobowe sumy opadu [mm] podane w treści, po jednej na datę."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "precipitation_mm",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "mm"
+        },
+        {
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "examples": [
+            "tests/fixtures/meteo_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO dates in `input_file`; default `date`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dat ISO w `input_file`; domyślnie `date`."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dobowego opadu [mm] w `input_file`; domyślnie `P` (znajduje `P [mm]`)."
+            }
+          },
+          "name": "precipitation_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna flag opadu; wartość z flagą `accumulated` to suma dni bez pomiaru przed nią: w sumach miesięcznych zastępuje te dni (WMO-No. 1203), w statystykach dobowych jest brakiem. Domyślnie `P_flag`, gdy plik ją ma."
+            }
+          },
+          "name": "precipitation_flag_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "calendar",
+          "description": "The kind of year of the results and of the period.",
+          "enum": [
+            {
+              "meaning": "Calendar years, January to December.",
+              "value": "calendar"
+            },
+            {
+              "meaning": "Hydrological years, November to October, named after the end.",
+              "value": "hydrological"
+            }
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj roku wyników i okresu.",
+              "enum": {
+                "calendar": "Lata kalendarzowe, styczeń–grudzień.",
+                "hydrological": "Lata hydrologiczne XI–X, nazwane rokiem, w którym się kończą."
+              }
+            }
+          },
+          "name": "year_type",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/climate/spells"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-climate-spells/1"
+      },
+      "rules": [
+        "A spell over a year's start counts whole in the year it ends (as ETCCDI).",
+        "Yearly counts need every day of the year.",
+        "`spells` lists those of at least `min_duration_days`; summaries take all."
+      ],
+      "summary": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "The SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog climate spi --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "period": {
+              "normal_mm": 703.285
+            },
+            "scales_months": [
+              1,
+              3,
+              6,
+              12
+            ]
+          }
+        },
+        {
+          "call": "meteorolog climate spi --scales-months 1,3 --input-file tests/fixtures/meteo_daily.csv --year-type hydrological",
+          "result": {
+            "scales_months": [
+              1,
+              3
+            ],
+            "year_type": "hydrological"
+          }
+        },
+        {
+          "call": "meteorolog climate spi --scales-months 1 --input-file tests/fixtures/meteo_daily.csv --reference-first-year 2019 --reference-last-year 2021",
+          "result": {
+            "months": [
+              {
+                "month": 1,
+                "year": 2019
+              }
+            ],
+            "period": {
+              "normal_mm": 732.47,
+              "normal_years": 3
+            },
+            "reference_last_year": 2021,
+            "reference_period_years": 3
+          }
+        }
+      ],
+      "families": [
+        "climate"
+      ],
+      "function": "meteorolog.operations.climate_spi",
+      "i18n": {
+        "pl": {
+          "description": "SPI każdego miesiąca dla `scales_months` (rozkład gamma z prawdopodobieństwem zera dla każdego miesiąca kalendarzowego, metoda Thoma; McKee i in., 1993; WMO-No. 1090) oraz opad w % normalnej z klasą: lata wg Kaczorowskiej (1962), miesiące wg progów miesięcznych (Tomaszewska, 1994). Dopasowania i normalne pochodzą z okresu odniesienia, domyślnie z okresu analizy.",
+          "rules": [
+            "Dopasowanie wymaga sum w 80 % lat okresu odniesienia; zalecane co najmniej 30 lat."
+          ],
+          "summary": "Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach i latach"
+        }
+      },
+      "name": "climate spi",
+      "one_of": [
+        [
+          "dates",
+          "precipitation_mm"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_climate_spi",
+      "options": [
+        {
+          "default": [
+            1.0,
+            3.0,
+            6.0,
+            12.0
+          ],
+          "description": "Scales of the SPI [months], whole numbers 1 to 48; default 1, 3, 6, 12.",
+          "examples": [
+            [
+              1,
+              3
+            ],
+            [
+              1
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Skale SPI [miesiące], całkowite od 1 do 48; domyślnie 1, 3, 6, 12."
+            }
+          },
+          "items": "number",
+          "max": 48,
+          "min": 1,
+          "name": "scales_months",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych podanych w treści, ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline daily precipitation [mm], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Dobowe sumy opadu [mm] podane w treści, po jednej na datę."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "precipitation_mm",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "mm"
+        },
+        {
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "examples": [
+            "tests/fixtures/meteo_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO dates in `input_file`; default `date`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dat ISO w `input_file`; domyślnie `date`."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dobowego opadu [mm] w `input_file`; domyślnie `P` (znajduje `P [mm]`)."
+            }
+          },
+          "name": "precipitation_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna flag opadu; wartość z flagą `accumulated` to suma dni bez pomiaru przed nią: w sumach miesięcznych zastępuje te dni (WMO-No. 1203), w statystykach dobowych jest brakiem. Domyślnie `P_flag`, gdy plik ją ma."
+            }
+          },
+          "name": "precipitation_flag_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "calendar",
+          "description": "The kind of year of the results and of the period.",
+          "enum": [
+            {
+              "meaning": "Calendar years, January to December.",
+              "value": "calendar"
+            },
+            {
+              "meaning": "Hydrological years, November to October, named after the end.",
+              "value": "hydrological"
+            }
+          ],
+          "examples": [
+            "hydrological"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj roku wyników i okresu.",
+              "enum": {
+                "calendar": "Lata kalendarzowe, styczeń–grudzień.",
+                "hydrological": "Lata hydrologiczne XI–X, nazwane rokiem, w którym się kończą."
+              }
+            }
+          },
+          "name": "year_type",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "First year (of `year_type`) of the reference period of the gamma fits and the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+          "examples": [
+            2019
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok (rodzaju `year_type`) okresu odniesienia dopasowań rozkładu gamma i normalnych; domyślnie `first_year` wyniku (okres analizy). Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu."
+            }
+          },
+          "min": 1,
+          "name": "reference_first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
+          "examples": [
+            2021
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok okresu odniesienia; domyślnie `last_year` wyniku. Zalecane co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "reference_last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/climate/spi"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-climate-spi/1"
+      },
+      "rules": [
+        "A fit needs sums in 80 % of the reference years; 30 or more are advised."
+      ],
+      "summary": "Compute the SPI of several scales and the relative precipitation of months and years"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "One `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal of a reference period and anomaly, extremes), `days` (frost days FD, freeze-thaw Tmin < 0 < Tmax, ice, summer, hot days, tropical nights), `degree_days` (growing above 5 °C; heating 18 − Tmean when Tmean ≤ 15 °C, Eurostat; whole year), `range` (mean daily range). Missing days by WMO-No. 1203.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog climate temperature --index means --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "index": "means",
+            "period": {
+              "max_c": 34.0,
+              "max_date": "2021-07-16",
+              "normal_years": 4
+            }
+          }
+        },
+        {
+          "call": "meteorolog climate temperature --index days --input-file tests/fixtures/meteo_daily.csv",
+          "result": {
+            "index": "days",
+            "period": {
+              "hot_days": 1.75,
+              "tropical_nights": 1.75
+            }
+          }
+        },
+        {
+          "call": "meteorolog climate temperature --index degree_days --input-file tests/fixtures/meteo_daily.csv --year-type hydrological --first-year 2020",
+          "result": {
+            "first_year": 2020,
+            "index": "degree_days",
+            "year_type": "hydrological"
+          }
+        },
+        {
+          "call": "meteorolog climate temperature --index range --input-file tests/fixtures/meteo_daily.csv --last-year 2021",
+          "result": {
+            "index": "range",
+            "last_year": 2021,
+            "period": {
+              "n_years": 3
+            }
+          }
+        },
+        {
+          "call": "meteorolog climate temperature --index means --input-file tests/fixtures/meteo_daily.csv --reference-first-year 2019 --reference-last-year 2021",
+          "result": {
+            "index": "means",
+            "period": {
+              "normal_c": 8.2895,
+              "normal_years": 3
+            },
+            "reference_period_years": 3
+          }
+        }
+      ],
+      "families": [
+        "climate"
+      ],
+      "function": "meteorolog.operations.climate_temperature",
+      "i18n": {
+        "pl": {
+          "description": "Jeden wskaźnik `index` na wywołanie: `means` (średnie miesięczne i roczne Tśr, Tmax, Tmin, normalna okresu odniesienia i anomalia, ekstrema), `days` (dni z przymrozkiem FD, przymrozkowe Tmin < 0 < Tmax wg IMGW-PIB, mroźne, gorące, upalne, noce tropikalne), `degree_days` (stopniodni wzrostu > 5 °C, grzania 18 − Tśr gdy Tśr ≤ 15 °C, Eurostat; cały rok), `range` (średnia amplituda dobowa). Braki wg WMO-No. 1203.",
+          "rules": [
+            "Podaj °C: `means` i `degree_days` wymagają Tśr, `range` Tmax i Tmin."
+          ],
+          "summary": "Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni"
+        }
+      },
+      "name": "climate temperature",
+      "one_of": [
+        [
+          "dates"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_climate_temperature",
+      "options": [
+        {
+          "description": "The statistic to compute.",
+          "enum": [
+            {
+              "meaning": "Monthly and annual means, normal, anomaly, extremes.",
+              "value": "means"
+            },
+            {
+              "meaning": "Frost, freeze-thaw, ice, summer, hot days, tropical nights.",
+              "value": "days"
+            },
+            {
+              "meaning": "Growing and heating degree days.",
+              "value": "degree_days"
+            },
+            {
+              "meaning": "Mean daily range Tmax - Tmin.",
+              "value": "range"
+            }
+          ],
+          "examples": [
+            "means",
+            "days",
+            "degree_days"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Obliczany wskaźnik.",
+              "enum": {
+                "days": "Z przymrozkiem, przymrozkowe, mroźne, gorące, upalne, noce.",
+                "degree_days": "Stopniodni wzrostu i grzania.",
+                "means": "Średnie, normalna, anomalia, ekstrema.",
+                "range": "Średnia amplituda dobowa Tmax - Tmin."
+              }
+            }
+          },
+          "name": "index",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych podanych w treści, ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline daily mean air temperature [°C], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Średnia dobowa temperatura [°C] w treści, po jednej na datę."
+            }
+          },
+          "items": "number",
+          "name": "tmean_c",
+          "required": false,
+          "type": "array",
+          "unit": "°C"
+        },
+        {
+          "description": "Inline daily maximum air temperature [°C], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Maksymalna dobowa temperatura powietrza [°C] w treści."
+            }
+          },
+          "items": "number",
+          "name": "tmax_c",
+          "required": false,
+          "type": "array",
+          "unit": "°C"
+        },
+        {
+          "description": "Inline daily minimum air temperature [°C], one per date.",
+          "i18n": {
+            "pl": {
+              "description": "Minimalna dobowa temperatura powietrza [°C] w treści."
+            }
+          },
+          "items": "number",
+          "name": "tmin_c",
+          "required": false,
+          "type": "array",
+          "unit": "°C"
+        },
+        {
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "examples": [
+            "tests/fixtures/meteo_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO dates in `input_file`; default `date`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna dat ISO w `input_file`; domyślnie `date`."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily mean temperature [°C]; default `Tmean`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna średniej dobowej temperatury [°C]; domyślnie `Tmean`."
+            }
+          },
+          "name": "tmean_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily maximum temperature [°C]; default `Tmax`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna maksymalnej temperatury [°C]; domyślnie `Tmax`."
+            }
+          },
+          "name": "tmax_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the daily minimum temperature [°C]; default `Tmin`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna minimalnej temperatury [°C]; domyślnie `Tmin`."
+            }
+          },
+          "name": "tmin_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "calendar",
+          "description": "The kind of year of the results and of the period.",
+          "enum": [
+            {
+              "meaning": "Calendar years, January to December.",
+              "value": "calendar"
+            },
+            {
+              "meaning": "Hydrological years, November to October, named after the end.",
+              "value": "hydrological"
+            }
+          ],
+          "examples": [
+            "hydrological"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj roku wyników i okresu.",
+              "enum": {
+                "calendar": "Lata kalendarzowe, styczeń–grudzień.",
+                "hydrological": "Lata hydrologiczne XI–X, nazwane rokiem, w którym się kończą."
+              }
+            }
+          },
+          "name": "year_type",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "examples": [
+            2020
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "examples": [
+            2021
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only for `index` means: first year (of `year_type`) of the reference period of the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+          "examples": [
+            2019
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` means: pierwszy rok (rodzaju `year_type`) okresu odniesienia normalnych; domyślnie `first_year` wyniku (okres analizy). Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu."
+            }
+          },
+          "min": 1,
+          "name": "reference_first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only for `index` means: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
+          "examples": [
+            2021
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` means: ostatni rok okresu odniesienia; domyślnie `last_year` wyniku. Zalecane co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "reference_last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin below this [°C]; default 0 (FD).",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` days: dzień z przymrozkiem (i przymrozkowy) ma Tmin poniżej [°C]; domyślnie 0 (FD)."
+            }
+          },
+          "name": "frost_tmin_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` days: an ice day has Tmax below this, a freeze-thaw day above it [°C]; default 0 (ID).",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` days: dzień mroźny ma Tmax poniżej, przymrozkowy powyżej [°C]; domyślnie 0."
+            }
+          },
+          "name": "ice_tmax_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` days: a summer day has Tmax above this [°C]; default 25 (SU).",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` days: dzień gorący ma Tmax powyżej [°C]; domyślnie 25."
+            }
+          },
+          "name": "summer_tmax_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` days: a hot day has Tmax above this [°C]; default 30.",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` days: dzień upalny ma Tmax powyżej [°C]; domyślnie 30."
+            }
+          },
+          "name": "hot_tmax_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` days: a tropical night has Tmin above this [°C]; default 20 (TR).",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` days: noc tropikalna ma Tmin powyżej [°C]; domyślnie 20."
+            }
+          },
+          "name": "tropical_tmin_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` degree_days: base of the growing degree days [°C]; default 5.",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` degree_days: próg stopniodni wzrostu [°C]; domyślnie 5."
+            }
+          },
+          "name": "growing_base_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` degree_days: reference temperature of the heating degree days, HDD = Σ (this − Tmean) [°C]; default 18.",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` degree_days: temperatura bazowa stopniodni grzania, HDD = Σ (ta − Tśr) [°C]; domyślnie 18."
+            }
+          },
+          "name": "heating_base_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Only for `index` degree_days: heating threshold (Eurostat's base temperature), a day heats when Tmean is at most this [°C]; default 15.",
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `index` degree_days: temperatura graniczna, dzień grzewczy ma Tśr co najwyżej [°C]; domyślnie 15."
+            }
+          },
+          "name": "heating_limit_c",
+          "required": false,
+          "type": "number",
+          "unit": "°C"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/climate/temperature"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-climate-temperature/1"
+      },
+      "rules": [
+        "Give °C: `means` and `degree_days` need Tmean, `range` Tmax and Tmin."
+      ],
+      "summary": "Compute air temperature statistics: means and normals, characteristic days, degree days, range"
+    },
+    {
+      "check": "commands batch",
+      "computation_version": 1,
+      "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog commands batch --calls '[{\"command\":\"commands list\",\"options\":{\"limit\":1}},{\"command\":\"config show\",\"options\":{}}]'",
+          "result": {
+            "failed": [],
+            "n_calls": 2,
+            "n_failed": 0,
+            "n_ok": 2
+          }
+        },
+        {
+          "call": "meteorolog commands batch --calls '[{\"command\":\"commands list\",\"options\":{\"limit\":1}},{\"command\":\"config show\",\"options\":{}}]' --output results.jsonl --check",
+          "result": {
+            "targets": [
+              {
+                "action": "write",
+                "option": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "commands"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_batch",
+      "i18n": {
+        "pl": {
+          "description": "Uruchamia każde wywołanie, {\"command\": ..., \"options\": {...}}, z `input_file` albo `calls` w jednym procesie; wynik i to koperta wywołania i albo dokument jego błędu, tak jak drukuje je `--json`: wiersz i `output` albo, bez `output`, element i `results`. Nieudane wywołanie nie zatrzymuje pozostałych.",
+          "rules": [
+            "Czytaj `status`: `partial` albo `failed` wskazuje nieudane wywołania w `items`.",
+            "Ścieżki wiersza są względne do `input_file`; obowiązuje polityka ścieżek.",
+            "Wywołanie, które zapisuje plik albo korzysta z sieci, jest odrzucane (`not_in_batch`).",
+            "Przed zapisem pliku uruchom z `check`."
+          ],
+          "summary": "Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie."
+        }
+      },
+      "long": true,
+      "name": "commands batch",
+      "one_of": [
+        [
+          "input_file"
+        ],
+        [
+          "calls"
+        ]
+      ],
+      "operation_id": "meteorolog_commands_batch",
+      "options": [
+        {
+          "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory.",
+          "i18n": {
+            "pl": {
+              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The calls inline instead of `input_file`: a list of what its lines hold, {\"command\": \"<name or operation_id>\", \"options\": {...}}. Relative paths in the options are taken from the working directory.",
+          "examples": [
+            [
+              {
+                "command": "commands list",
+                "options": {
+                  "limit": 1
+                }
+              },
+              {
+                "command": "config show",
+                "options": {}
+              }
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego."
+            }
+          },
+          "items": "object",
+          "name": "calls",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "JSON Lines file of the results, line i for call i, written when the last call is done; missing directories are created. An existing file is replaced only with `force`. Without it nothing is written and the result carries `results`.",
+          "examples": [
+            "results.jsonl"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "examples": [
+            true
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": {
+        "key": true,
+        "method": "POST",
+        "path": "/api/v1/commands/batch"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-commands-batch/1"
+      },
+      "rules": [
+        "Read `status`: `partial` or `failed` lists the failed calls in `items`.",
+        "Paths of a line are relative to `input_file`; the path policy applies.",
+        "A call that writes a file or goes online is refused (`not_in_batch`).",
+        "Run with `check` before writing a file."
+      ],
+      "summary": "Run catalog calls (a JSON Lines file or inline) in one process."
+    },
+    {
+      "check": "commands guide",
+      "computation_version": 1,
+      "description": "Renders the English agent guide from the catalog: `agents` is AGENTS.md, `llms` llms.txt, `agents-md-block` the compact block that `inject` puts into a consumer's AGENTS.md. `output` or `inject` write a file; not for the options of one command: use `commands schema`.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog commands guide --format llms",
+          "result": {
+            "format": "llms"
+          }
+        },
+        {
+          "call": "meteorolog commands guide --format agents-md-block",
+          "result": {
+            "format": "agents-md-block"
+          }
+        }
+      ],
+      "families": [
+        "commands"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_guide",
+      "i18n": {
+        "pl": {
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "rules": [
+            "Pobierz przewodnik raz na sesję; `agents` jest duży.",
+            "Dla krótkiego przeglądu użyj `format=llms`.",
+            "Przed zapisem pliku uruchom z `check`."
+          ],
+          "summary": "Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów."
+        }
+      },
+      "name": "commands guide",
+      "operation_id": "meteorolog_commands_guide",
+      "options": [
+        {
+          "default": "agents",
+          "description": "Kind of guide.",
+          "enum": [
+            {
+              "meaning": "Full AGENTS.md: rules, interfaces, index, flows.",
+              "value": "agents"
+            },
+            {
+              "meaning": "Concise llms.txt: a link list in the llms.txt format.",
+              "value": "llms"
+            },
+            {
+              "meaning": "Compact block between BEGIN/END markers for a consumer's AGENTS.md.",
+              "value": "agents-md-block"
+            }
+          ],
+          "examples": [
+            "llms",
+            "agents-md-block"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj przewodnika.",
+              "enum": {
+                "agents": "Pełny AGENTS.md: zasady, interfejsy, indeks, przepływy.",
+                "agents-md-block": "Zwarty blok między znacznikami BEGIN/END do AGENTS.md projektu korzystającego.",
+                "llms": "Zwięzły llms.txt: lista odnośników w formacie llms.txt."
+              }
+            }
+          },
+          "name": "format",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`.",
+          "i18n": {
+            "pl": {
+              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN meteorolog -->` and `<!-- END meteorolog -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing.",
+          "i18n": {
+            "pl": {
+              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN meteorolog -->` a `<!-- END meteorolog -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia."
+            }
+          },
+          "name": "inject",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/guide"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-guide/1"
+      },
+      "rules": [
+        "Fetch the guide once per session; `agents` is large.",
+        "Use `format=llms` for a short overview.",
+        "Run with `check` before writing a file."
+      ],
+      "summary": "Render the agent guide (AGENTS.md, llms.txt, block) from the catalog."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Lists every command of the tool with name, `operation_id`, summary, MCP families, whether it is read-only and its computation version. Use it first to find a command; use `commands schema` for the options of one command and `commands guide` for the whole guide.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog commands list",
+          "result": {
+            "tool": "meteorolog"
+          }
+        },
+        {
+          "call": "meteorolog commands list --limit 5",
+          "result": {
+            "tool": "meteorolog"
+          }
+        }
+      ],
+      "families": [
+        "commands",
+        "core"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_list",
+      "i18n": {
+        "pl": {
+          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "rules": [
+            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
+            "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
+          ],
+          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+        }
+      },
+      "name": "commands list",
+      "operation_id": "meteorolog_commands_list",
+      "options": [
+        {
+          "default": 100,
+          "description": "Number of commands on one page.",
+          "examples": [
+            5
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba komend na jednej stronie."
+            }
+          },
+          "max": 500,
+          "min": 1,
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+          "i18n": {
+            "pl": {
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+            }
+          },
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/list"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-command-list/1"
+      },
+      "rules": [
+        "Call it first to pick a command.",
+        "Then call `commands schema` with `command` for its options.",
+        "Follow `page.next_cursor` while `page.truncated` is true."
+      ],
+      "summary": "List the catalog commands: name, operation id and summary."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Returns the `meteorolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog commands schema --command 'commands list'",
+          "result": {
+            "tool": "meteorolog"
+          }
+        },
+        {
+          "call": "meteorolog commands schema --command 'config show'",
+          "result": {
+            "tool": "meteorolog"
+          }
+        }
+      ],
+      "families": [
+        "commands",
+        "core"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_schema",
+      "i18n": {
+        "pl": {
+          "description": "Zwraca dokument `meteorolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "rules": [
+            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
+          ],
+          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+        }
+      },
+      "name": "commands schema",
+      "operation_id": "meteorolog_commands_schema",
+      "options": [
+        {
+          "description": "Command name (`commands list`) or its operation_id (`meteorolog_commands_list`); omitted: a page of the whole catalog.",
+          "examples": [
+            "commands list",
+            "config show"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`meteorolog_commands_list`); pominięta: strona całego katalogu."
+            }
+          },
+          "name": "command",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 5,
+          "description": "Number of commands on one page.",
+          "i18n": {
+            "pl": {
+              "description": "Liczba komend na jednej stronie."
+            }
+          },
+          "max": 50,
+          "min": 1,
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+          "i18n": {
+            "pl": {
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+            }
+          },
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/schema"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-commands/1"
+      },
+      "rules": [
+        "Give `command` to get one command instead of a page of the catalog.",
+        "Take option names, units, bounds and enum meanings from `options`."
+      ],
+      "summary": "Return options, result and rules of one command or a catalog page."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog config show",
+          "result": {
+            "credentials": [
+              {
+                "name": "METEOROLOG_API_KEY",
+                "present": false
+              },
+              {
+                "name": "METEOROLOG_API_KEY_FILE",
+                "present": false
+              }
+            ],
+            "store": null
+          }
+        }
+      ],
+      "families": [
+        "config"
+      ],
+      "function": "szkarpawa.catalog.config.config_show",
+      "i18n": {
+        "pl": {
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, czy ustawiono każdą zmienną danych uwierzytelniających (nigdy jej wartość) i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "rules": [
+            "Z `settings[].source` odczytasz, skąd wynika wartość.",
+            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają tylko `present`, nigdy wartości."
+          ],
+          "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
+        }
+      },
+      "name": "config show",
+      "operation_id": "meteorolog_config_show",
+      "options": [],
+      "rest": {
+        "key": true,
+        "method": "GET",
+        "path": "/api/v1/config/show"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "meteorolog-config/1"
+      },
+      "rules": [
+        "Read `settings[].source` to see why a value applies.",
+        "The tool has no store: `store` is null. A credential shows `present`, never its value."
+      ],
+      "summary": "Show the effective settings of the tool and the source of each."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.directions.mean_vector`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog wind direction --input-file tests/fixtures/wind_hourly.csv",
+          "result": {
+            "by": "period",
+            "calm_ms": 0.5,
+            "sectors": 16,
+            "tables": [
+              {
+                "calm_count": 246,
+                "count": 4107,
+                "prevailing_direction_deg": 247.5,
+                "resultant_direction_deg": 191.9325,
+                "steadiness": 0.2159296
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind direction --input-file tests/fixtures/wind_hourly.csv --by season --sectors 8",
+          "result": {
+            "by": "season",
+            "sectors": 8,
+            "tables": [
+              {
+                "prevailing_direction_deg": 90.0,
+                "season": "DJF",
+                "steadiness": 0.3749158
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind direction --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-ms 3.2,0.3,5.8,7.1,6.4,4.4 --direction-deg 270,90,255,260,348.75,11.25",
+          "result": {
+            "by": "period",
+            "tables": [
+              {
+                "count": 5,
+                "prevailing_direction_deg": 270.0,
+                "prevailing_share": 0.4,
+                "resultant_direction_deg": 295.8988
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "wind"
+      ],
+      "function": "meteorolog.operations.wind_direction",
+      "i18n": {
+        "pl": {
+          "description": "Dla każdej tabeli (`by`), bez cisz (`calm_ms`): przeważający sektor z `sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością (kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. Wypadkowa: `statystyk.directions.mean_vector`.",
+          "rules": [
+            "Kierunek to ten, z którego wieje wiatr, także wypadkowej.",
+            "Kierunek wypadkowej czytaj ze stałością: przy 0 jest szumem."
+          ],
+          "summary": "Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr wypadkowy, stałość"
+        }
+      },
+      "name": "wind direction",
+      "one_of": [
+        [
+          "times",
+          "speed_ms",
+          "direction_deg"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_wind_direction",
+      "options": [
+        {
+          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+          "examples": [
+            [
+              "2024-07-01T00:00Z",
+              "2024-07-01T01:00Z",
+              "2024-07-01T02:00Z",
+              "2024-07-01T03:00Z",
+              "2024-07-01T04:00Z",
+              "2024-07-01T05:00Z"
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "times",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline mean wind speed of each observation [m/s].",
+          "examples": [
+            [
+              3.2,
+              0.3,
+              5.8,
+              7.1,
+              6.4,
+              4.4
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Średnia prędkość wiatru każdej obserwacji [m/s] w treści."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "speed_ms",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "m/s"
+        },
+        {
+          "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north.",
+          "examples": [
+            [
+              270.0,
+              90.0,
+              255.0,
+              260.0,
+              348.75,
+              11.25
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Kierunek, z którego wieje wiatr, każdej obserwacji [°] w treści, zgodnie z ruchem wskazówek zegara od północy; 0 i 360 to północ."
+            }
+          },
+          "items": "number",
+          "max": 360,
+          "min": 0,
+          "name": "direction_deg",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "°"
+        },
+        {
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options.",
+          "examples": [
+            "tests/fixtures/wind_hourly.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO 8601 instants in `input_file`; default `time`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna chwil ISO 8601 w `input_file`; domyślnie `time`."
+            }
+          },
+          "name": "time_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the mean wind speed [m/s]; default `wind_speed` (finds `wind_speed [m/s]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna średniej prędkości wiatru [m/s]; domyślnie `wind_speed` (znajduje `wind_speed [m/s]`)."
+            }
+          },
+          "name": "speed_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the wind direction [°]; default `wind_direction`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna kierunku wiatru [°]; domyślnie `wind_direction`."
+            }
+          },
+          "name": "direction_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last calendar year (UTC) of the period; by default the last with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": "period",
+          "description": "The tables of the result: the period, years, seasons or months.",
+          "enum": [
+            {
+              "meaning": "One table of the whole period.",
+              "value": "period"
+            },
+            {
+              "meaning": "One table per calendar year.",
+              "value": "year"
+            },
+            {
+              "meaning": "One per season, DJF, MAM, JJA, SON, each over all years.",
+              "value": "season"
+            },
+            {
+              "meaning": "One per calendar month over all years.",
+              "value": "month"
+            }
+          ],
+          "examples": [
+            "season"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tabele wyniku: okres, lata, pory roku albo miesiące.",
+              "enum": {
+                "month": "Tabela każdego miesiąca kalendarzowego ze wszystkich lat.",
+                "period": "Jedna tabela całego okresu.",
+                "season": "Tabela każdej pory roku (XII–II, III–V, VI–VIII, IX–XI) ze wszystkich lat.",
+                "year": "Tabela każdego roku kalendarzowego."
+              }
+            }
+          },
+          "name": "by",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 16,
+          "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+          "examples": [
+            8
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba sektorów kierunku: 8, 16 albo 36; sektor 0 ma środek na północy."
+            }
+          },
+          "max": 36,
+          "min": 8,
+          "name": "sectors",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": 0.5,
+          "description": "Calm: a speed below this value [m/s], counted apart whatever its direction.",
+          "i18n": {
+            "pl": {
+              "description": "Cisza: prędkość poniżej tej wartości [m/s], liczona osobno bez względu na kierunek."
+            }
+          },
+          "min": 0,
+          "name": "calm_ms",
+          "required": false,
+          "type": "number",
+          "unit": "m/s"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/wind/direction"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-wind-direction/1"
+      },
+      "rules": [
+        "Directions are where the wind blows from, the resultant's too.",
+        "Read the resultant's direction with its steadiness: near 0 it is noise."
+      ],
+      "summary": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness"
+    },
+    {
+      "check": "wind rose",
+      "computation_version": 1,
+      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.directions.rose`). `output`: the roses as one SVG with the data's attribution.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
+          "result": {
+            "by": "period",
+            "class_bounds_ms": [
+              0.5,
+              1.6,
+              3.4
+            ],
+            "sectors": 16,
+            "tables": [
+              {
+                "calm_count": 246,
+                "calm_share": 0.0565127,
+                "missing": 15,
+                "prevailing_sector": 11,
+                "sector_counts": [
+                  55,
+                  111,
+                  194
+                ],
+                "total": 4353
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv --by season --sectors 8 --output rose.svg",
+          "result": {
+            "by": "season",
+            "files": [
+              {
+                "status": "written"
+              }
+            ],
+            "sectors": 8,
+            "tables": [
+              {
+                "prevailing_sector": 2,
+                "season": "DJF",
+                "total": 2172
+              },
+              {
+                "calm_count": 107,
+                "season": "MAM",
+                "total": 1461
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind rose --input-file tests/fixtures/wind_10min.csv --by month --class-bounds-ms 0,2,4,6,8,10 --output rose.svg --check",
+          "result": {
+            "targets": [
+              {
+                "action": "write",
+                "option": "output"
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind rose --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-ms 3.2,0.3,5.8,7.1,6.4,4.4 --direction-deg 270,90,255,260,348.75,11.25",
+          "result": {
+            "by": "period",
+            "sectors": 16,
+            "tables": [
+              {
+                "calm_count": 1,
+                "prevailing_sector": 12,
+                "total": 6
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "wind"
+      ],
+      "function": "meteorolog.operations.wind_rose",
+      "i18n": {
+        "pl": {
+          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_ms` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_ms`; cisze osobno (`statystyk.directions.rose`). `output`: róże w jednym SVG z przypisaniem danych.",
+          "rules": [
+            "Kierunek to ten, z którego wieje wiatr; 360 to północ.",
+            "Granice nie większe niż `calm_ms` odpadają; ona jest pierwszą.",
+            "Udziały są częścią obserwacji policzonych, z ciszami."
+          ],
+          "summary": "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach prędkości; rysunek SVG"
+        }
+      },
+      "name": "wind rose",
+      "one_of": [
+        [
+          "times",
+          "speed_ms",
+          "direction_deg"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_wind_rose",
+      "options": [
+        {
+          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+          "examples": [
+            [
+              "2024-07-01T00:00Z",
+              "2024-07-01T01:00Z",
+              "2024-07-01T02:00Z",
+              "2024-07-01T03:00Z",
+              "2024-07-01T04:00Z",
+              "2024-07-01T05:00Z"
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "times",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline mean wind speed of each observation [m/s].",
+          "examples": [
+            [
+              3.2,
+              0.3,
+              5.8,
+              7.1,
+              6.4,
+              4.4
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Średnia prędkość wiatru każdej obserwacji [m/s] w treści."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "speed_ms",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "m/s"
+        },
+        {
+          "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north.",
+          "examples": [
+            [
+              270.0,
+              90.0,
+              255.0,
+              260.0,
+              348.75,
+              11.25
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Kierunek, z którego wieje wiatr, każdej obserwacji [°] w treści, zgodnie z ruchem wskazówek zegara od północy; 0 i 360 to północ."
+            }
+          },
+          "items": "number",
+          "max": 360,
+          "min": 0,
+          "name": "direction_deg",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "°"
+        },
+        {
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options.",
+          "examples": [
+            "tests/fixtures/wind_hourly.csv",
+            "tests/fixtures/wind_10min.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO 8601 instants in `input_file`; default `time`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna chwil ISO 8601 w `input_file`; domyślnie `time`."
+            }
+          },
+          "name": "time_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the mean wind speed [m/s]; default `wind_speed` (finds `wind_speed [m/s]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna średniej prędkości wiatru [m/s]; domyślnie `wind_speed` (znajduje `wind_speed [m/s]`)."
+            }
+          },
+          "name": "speed_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the wind direction [°]; default `wind_direction`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna kierunku wiatru [°]; domyślnie `wind_direction`."
+            }
+          },
+          "name": "direction_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last calendar year (UTC) of the period; by default the last with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": "period",
+          "description": "The tables of the result: the period, years, seasons or months.",
+          "enum": [
+            {
+              "meaning": "One table of the whole period.",
+              "value": "period"
+            },
+            {
+              "meaning": "One table per calendar year.",
+              "value": "year"
+            },
+            {
+              "meaning": "One per season, DJF, MAM, JJA, SON, each over all years.",
+              "value": "season"
+            },
+            {
+              "meaning": "One per calendar month over all years.",
+              "value": "month"
+            }
+          ],
+          "examples": [
+            "season",
+            "month"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tabele wyniku: okres, lata, pory roku albo miesiące.",
+              "enum": {
+                "month": "Tabela każdego miesiąca kalendarzowego ze wszystkich lat.",
+                "period": "Jedna tabela całego okresu.",
+                "season": "Tabela każdej pory roku (XII–II, III–V, VI–VIII, IX–XI) ze wszystkich lat.",
+                "year": "Tabela każdego roku kalendarzowego."
+              }
+            }
+          },
+          "name": "by",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 16,
+          "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+          "examples": [
+            8
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba sektorów kierunku: 8, 16 albo 36; sektor 0 ma środek na północy."
+            }
+          },
+          "max": 36,
+          "min": 8,
+          "name": "sectors",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Lower bounds of the speed classes [m/s], increasing, the last class open; default the Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1: 0, 0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7.",
+          "examples": [
+            [
+              0.0,
+              2.0,
+              4.0,
+              6.0,
+              8.0,
+              10.0
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Dolne granice klas prędkości [m/s], rosnące, ostatnia klasa otwarta; domyślnie skala Beauforta WMO-No. 8 (2024), tom I, tab. 5.1: 0, 0,3, 1,6, 3,4, 5,5, 8,0, 10,8, 13,9, 17,2, 20,8, 24,5, 28,5, 32,7."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "class_bounds_ms",
+          "required": false,
+          "type": "array",
+          "unit": "m/s"
+        },
+        {
+          "default": 0.5,
+          "description": "Calm: a speed below this value [m/s], counted apart whatever its direction.",
+          "i18n": {
+            "pl": {
+              "description": "Cisza: prędkość poniżej tej wartości [m/s], liczona osobno bez względu na kierunek."
+            }
+          },
+          "min": 0,
+          "name": "calm_ms",
+          "required": false,
+          "type": "number",
+          "unit": "m/s"
+        },
+        {
+          "description": "SVG file to draw the roses to (one per table); missing directories are created, an existing file is replaced only with `force`. Without it nothing is written.",
+          "examples": [
+            "rose.svg"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik SVG z różami (po jednej na tabelę), do zapisania; brakujące katalogi są tworzone, istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "examples": [
+            true
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/wind/rose"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-wind-rose/1"
+      },
+      "rules": [
+        "Directions are where the wind blows from; 360 is north.",
+        "Bounds at or below `calm_ms` are dropped; it is the first.",
+        "Shares are of the observations counted, calms included."
+      ],
+      "summary": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Per table (`by`): the count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "meteorolog wind speed --input-file tests/fixtures/wind_hourly.csv",
+          "result": {
+            "by": "period",
+            "percentiles": [
+              10.0,
+              25.0,
+              50.0,
+              75.0,
+              90.0,
+              95.0,
+              99.0
+            ],
+            "tables": [
+              {
+                "count": 4356,
+                "max_ms": 15.1,
+                "max_time": "2024-04-15T20:00:00Z",
+                "mean_ms": 4.72291,
+                "missing": 12,
+                "power_density_wm2": 130.7205,
+                "weibull": {
+                  "scale_c_ms": 5.52775,
+                  "shape_k": 1.970804
+                }
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind speed --input-file tests/fixtures/wind_hourly.csv --by month --thresholds-ms 3,5,10",
+          "result": {
+            "by": "month",
+            "tables": [
+              {
+                "count": 732,
+                "mean_ms": 4.118033,
+                "month": 1
+              }
+            ],
+            "thresholds_ms": [
+              3.0,
+              5.0,
+              10.0
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind speed --input-file tests/fixtures/wind_10min.csv",
+          "result": {
+            "by": "period",
+            "gust_factor_min_speed_ms": 4.0,
+            "tables": [
+              {
+                "count": 288,
+                "gust_factor": 1.373903,
+                "gust_factor_pairs": 199,
+                "gust_max_ms": 13.9
+              }
+            ]
+          }
+        },
+        {
+          "call": "meteorolog wind speed --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-ms 3.2,0.3,5.8,7.1,6.4,4.4 --gust-ms 5.1,0.9,9,11.4,9.9,6.8",
+          "result": {
+            "by": "period",
+            "tables": [
+              {
+                "count": 6,
+                "gust_factor_pairs": 4,
+                "gust_max_ms": 11.4,
+                "mean_ms": 4.533333
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "wind"
+      ],
+      "function": "meteorolog.operations.wind_speed",
+      "i18n": {
+        "pl": {
+          "description": "Dla każdej tabeli (`by`): liczba, średnia, odchylenie standardowe, minimum, maksimum z czasem, percentyle, udziały prędkości ≥ `thresholds_ms`, średnia gęstość mocy ½ρ·śr(v³) (Europejski atlas wiatru), rozkład Weibulla metodą największej wiarygodności (Seguro i Lambert 2000) z jego średnią i gęstością mocy; z porywami największy poryw i średni współczynnik porywistości (WMO-No. 8).",
+          "rules": [
+            "Cisze są prędkościami jak inne; Weibull bierze prędkości powyżej zera.",
+            "Współczynnik porywistości bierze pary ze średnią prędkością powyżej `gust_factor_min_speed_ms`."
+          ],
+          "summary": "Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład Weibulla, porywy"
+        }
+      },
+      "name": "wind speed",
+      "one_of": [
+        [
+          "times",
+          "speed_ms"
+        ],
+        [
+          "input_file"
+        ]
+      ],
+      "operation_id": "meteorolog_wind_speed",
+      "options": [
+        {
+          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+          "examples": [
+            [
+              "2024-07-01T00:00Z",
+              "2024-07-01T01:00Z",
+              "2024-07-01T02:00Z",
+              "2024-07-01T03:00Z",
+              "2024-07-01T04:00Z",
+              "2024-07-01T05:00Z"
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "string",
+          "name": "times",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Inline mean wind speed of each observation [m/s].",
+          "examples": [
+            [
+              3.2,
+              0.3,
+              5.8,
+              7.1,
+              6.4,
+              4.4
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Średnia prędkość wiatru każdej obserwacji [m/s] w treści."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "speed_ms",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "m/s"
+        },
+        {
+          "description": "Inline largest gust of each observation [m/s].",
+          "examples": [
+            [
+              5.1,
+              0.9,
+              9.0,
+              11.4,
+              9.9,
+              6.8
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Największy poryw każdej obserwacji [m/s] w treści."
+            }
+          },
+          "items": "number",
+          "min": 0,
+          "name": "gust_ms",
+          "required": false,
+          "type": "array",
+          "unit": "m/s"
+        },
+        {
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options.",
+          "examples": [
+            "tests/fixtures/wind_hourly.csv",
+            "tests/fixtures/wind_10min.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the ISO 8601 instants in `input_file`; default `time`.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna chwil ISO 8601 w `input_file`; domyślnie `time`."
+            }
+          },
+          "name": "time_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the mean wind speed [m/s]; default `wind_speed` (finds `wind_speed [m/s]`).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna średniej prędkości wiatru [m/s]; domyślnie `wind_speed` (znajduje `wind_speed [m/s]`)."
+            }
+          },
+          "name": "speed_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the gusts [m/s]; default `wind_gust` when the file has it (without it the gust statistics are null).",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna porywów [m/s]; domyślnie `wind_gust`, gdy plik ją ma (bez niej statystyki porywów są puste)."
+            }
+          },
+          "name": "gust_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last calendar year (UTC) of the period; by default the last with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": "period",
+          "description": "The tables of the result: the period, years, seasons or months.",
+          "enum": [
+            {
+              "meaning": "One table of the whole period.",
+              "value": "period"
+            },
+            {
+              "meaning": "One table per calendar year.",
+              "value": "year"
+            },
+            {
+              "meaning": "One per season, DJF, MAM, JJA, SON, each over all years.",
+              "value": "season"
+            },
+            {
+              "meaning": "One per calendar month over all years.",
+              "value": "month"
+            }
+          ],
+          "examples": [
+            "month"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tabele wyniku: okres, lata, pory roku albo miesiące.",
+              "enum": {
+                "month": "Tabela każdego miesiąca kalendarzowego ze wszystkich lat.",
+                "period": "Jedna tabela całego okresu.",
+                "season": "Tabela każdej pory roku (XII–II, III–V, VI–VIII, IX–XI) ze wszystkich lat.",
+                "year": "Tabela każdego roku kalendarzowego."
+              }
+            }
+          },
+          "name": "by",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Percentiles of the speed [%], 0 to 100; default 10, 25, 50, 75, 90, 95, 99.",
+          "i18n": {
+            "pl": {
+              "description": "Percentyle prędkości [%], od 0 do 100; domyślnie 10, 25, 50, 75, 90, 95, 99."
+            }
+          },
+          "items": "number",
+          "max": 100,
+          "min": 0,
+          "name": "percentiles",
+          "required": false,
+          "type": "array",
+          "unit": "%"
+        },
+        {
+          "description": "Speed thresholds [m/s], positive: the share of speeds at or above each; default 5, 10, 15, 20.",
+          "examples": [
+            [
+              3.0,
+              5.0,
+              10.0
+            ]
+          ],
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Progi prędkości [m/s], dodatnie: udział prędkości co najmniej każdego; domyślnie 5, 10, 15, 20."
+            }
+          },
+          "items": "number",
+          "name": "thresholds_ms",
+          "required": false,
+          "type": "array",
+          "unit": "m/s"
+        },
+        {
+          "default": 1.225,
+          "description": "Air density of the power densities [kg/m³]; default 1.225 (the standard atmosphere, European Wind Atlas).",
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Gęstość powietrza gęstości mocy [kg/m³]; domyślnie 1,225 (atmosfera standardowa, Europejski atlas wiatru)."
+            }
+          },
+          "name": "air_density_kgm3",
+          "required": false,
+          "type": "number",
+          "unit": "kg/m³"
+        },
+        {
+          "default": 4.0,
+          "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8).",
+          "i18n": {
+            "pl": {
+              "description": "Współczynnik porywistości bierze pary ze średnią prędkością powyżej tej [m/s]; domyślnie 4 (silny wiatr, WMO-No. 8)."
+            }
+          },
+          "min": 0,
+          "name": "gust_factor_min_speed_ms",
+          "required": false,
+          "type": "number",
+          "unit": "m/s"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/wind/speed"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "meteorolog-wind-speed/1"
+      },
+      "rules": [
+        "Calms are speeds like any other; Weibull takes the speeds above zero.",
+        "The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`."
+      ],
+      "summary": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts"
+    }
+  ],
+  "schema": "meteorolog-commands/1",
+  "tool": "meteorolog",
+  "version": "0.2.0"
+}
