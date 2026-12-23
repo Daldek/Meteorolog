@@ -103,7 +103,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-Every command has `computation_version` 1 in this release, a route
+`climate precipitation` and the three `wind` commands have `computation_version` 2, the
+others 1; every command has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -161,16 +162,19 @@ An option that belongs to one `index` has no catalog default: its description sa
     means;
   - `intensity`: per year `total_mm`, `wet_days`, `wet_day_total_mm`, `sdii_mm`;
     `period` `mean_total_mm`, `mean_sdii_mm`;
-  - `heavy`: per year `sums_mm`, `shares_percent` and `days` above each percentile of
-    the reference period's wet days; `period` `wet_days`, `thresholds_mm`,
+  - `heavy`: per year `sums_mm` (R95p, which the ETCCDI's list calls R95pTOT),
+    `shares_percent` (those sums in % of the wet days', ClimPACT's R95pTOT) and `days`
+    above each percentile of the reference period's wet days; `period` `wet_days`, `thresholds_mm`,
     `mean_shares_percent`;
   - `seasonality`: per year `pci`, `pci_class`, `si`, `si_class`; `period` the regime of
     the monthly normals (`months[]` with `share_percent` and `coefficient`), the
     period's and the mean PCI and SI with their classes.
 - **Rules:** a window of `maxima` counts in the year of its last day; percentiles of
   `heavy` are Hyndman and Fan's type 8 of at least 100 wet days, otherwise
-  `calculation_error` (`too_few_wet_days`); ETCCDI's definitions for R10mm, R20mm,
-  SDII, R95pTOT and R99pTOT (ADR-0032, ADR-0044).
+  `calculation_error` (`too_few_wet_days`), and a day equal to the percentile is not
+  above it ([ADR-002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md));
+  ETCCDI's definitions for R10mm, R20mm, SDII and the sums R95p and R99p (ADR-0032,
+  ADR-0044).
 - **Notices:** `accumulated_totals`, `normal_not_computed`, `short_reference_period`.
 
 ### 4.3 `climate spells` (Hydrolog's `meteo spells`)
@@ -299,6 +303,10 @@ An option that belongs to one `index` has no catalog default: its description sa
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
+- **Notices:** `directions_in_tens` (tables whose every direction is a multiple of 10°
+  while the sectors hold different numbers of them: 3 or 2 in 16, 5 or 4 in 8; details
+  `by`, `tables`, `sectors`, `most`, `fewest`; the counts are not corrected),
+  `groups_left_out`.
 
 ### 4.10 `wind speed` (new)
 
@@ -308,15 +316,19 @@ An option that belongs to one `index` has no catalog default: its description sa
 - **Result `meteorolog-wind-speed/1`:** per table the count, missing, mean, standard
   deviation, minimum, maximum and its time, the percentiles, the share at or above each
   threshold, the mean power density ½ρ·mean(v³), the Weibull fit (shape k, scale c, its
-  mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k)), and with a gust series the
-  largest gust with its time and the mean gust factor.
+  mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k), the speeds fitted `count` and
+  the zeros left out `zero_count`), and with a gust series the largest gust with its
+  time, the mean gust factor, its pairs and the pairs left out (`gust_below_mean`).
 - **Rules:** the Weibull fit is by maximum likelihood of the positive speeds (Seguro
   and Lambert, 2000, eqs. 4–5; the Global Wind Atlas report, eqs. 5.9–5.10), solved
   iteratively for k; the gust factor is the mean of gust / mean speed over the pairs
   whose mean speed is above `gust_factor_min_speed_ms` (WMO-No. 8 (2024), Vol. I,
-  Chapter 5, Annex).
+  Chapter 5, Annex); a pair whose gust is below its mean speed is impossible and left
+  out ([ADR-002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)).
 - **Notices:** `weibull_not_fitted` (a table without two different speeds above zero;
-  details `by`, `tables`), `groups_left_out`.
+  details `by`, `tables`), `gust_below_mean` (pairs left out; `by`, `tables`, `count`),
+  `gust_period_unknown` (a gust factor from a series with a step above 10 minutes, whose
+  gusts and means may be of different periods; `step_minutes`), `groups_left_out`.
 
 ### 4.11 `wind direction` (new)
 
@@ -329,7 +341,8 @@ An option that belongs to one `index` has no catalog default: its description sa
 - **Rules:** the resultant vector is Statystyk's `statystyk.mean_vector`,
   its Tier A formula `resultant_vector` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)); directions are where the wind blows
   from, and so are the resultant's.
-- **Notices:** `groups_left_out`.
+- **Notices:** `directions_in_tens` (as for `wind rose`: the prevailing sector),
+  `groups_left_out`.
 
 ### 4.12 The framework's commands
 
@@ -384,7 +397,7 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
   property tests on each spec (CMP-6.5, CMP-6.9); frozen oracles (the SPI of
   `climate-indices` at Warszawa-Okęcie 1991–2020) are in `tests/oracles/`.
-- **Computation versions.** `computation_version` per command (C1), 1 for each in this
+- **Computation versions.** `computation_version` per command (C1), 1 for each in the first
   release (a moved command keeps its version). It is raised whenever the result or
   error for the same input and options can change: a formula, a default, input
   handling, a dependency's numerics (Statystyk's rose and resultant vector among

@@ -108,6 +108,7 @@ __all__ = [
     "SpeedTable",
     "SpeedWeibull",
     "TableKey",
+    "TensOfDegrees",
     "WindDirection",
     "WindRose",
     "WindSpeed",
@@ -115,7 +116,9 @@ __all__ = [
     "calendar_years",
     "gust_factor",
     "speed_classes",
+    "step_minutes",
     "table_groups",
+    "tens_of_degrees",
     "wind_direction",
     "wind_power_density",
     "wind_rose",
@@ -197,6 +200,14 @@ _HYNDMAN_FAN = Source(
     locator="definition 7: p(k) = (k - 1) / (n - 1), linear interpolation between "
     "the order statistics",
     url="https://doi.org/10.1080/00031305.1996.10473566",
+)
+_DROPPO_NAPIER = Source(
+    citation="Droppo, J. G. and Napier, B. A. (2008). Wind direction bias in "
+    "generating wind roses and conducting sector-based air dispersion modeling. "
+    "Journal of the Air and Waste Management Association 58(7), 913-918",
+    locator="abstract: a bias of about +30 % for the sectors of north, south, east "
+    "and west and of about -10 % for the others",
+    url="https://doi.org/10.3155/1047-3289.58.7.913",
 )
 _RECORD_REASON: Final = (
     "a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, "
@@ -692,6 +703,71 @@ def _all_missing(by: str) -> CalculationError:
     )
 
 
+# --- directions in tens of degrees ----------------------------------------------------
+
+
+class TensOfDegrees(NamedTuple):
+    """The tables whose directions, in tens of degrees, fill the sectors unevenly.
+
+    Attributes
+    ----------
+    tables : list of int or str
+        The keys of the tables.
+    most, fewest : int
+        The largest and the smallest number of the directions 10, 20, ..., 360 in one
+        sector.
+    """
+
+    tables: list[int | str]
+    most: int
+    fewest: int
+
+
+def tens_of_degrees(
+    times: NDArray[np.datetime64],
+    speeds_ms: NDArray[np.float64],
+    directions_deg: NDArray[np.float64],
+    *,
+    sectors: int,
+    calm_ms: float,
+    by: str,
+) -> TensOfDegrees | None:
+    """Find the tables whose every direction is a multiple of ten degrees.
+
+    Such directions fill sectors whose width is no multiple of ten degrees unevenly:
+    of 16 sectors those on north, east, south and west hold three of them, the others
+    two (Droppo and Napier, 2008). No count is corrected for it.
+
+    Parameters
+    ----------
+    times, speeds_ms, directions_deg : numpy.ndarray
+        The series, as :func:`wind_rose` takes it.
+    sectors : int
+        The number of direction sectors.
+    calm_ms : float
+        The calm threshold: the directions of the calms are not looked at.
+    by : str
+        The tables (:func:`table_groups`).
+
+    Returns
+    -------
+    TensOfDegrees or None
+        The tables, ``None`` without one or when each sector holds as many tens.
+    """
+    tens = np.arange(10.0, 361.0, 10.0)
+    held = rose(tens, np.ones(tens.size), sectors=sectors, bounds=[0.0]).sector_counts
+    if max(held) == min(held):
+        return None
+    known = (speeds_ms >= calm_ms) & ~np.isnan(directions_deg)
+    tables = [
+        _key_value(key)
+        for key, rows in table_groups(times, by)
+        if (counted := directions_deg[rows[known[rows]]]).size
+        and not bool(np.any(counted % 10.0))
+    ]
+    return TensOfDegrees(tables, max(held), min(held)) if tables else None
+
+
 # --- the power density and the gust factor (Tier A) ----------------------------------
 
 _EXACT_IN_BINARY: Final = Tolerance(
@@ -1074,7 +1150,8 @@ GUST_FACTOR: Final = FormulaSpec(
         "the pairs as given: the caller takes the strong wind cases, mean speeds "
         "above 4 m/s by default (WMO-No. 8, Chapter 5, Annex), with both values",
         "each pair of equal weight; a gust below its mean speed, which no instrument "
-        "should give, is kept and lowers the factor",
+        "should give, lowers the factor: wind speed leaves such pairs out "
+        "(gust_statistics)",
     ),
     assumptions=(
         "the gust and the mean speed of a pair belong to the same interval (10 min "
@@ -1150,6 +1227,10 @@ class SpeedWeibull(JsonResultMixin):
         The scale parameter [m/s].
     count : int
         The speeds above zero it was fitted to.
+    zero_count : int
+        The speeds of zero left out of the fit. ``mean_ms`` and
+        ``power_density_wm2`` are those of the wind when it blows; times
+        ``count / (count + zero_count)`` they stand for every observation.
     mean_ms : float
         The distribution's mean speed, ``c Γ(1 + 1/k)`` [m/s].
     power_density_wm2 : float
@@ -1159,6 +1240,7 @@ class SpeedWeibull(JsonResultMixin):
     shape_k: float
     scale_c_ms: float
     count: int
+    zero_count: int
     mean_ms: float
     power_density_wm2: float
 
@@ -1199,9 +1281,13 @@ class SpeedTable(JsonResultMixin):
         Its first instant (ISO 8601, UTC).
     gust_factor : float or None
         The mean gust factor of the pairs whose mean speed is above the result's
-        ``gust_factor_min_speed_ms``; ``None`` without such a pair.
+        ``gust_factor_min_speed_ms`` and whose gust is not below it; ``None`` without
+        such a pair.
     gust_factor_pairs : int or None
         Those pairs.
+    gust_below_mean : int or None
+        The pairs above ``gust_factor_min_speed_ms`` left out because their gust is
+        below their mean speed; ``None`` without a gust series.
     """
 
     year: int | None
@@ -1223,6 +1309,7 @@ class SpeedTable(JsonResultMixin):
     gust_max_time: str | None
     gust_factor: float | None
     gust_factor_pairs: int | None
+    gust_below_mean: int | None
 
 
 @dataclass
@@ -1264,6 +1351,25 @@ class WindSpeed(JsonResultMixin):
     tables_left_out: list[int | str]
 
 
+def step_minutes(times: NDArray[np.datetime64]) -> float | None:
+    """Return the median step of a series [min], ``None`` for fewer than two instants.
+
+    Parameters
+    ----------
+    times : numpy.ndarray
+        The instants (UTC, ``datetime64``), strictly increasing.
+
+    Returns
+    -------
+    float or None
+        The median of the differences between neighbours, which gaps do not move.
+    """
+    if times.size < 2:
+        return None
+    steps = np.diff(times.astype("datetime64[s]")).astype(np.float64)
+    return float(np.median(steps)) / 60.0
+
+
 def _weibull(speeds: NDArray[np.float64], density: float) -> SpeedWeibull | None:
     """Fit the speeds above zero; ``None`` with fewer than two different ones."""
     positive = speeds[speeds > 0.0]
@@ -1278,6 +1384,7 @@ def _weibull(speeds: NDArray[np.float64], density: float) -> SpeedWeibull | None
         shape_k=fit.shape_k,
         scale_c_ms=fit.scale_c_ms,
         count=fit.count,
+        zero_count=int(speeds.size - positive.size),
         mean_ms=moments.mean_ms,
         power_density_wm2=moments.power_density_wm2,
     )
@@ -1357,6 +1464,7 @@ def _speed_table(
         gust_max_time=None,
         gust_factor=None,
         gust_factor_pairs=None,
+        gust_below_mean=None,
     )
     if gusts is not None:
         has_gust = ~np.isnan(gusts)
@@ -1367,6 +1475,10 @@ def _speed_table(
             table.gust_max_time = _iso(stamps[top])
         strong = known & has_gust
         strong[strong] = speeds[strong] > options.gust_factor_min_speed_ms
+        below = np.zeros(strong.size, dtype=bool)
+        below[strong] = gusts[strong] < speeds[strong]
+        table.gust_below_mean = int(below.sum())
+        strong &= ~below
         table.gust_factor_pairs = int(strong.sum())
         if table.gust_factor_pairs:
             table.gust_factor = gust_factor(speeds[strong], gusts[strong])
@@ -1394,7 +1506,8 @@ def wind_speed(
     (:func:`meteorolog.weibull.weibull_maximum_likelihood`,
     :func:`meteorolog.weibull.weibull_moments`); with gusts, the highest with its
     time and the mean gust factor (:func:`gust_factor`) of the pairs whose mean speed
-    is above ``gust_factor_min_speed_ms``. Calms are speeds like any other.
+    is above ``gust_factor_min_speed_ms``; a pair whose gust is below its mean speed
+    is impossible, so it is left out and counted. Calms are speeds like any other.
 
     Parameters
     ----------
@@ -1743,6 +1856,15 @@ TIER_B: Final = (
         source=_WMO_100,
     ),
     TierBSpec(
+        name="directions_in_tens_of_degrees",
+        function="meteorolog.wind.tens_of_degrees",
+        definition="the tables whose every direction, calms left out, is a multiple of "
+        "10 degrees, while the sectors hold different numbers of the directions 10, "
+        "20, ..., 360: 3 or 2 in 16 sectors, 5 or 4 in 8, 1 in 36",
+        convention="the table is named in a notice, its counts are not corrected",
+        source=_DROPPO_NAPIER,
+    ),
+    TierBSpec(
         name="wind_speed_statistics",
         function="meteorolog.wind.wind_speed",
         definition="per table the count, mean, sample standard deviation (n - 1), "
@@ -1759,9 +1881,10 @@ TIER_B: Final = (
         function="meteorolog.wind.wind_speed",
         definition="per table the highest gust and its time, and the mean gust "
         "factor (gust_factor) of the pairs of gust and mean speed whose mean speed is "
-        "above a threshold",
+        "above a threshold and whose gust is not below it",
         convention="the strong wind cases above 4 m/s by default; a pair needs both "
-        "values; no factor without a pair",
+        "values; a gust below its mean speed is impossible (files write 0 for a gust "
+        "not recorded), its pair is left out and counted; no factor without a pair",
         source=_GUSTS,
     ),
     TierBSpec(

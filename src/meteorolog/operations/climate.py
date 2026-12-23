@@ -522,7 +522,7 @@ def climate_precipitation(
     them (M1); ``maxima``, the largest daily sums of each year and month and the
     largest sums of ``durations_days`` with dates (M2); ``days`` with P at or above
     ``thresholds_mm`` (M5); ``intensity``, the mean annual sum and the SDII (M4);
-    ``heavy``, the sums above the ``percentiles`` of the wet days (R95pTOT, R99pTOT;
+    ``heavy``, the sums above the ``percentiles`` of the wet days (R95p, R99p;
     M7); ``seasonality``, the regime of the normals, PCI and SI (M9). The normals of
     ``sums`` and ``seasonality`` and the percentiles of ``heavy`` come from the
     reference period, the values of each analysed year from its own days.

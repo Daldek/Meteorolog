@@ -412,7 +412,7 @@
         "readOnlyHint": true,
         "title": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime"
       },
-      "description": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime\n\nOne `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95pTOT, R99pTOT), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.\n\nGive daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads. For quantiles of `maxima` run Statystyk's `series frequency` on them.",
+      "description": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime\n\nOne `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95p, R99p), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.\n\nGive daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads. For quantiles of `maxima` run Statystyk's `series frequency` on them.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -519,7 +519,7 @@
             "type": "integer"
           },
           "percentiles": {
-            "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95pTOT, R99pTOT).",
+            "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95p, R99p).",
             "items": {
               "exclusiveMaximum": 100,
               "exclusiveMinimum": 0,
@@ -1733,7 +1733,7 @@
         "readOnlyHint": true,
         "title": "Compute the SPI of several scales and the relative precipitation of months and years"
       },
-      "description": "Compute the SPI of several scales and the relative precipitation of months and years\n\nThe SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.\n\nA fit needs sums in 80 % of the reference years; 30 or more are advised.",
+      "description": "Compute the SPI of several scales and the relative precipitation of months and years\n\nThe SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.\n\nA fit needs sums in 80 % of the reference years; 30 or more are advised. The SPI is held within ±3.09: rarer sums all read ±3.09.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4555,7 +4555,7 @@
           },
           "sectors": {
             "default": 16,
-            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. Directions in tens of degrees need 36: 8 and 16 favour some of them.",
             "maximum": 36,
             "minimum": 8,
             "type": "integer"
@@ -5051,7 +5051,7 @@
           },
           "sectors": {
             "default": 16,
-            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. Directions in tens of degrees need 36: 8 and 16 favour some of them.",
             "maximum": 36,
             "minimum": 8,
             "type": "integer"
@@ -5492,7 +5492,7 @@
           },
           "gust_factor_min_speed_ms": {
             "default": 4.0,
-            "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8).",
+            "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8). A pair whose gust is below its mean speed is left out and counted (`gust_below_mean`).",
             "minimum": 0,
             "type": "number"
           },

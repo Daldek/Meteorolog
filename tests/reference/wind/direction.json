@@ -1,6 +1,6 @@
 {
   "command": "wind direction",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -669,6 +669,83 @@
         }
       },
       "sha256": "f55c843d2987abd4d331c782088630dd758ae628a594783acbd91c7217ed62ce"
+    },
+    {
+      "name": "inline-tens",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z",
+          "2024-07-01T04:00:00Z"
+        ],
+        "speed_ms": [
+          3.0,
+          4.0,
+          5.0,
+          0.1,
+          6.0
+        ],
+        "direction_deg": [
+          350,
+          10,
+          360,
+          90,
+          270
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T04:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_ms": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 4,
+              "calm_count": 1,
+              "calm_share": 0.2,
+              "missing": 0,
+              "prevailing_sector": 0,
+              "prevailing_direction_deg": 0.0,
+              "prevailing_share": 0.75,
+              "resultant_direction_deg": 333.9011238636601,
+              "resultant_speed_ms": 3.31101747463783,
+              "mean_speed_ms": 4.5,
+              "steadiness": 0.7357816610306289,
+              "mean_direction_deg": 341.3893599088931,
+              "mean_resultant_length": 0.783366782453335
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "directions_in_tens",
+            "details": {
+              "by": "period",
+              "tables": [
+                "period"
+              ],
+              "sectors": 16,
+              "most": 3,
+              "fewest": 2
+            }
+          }
+        ]
+      },
+      "sha256": "14fd4f85748a6667f35b7c7d5e38f218a5c54d02de10c72d7550cfbed74ac537"
     }
   ]
 }

@@ -3,12 +3,12 @@ name = "wet_day_percentile"
 title = "Percentile of the precipitation of the wet days (quantile type 8)"
 function = "meteorolog.precipitation.wet_day_percentile"
 family = "statistic"
-formula_version = 1
+formula_version = 2
 status = "referenced"
 equation = "x(1) <= ... <= x(n) the precipitation of the days with P >= Pw; h = (n + 1/3) p / 100 + 1/3, k its whole part; Q = x(1) for h <= 1, x(n) for h >= n, else x(k) + (h - k) (x(k + 1) - x(k))"
 latex = "h = \\left(n + \\tfrac{1}{3}\\right)\\frac{p}{100} + \\tfrac{1}{3},\\quad Q = x_{(k)} + (h - k)\\left(x_{(k+1)} - x_{(k)}\\right),\\quad k = \\lfloor h \\rfloor"
 validation = "none: a sample quantile"
-conventions = ["quantile type 8 of Hyndman and Fan (1996), median-unbiased, as climdex.pcic 1.1-11 (quantile type 8) and NumPy's method median_unbiased", "the wet days (P >= Pw) of the period given; a missing day (NaN) is left out", "the series function gives the wet days of the reference period and needs at least 100 of them (too_few_wet_days, Hydrolog's minimum, ADR-0032)"]
+conventions = ["quantile type 8 of Hyndman and Fan (1996), median-unbiased, as climdex.pcic 1.1-11 (quantile type 8) and NumPy's method median_unbiased", "computed in fractions of the decimals of the values and rounded once, so that a percentile equal to a day's value is that value: NumPy's can be a rounding beside it, and a day equal to the percentile then counted as above it (formula_version 1)", "the wet days (P >= Pw) of the period given; a missing day (NaN) is left out", "the series function gives the wet days of the reference period and needs at least 100 of them (too_few_wet_days, Hydrolog's minimum, ADR-0032)"]
 assumptions = []
 notices = []
 reference_cases = ["tests/fixtures/formulas/meteo-indices-cases.json"]
@@ -34,8 +34,9 @@ wet_day_mm = 1.0
 percentile_mm = 1.0
 
 [properties.scalings.tolerance]
-reason = "doubling every value is exact in binary but for an interpolation in the subnormal range, rounded to a multiple of 5e-324"
+reason = "the order statistics are read as decimals, and the double of a value's shortest decimal is within a rounding of its double's; in the subnormal range a multiple of 5e-324"
 abs = 2e-323
+rel = 1e-15
 
 [[properties.limits]]
 name = "exact_oracle"

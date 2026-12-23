@@ -13,8 +13,8 @@ hydrological years November - October), each a function of this module:
 * :func:`precipitation_intensity` -- the mean annual sum and the mean precipitation of
   a wet day, SDII (M4);
 * :func:`heavy_precipitation` -- the sums on the days above percentiles of the wet days
-  of the period and their share in the total of the wet days, R95pTOT and R99pTOT
-  (M7);
+  of the period and their share in the total of the wet days, R95pTOT and R99pTOT of
+  ClimPACT (M7);
 * :func:`precipitation_seasonality` -- the monthly regime of the normals, Oliver's
   precipitation concentration index and Walsh and Lawler's seasonality index (M9).
 
@@ -219,7 +219,7 @@ a wet day, R10mm and R20mm of the ETCCDI."""
 DEFAULT_WET_DAY_MM = 1.0
 """A wet day has at least this precipitation [mm] (ETCCDI, Zhang et al., 2011)."""
 DEFAULT_PERCENTILES: tuple[float, ...] = (95.0, 99.0)
-"""Percentiles of the wet days of R95pTOT and R99pTOT (ETCCDI)."""
+"""Percentiles of the wet days of R95p and R99p (ETCCDI)."""
 MIN_WET_DAYS = 100
 """Fewest wet days of the period the percentiles of :func:`heavy_precipitation` are
 estimated from."""
@@ -589,6 +589,26 @@ _PERCENTILE = Variable(
 )
 
 
+def _quantile_type8(values: NDArray[np.float64], percent: float) -> float:
+    """Return definition 8 of Hyndman and Fan, exact until its one last rounding.
+
+    The rank and the interpolation are computed in fractions, the percentile and the
+    two order statistics read as the decimals they are written in: a percentile that
+    falls on an observation, or between two of them on a decimal another day has, is
+    the same number as that day's value, so ``P > percentile`` leaves the day out.
+    """
+    size = values.size
+    third = Fraction(1, 3)
+    rank = (size + third) * Fraction(repr(percent)) / 100 + third
+    rank = min(max(rank, Fraction(1)), Fraction(size))
+    below = math.floor(rank)
+    above = min(below + 1, size)
+    ranked = np.partition(values, (below - 1, above - 1))
+    low = Fraction(repr(float(ranked[below - 1])))
+    high = Fraction(repr(float(ranked[above - 1])))
+    return float(low + (rank - below) * (high - low))
+
+
 def _type8(values: Sequence[float], wet_day: float, percent: float) -> float:
     """Return definition 8 of Hyndman and Fan in exact fractions: the oracle."""
     ranked = sorted(_exact_wet(values, wet_day))
@@ -615,8 +635,8 @@ def _percentile_oracle(run: Callable[..., Values]) -> None:
                 out.real("percentile_mm"),
                 _type8(values, wet_day, percent),
                 rel=1e-14,
-                reason="exact fractions against NumPy's interpolation, a few "
-                "roundings of 1.1e-16",
+                reason="exact fractions of the binary values against those of their "
+                "decimals: a few roundings of 1.1e-16",
             )
 
 
@@ -657,9 +677,10 @@ WET_DAY_PERCENTILE: Final = FormulaSpec(
                 outputs={"percentile_mm": 1.0},
                 tolerance=Tolerance(
                     abs=2e-323,
-                    reason="doubling every value is exact in binary but for an "
-                    "interpolation in the subnormal range, rounded to a multiple of "
-                    "5e-324",
+                    rel=1e-15,
+                    reason="the order statistics are read as decimals, and the double "
+                    "of a value's shortest decimal is within a rounding of its "
+                    "double's; in the subnormal range a multiple of 5e-324",
                 ),
             ),
         ),
@@ -672,11 +693,15 @@ WET_DAY_PERCENTILE: Final = FormulaSpec(
         ),
     ),
     validation="none: a sample quantile",
-    formula_version=1,
+    formula_version=2,
     status="referenced",
     conventions=(
         "quantile type 8 of Hyndman and Fan (1996), median-unbiased, as climdex.pcic "
         "1.1-11 (quantile type 8) and NumPy's method median_unbiased",
+        "computed in fractions of the decimals of the values and rounded once, so that "
+        "a percentile equal to a day's value is that value: NumPy's can be a rounding "
+        "beside it, and a day equal to the percentile then counted as above it "
+        "(formula_version 1)",
         "the wet days (P >= Pw) of the period given; a missing day (NaN) is left out",
         "the series function gives the wet days of the reference period and needs "
         "at least 100 of them (too_few_wet_days, Hydrolog's minimum, ADR-0032)",
@@ -732,9 +757,7 @@ def wet_day_percentile(
         wet_day_mm=wet_day_mm,
         percentile=percentile,
     )
-    value = float(
-        np.percentile(_wet(x), x.real("percentile"), method="median_unbiased")
-    )
+    value = _quantile_type8(_wet(x), x.real("percentile"))
     return checked_outputs(WET_DAY_PERCENTILE, {"percentile_mm": value}).real(
         "percentile_mm"
     )
@@ -781,7 +804,7 @@ HEAVY_SHARE: Final = FormulaSpec(
     equation=(
         "R = the sum of P over the days with P > Pt (R95p for the 95th percentile of "
         "the wet days), D their number, PRCPTOT the sum of P over the days with P >= "
-        "Pw; share = 100 R / PRCPTOT (R95pTOT); Pt >= Pw"
+        "Pw; share = 100 R / PRCPTOT (ClimPACT's R95pTOT); Pt >= Pw"
     ),
     latex=(
         r"R = \sum_{P_i > P_t} P_i,\quad \mathrm{PRCPTOT} = \sum_{P_i \ge P_w} P_i,"
@@ -930,7 +953,7 @@ class HeavyPrecipitationShare(NamedTuple):
     wet_day_total_mm : float
         The precipitation of the wet days [mm] (PRCPTOT).
     share_percent : float
-        ``heavy_mm`` in % of ``wet_day_total_mm`` (R95pTOT).
+        ``heavy_mm`` in % of ``wet_day_total_mm`` (ClimPACT's R95pTOT).
     """
 
     heavy_mm: float
@@ -2588,7 +2611,7 @@ class HeavyPrecipitationYear(JsonResultMixin):
         For each percentile: the precipitation of the days with P above its
         threshold (R95p, R99p) [mm].
     shares_percent : list of float or None
-        Those sums in % of ``wet_day_total_mm`` (R95pTOT, R99pTOT).
+        Those sums in % of ``wet_day_total_mm`` (ClimPACT's R95pTOT, R99pTOT).
     days : list of int or None
         The days above each threshold.
     """
@@ -2684,12 +2707,13 @@ def heavy_precipitation(
     ``wet_day_mm``) of the reference period, quantile type 8 (Hyndman and Fan, 1996,
     as climdex.pcic of the ETCCDI), from at least 100 wet days; a year sums the
     precipitation of its days above each threshold (R95p, R99p) and gives it in % of
-    the precipitation of its wet days (R95pTOT, R99pTOT; Zhang et al., 2011). A year
+    the precipitation of its wet days (ClimPACT's R95pTOT, R99pTOT). The ETCCDI's
+    R95pTOT is the sum in mm, not this share (Zhang et al., 2011). A year
     needs every day. The ETCCDI takes the percentiles of a base period, 1961-1990
     (Klein Tank et al., 2009; Zhang et al., 2011), and a period longer than 30 years
     gives steadier percentiles (WMO-No. 1203, 5.2.2); the bootstrap of the years
     inside the base period (Zhang et al., 2005) is one of the temperature indices,
-    not of R95pTOT.
+    not of these sums.
 
     Parameters
     ----------
