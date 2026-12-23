@@ -3665,5 +3665,5 @@
   ],
   "schema": "meteorolog-commands/1",
   "tool": "meteorolog",
-  "version": "0.1.2"
+  "version": "0.2.0"
 }
