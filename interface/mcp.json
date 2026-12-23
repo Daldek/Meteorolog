@@ -1,0 +1,5881 @@
+{
+  "schema": "meteorolog-mcp/1",
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute Sielianinov's hydrothermal coefficient of the months IV–IX and of their days above 10 °C"
+      },
+      "description": "Compute Sielianinov's hydrothermal coefficient of the months IV–IX and of their days above 10 °C\n\nk = P/(0.1 Σt) of each month April–September (Σt the monthly mean temperature times its days; Skowera and Puła, 2004) and of the season: the days of April–September with Tmean > 10 °C of each year (Miś, 2026, eq. 4), with the nine classes of Skowera and Puła. Needs daily P [mm] and Tmean [°C].\n\nThe season needs both values on every day of April–September.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "date_column": {
+            "description": "Column of the ISO dates in `input_file`; default `date`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "dates": {
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First calendar year of the period; by default the first year with a value. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last calendar year of the period; by default the last with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "precipitation_column": {
+            "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_flag_column": {
+            "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_mm": {
+            "description": "Inline daily precipitation [mm], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tmean_c": {
+            "description": "Inline daily mean air temperature [°C], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tmean_column": {
+            "description": "Column of the daily mean temperature [°C]; default `Tmean`.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_climate_hydrothermal",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime"
+      },
+      "description": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime\n\nOne `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95pTOT, R99pTOT), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.\n\nGive daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads. For quantiles of `maxima` run Statystyk's `series frequency` on them.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "index": "sums",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "durations_days": [
+              2,
+              5
+            ],
+            "index": "maxima",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "index": "days",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "first_year": 2020,
+            "index": "intensity",
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "last_year": 2023,
+            "year_type": "hydrological"
+          },
+          {
+            "index": "heavy",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "index": "seasonality",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "first_year": 2022,
+            "index": "sums",
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "last_year": 2023,
+            "reference_first_year": 2019,
+            "reference_last_year": 2021
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "date_column": {
+            "description": "Column of the ISO dates in `input_file`; default `date`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "dates": {
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "durations_days": {
+            "description": "Only for `index` maxima: durations of the multi-day sums [days], whole numbers from 1; default 2, 3, 5, 10 (1 day is always given). [d]",
+            "items": {
+              "minimum": 1,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "index": {
+            "description": "The statistic to compute.",
+            "enum": [
+              "sums",
+              "maxima",
+              "days",
+              "intensity",
+              "heavy",
+              "seasonality"
+            ],
+            "type": "string"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "percentiles": {
+            "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95pTOT, R99pTOT).",
+            "items": {
+              "exclusiveMaximum": 100,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "precipitation_column": {
+            "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_flag_column": {
+            "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_mm": {
+            "description": "Inline daily precipitation [mm], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "reference_first_year": {
+            "description": "Only for `index` sums, heavy and seasonality: first year (of `year_type`) of the reference period of the normals, the wet-day percentiles and the regime; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reference_last_year": {
+            "description": "Only for `index` sums, heavy and seasonality: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "thresholds_mm": {
+            "description": "Only for `index` days: thresholds of daily precipitation [mm], positive; default 0.1, 1, 10, 20 (R10mm, R20mm of the ETCCDI).",
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "wet_day_mm": {
+            "description": "Only for `index` intensity and heavy: a wet day has at least this precipitation [mm]; default 1 (ETCCDI).",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "year_type": {
+            "default": "calendar",
+            "description": "The kind of year of the results and of the period.",
+            "enum": [
+              "calendar",
+              "hydrological"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      },
+      "name": "meteorolog_climate_precipitation",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute the snow cover of each winter: days, largest depth, first and last day, fresh snow"
+      },
+      "description": "Compute the snow cover of each winter: days, largest depth, first and last day, fresh snow\n\nEach winter is a season August–July named after the hydrological year it ends in: days with snow cover ≥ 1 cm (scaled per month by WMO-No. 1203), the largest depth with its day, the first and the last day with cover and the sum of fresh snow. A winter needs enough days in October–May; `short_months` names the months without.\n\nGive depths in cm; 0 means no snow cover.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "date_column": {
+            "description": "Column of the ISO dates in `input_file`; default `date`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "dates": {
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First winter of the period (the season August–July named after the year in which it ends); by default the first with a value. At least 30 are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "fresh_snow_cm": {
+            "description": "Inline depth of fresh snow [cm], one per date.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "fresh_snow_column": {
+            "description": "Column of fresh snow [cm]; default `fresh_snow` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last winter of the period; by default the last with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "snow_cover_cm": {
+            "description": "Inline depth of the snow cover [cm], one per date. Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "snow_cover_column": {
+            "description": "Column of the snow depth [cm]; default `snow_cover`.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_climate_snow",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year"
+      },
+      "description": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year\n\nRuns of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the distribution of durations. A day without a value ends a spell (open).\n\nA spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "kind": "wet",
+            "threshold_mm": 0.1
+          },
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "min_duration_days": 10
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "date_column": {
+            "description": "Column of the ISO dates in `input_file`; default `date`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "dates": {
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "kind": {
+            "default": "dry",
+            "description": "Dry or wet spells.",
+            "enum": [
+              "dry",
+              "wet"
+            ],
+            "type": "string"
+          },
+          "last_year": {
+            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_duration_days": {
+            "default": 1,
+            "description": "Shortest spell listed in `spells`, in days, at least 1; the yearly and period summaries take every spell. [d]",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "precipitation_column": {
+            "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_flag_column": {
+            "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_mm": {
+            "description": "Inline daily precipitation [mm], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "threshold_mm": {
+            "default": 1.0,
+            "description": "Threshold of daily precipitation [mm]; default 1.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "year_type": {
+            "default": "calendar",
+            "description": "The kind of year of the results and of the period.",
+            "enum": [
+              "calendar",
+              "hydrological"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_climate_spells",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute the SPI of several scales and the relative precipitation of months and years"
+      },
+      "description": "Compute the SPI of several scales and the relative precipitation of months and years\n\nThe SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.\n\nA fit needs sums in 80 % of the reference years; 30 or more are advised.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "scales_months": [
+              1,
+              3
+            ],
+            "year_type": "hydrological"
+          },
+          {
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "reference_first_year": 2019,
+            "reference_last_year": 2021,
+            "scales_months": [
+              1
+            ]
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "date_column": {
+            "description": "Column of the ISO dates in `input_file`; default `date`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "dates": {
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "precipitation_column": {
+            "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_flag_column": {
+            "description": "Column of the precipitation flags; a value flagged `accumulated` is the total of the missing days before it: it stands for them in monthly sums (WMO-No. 1203) and is missing for daily statistics. Default `P_flag` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "precipitation_mm": {
+            "description": "Inline daily precipitation [mm], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "reference_first_year": {
+            "description": "First year (of `year_type`) of the reference period of the gamma fits and the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reference_last_year": {
+            "description": "Last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "scales_months": {
+            "default": [
+              1.0,
+              3.0,
+              6.0,
+              12.0
+            ],
+            "description": "Scales of the SPI [months], whole numbers 1 to 48; default 1, 3, 6, 12.",
+            "items": {
+              "maximum": 48,
+              "minimum": 1,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "year_type": {
+            "default": "calendar",
+            "description": "The kind of year of the results and of the period.",
+            "enum": [
+              "calendar",
+              "hydrological"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_climate_spi",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute air temperature statistics: means and normals, characteristic days, degree days, range"
+      },
+      "description": "Compute air temperature statistics: means and normals, characteristic days, degree days, range\n\nOne `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal of a reference period and anomaly, extremes), `days` (frost days FD, freeze-thaw Tmin < 0 < Tmax, ice, summer, hot days, tropical nights), `degree_days` (growing above 5 °C; heating 18 − Tmean when Tmean ≤ 15 °C, Eurostat; whole year), `range` (mean daily range). Missing days by WMO-No. 1203.\n\nGive °C: `means` and `degree_days` need Tmean, `range` Tmax and Tmin.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "index": "means",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "index": "days",
+            "input_file": "tests/fixtures/meteo_daily.csv"
+          },
+          {
+            "first_year": 2020,
+            "index": "degree_days",
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "year_type": "hydrological"
+          },
+          {
+            "index": "range",
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "last_year": 2021
+          },
+          {
+            "index": "means",
+            "input_file": "tests/fixtures/meteo_daily.csv",
+            "reference_first_year": 2019,
+            "reference_last_year": 2021
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "date_column": {
+            "description": "Column of the ISO dates in `input_file`; default `date`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "dates": {
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "frost_tmin_c": {
+            "description": "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin below this [°C]; default 0 (FD).",
+            "type": "number"
+          },
+          "growing_base_c": {
+            "description": "Only for `index` degree_days: base of the growing degree days [°C]; default 5.",
+            "type": "number"
+          },
+          "heating_base_c": {
+            "description": "Only for `index` degree_days: reference temperature of the heating degree days, HDD = Σ (this − Tmean) [°C]; default 18.",
+            "type": "number"
+          },
+          "heating_limit_c": {
+            "description": "Only for `index` degree_days: heating threshold (Eurostat's base temperature), a day heats when Tmean is at most this [°C]; default 15.",
+            "type": "number"
+          },
+          "hot_tmax_c": {
+            "description": "Only for `index` days: a hot day has Tmax above this [°C]; default 30.",
+            "type": "number"
+          },
+          "ice_tmax_c": {
+            "description": "Only for `index` days: an ice day has Tmax below this, a freeze-thaw day above it [°C]; default 0 (ID).",
+            "type": "number"
+          },
+          "index": {
+            "description": "The statistic to compute.",
+            "enum": [
+              "means",
+              "days",
+              "degree_days",
+              "range"
+            ],
+            "type": "string"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reference_first_year": {
+            "description": "Only for `index` means: first year (of `year_type`) of the reference period of the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reference_last_year": {
+            "description": "Only for `index` means: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "summer_tmax_c": {
+            "description": "Only for `index` days: a summer day has Tmax above this [°C]; default 25 (SU).",
+            "type": "number"
+          },
+          "tmax_c": {
+            "description": "Inline daily maximum air temperature [°C], one per date.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tmax_column": {
+            "description": "Column of the daily maximum temperature [°C]; default `Tmax`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tmean_c": {
+            "description": "Inline daily mean air temperature [°C], one per date.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tmean_column": {
+            "description": "Column of the daily mean temperature [°C]; default `Tmean`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tmin_c": {
+            "description": "Inline daily minimum air temperature [°C], one per date.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tmin_column": {
+            "description": "Column of the daily minimum temperature [°C]; default `Tmin`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tropical_tmin_c": {
+            "description": "Only for `index` days: a tropical night has Tmin above this [°C]; default 20 (TR).",
+            "type": "number"
+          },
+          "year_type": {
+            "default": "calendar",
+            "description": "The kind of year of the results and of the period.",
+            "enum": [
+              "calendar",
+              "hydrological"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "type": "object"
+      },
+      "name": "meteorolog_climate_temperature",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Run catalog calls (a JSON Lines file or inline) in one process."
+      },
+      "description": "Run catalog calls (a JSON Lines file or inline) in one process.\n\nRuns each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.\n\nRead `status`: `partial` or `failed` lists the failed calls in `items`. Paths of a line are relative to `input_file`; the path policy applies. A call that writes a file or goes online is refused (`not_in_batch`). Run with `check` before writing a file.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "calls": [
+              {
+                "command": "commands list",
+                "options": {
+                  "limit": 1
+                }
+              },
+              {
+                "command": "config show",
+                "options": {}
+              }
+            ]
+          },
+          {
+            "calls": [
+              {
+                "command": "commands list",
+                "options": {
+                  "limit": 1
+                }
+              },
+              {
+                "command": "config show",
+                "options": {}
+              }
+            ],
+            "check": true,
+            "output": "results.jsonl"
+          }
+        ],
+        "properties": {
+          "calls": {
+            "description": "The calls inline instead of `input_file`: a list of what its lines hold, {\"command\": \"<name or operation_id>\", \"options\": {...}}. Relative paths in the options are taken from the working directory. Give exactly one of these alternatives: `input_file` or `calls`.",
+            "items": {
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "check": {
+            "default": true,
+            "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Always true on this read-only server.",
+            "type": "boolean"
+          },
+          "force": {
+            "default": false,
+            "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
+            "type": "boolean"
+          },
+          "input_file": {
+            "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory. Give exactly one of these alternatives: `input_file` or `calls`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "output": {
+            "description": "JSON Lines file of the results, line i for call i, written when the last call is done; missing directories are created. An existing file is replaced only with `force`. Without it nothing is written and the result carries `results`. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path",
+            "x-meteorolog-writes": true
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_commands_batch",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Render the agent guide (AGENTS.md, llms.txt, block) from the catalog."
+      },
+      "description": "Render the agent guide (AGENTS.md, llms.txt, block) from the catalog.\n\nRenders the English agent guide from the catalog: `agents` is AGENTS.md, `llms` llms.txt, `agents-md-block` the compact block that `inject` puts into a consumer's AGENTS.md. `output` or `inject` write a file; not for the options of one command: use `commands schema`.\n\nFetch the guide once per session; `agents` is large. Use `format=llms` for a short overview. Run with `check` before writing a file.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "format": "llms"
+          },
+          {
+            "format": "agents-md-block"
+          }
+        ],
+        "properties": {
+          "check": {
+            "default": true,
+            "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Always true on this read-only server.",
+            "type": "boolean"
+          },
+          "force": {
+            "default": false,
+            "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
+            "type": "boolean"
+          },
+          "format": {
+            "default": "agents",
+            "description": "Kind of guide.",
+            "enum": [
+              "agents",
+              "llms",
+              "agents-md-block"
+            ],
+            "type": "string"
+          },
+          "inject": {
+            "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN meteorolog -->` and `<!-- END meteorolog -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path",
+            "x-meteorolog-writes": true
+          },
+          "output": {
+            "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path",
+            "x-meteorolog-writes": true
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_commands_guide",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List the catalog commands: name, operation id and summary."
+      },
+      "description": "List the catalog commands: name, operation id and summary.\n\nLists every command of the tool with name, `operation_id`, summary, MCP families, whether it is read-only and its computation version. Use it first to find a command; use `commands schema` for the options of one command and `commands guide` for the whole guide.\n\nCall it first to pick a command. Then call `commands schema` with `command` for its options. Follow `page.next_cursor` while `page.truncated` is true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {},
+          {
+            "limit": 5
+          }
+        ],
+        "properties": {
+          "cursor": {
+            "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "description": "Number of commands on one page.",
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_commands_list",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Return options, result and rules of one command or a catalog page."
+      },
+      "description": "Return options, result and rules of one command or a catalog page.\n\nReturns the `meteorolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.\n\nGive `command` to get one command instead of a page of the catalog. Take option names, units, bounds and enum meanings from `options`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "command": "commands list"
+          },
+          {
+            "command": "config show"
+          }
+        ],
+        "properties": {
+          "command": {
+            "description": "Command name (`commands list`) or its operation_id (`meteorolog_commands_list`); omitted: a page of the whole catalog.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "cursor": {
+            "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "limit": {
+            "default": 5,
+            "description": "Number of commands on one page.",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_commands_schema",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Show the effective settings of the tool and the source of each."
+      },
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {}
+        ],
+        "properties": {},
+        "type": "object"
+      },
+      "name": "meteorolog_config_show",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness"
+      },
+      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.directions.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/wind_hourly.csv"
+          },
+          {
+            "by": "season",
+            "input_file": "tests/fixtures/wind_hourly.csv",
+            "sectors": 8
+          },
+          {
+            "direction_deg": [
+              270.0,
+              90.0,
+              255.0,
+              260.0,
+              348.75,
+              11.25
+            ],
+            "speed_ms": [
+              3.2,
+              0.3,
+              5.8,
+              7.1,
+              6.4,
+              4.4
+            ],
+            "times": [
+              "2024-07-01T00:00Z",
+              "2024-07-01T01:00Z",
+              "2024-07-01T02:00Z",
+              "2024-07-01T03:00Z",
+              "2024-07-01T04:00Z",
+              "2024-07-01T05:00Z"
+            ]
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "by": {
+            "default": "period",
+            "description": "The tables of the result: the period, years, seasons or months.",
+            "enum": [
+              "period",
+              "year",
+              "season",
+              "month"
+            ],
+            "type": "string"
+          },
+          "calm_ms": {
+            "default": 0.5,
+            "description": "Calm: a speed below this value [m/s], counted apart whatever its direction.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "direction_column": {
+            "description": "Column of the wind direction [°]; default `wind_direction`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "direction_deg": {
+            "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "items": {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last calendar year (UTC) of the period; by default the last with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sectors": {
+            "default": 16,
+            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+            "maximum": 36,
+            "minimum": 8,
+            "type": "integer"
+          },
+          "speed_column": {
+            "description": "Column of the mean wind speed [m/s]; default `wind_speed` (finds `wind_speed [m/s]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "speed_ms": {
+            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "time_column": {
+            "description": "Column of the ISO 8601 instants in `input_file`; default `time`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "times": {
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_wind_direction",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
+      },
+      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.directions.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/wind_hourly.csv"
+          },
+          {
+            "by": "season",
+            "input_file": "tests/fixtures/wind_hourly.csv",
+            "output": "rose.svg",
+            "sectors": 8
+          },
+          {
+            "by": "month",
+            "check": true,
+            "class_bounds_ms": [
+              0.0,
+              2.0,
+              4.0,
+              6.0,
+              8.0,
+              10.0
+            ],
+            "input_file": "tests/fixtures/wind_10min.csv",
+            "output": "rose.svg"
+          },
+          {
+            "direction_deg": [
+              270.0,
+              90.0,
+              255.0,
+              260.0,
+              348.75,
+              11.25
+            ],
+            "speed_ms": [
+              3.2,
+              0.3,
+              5.8,
+              7.1,
+              6.4,
+              4.4
+            ],
+            "times": [
+              "2024-07-01T00:00Z",
+              "2024-07-01T01:00Z",
+              "2024-07-01T02:00Z",
+              "2024-07-01T03:00Z",
+              "2024-07-01T04:00Z",
+              "2024-07-01T05:00Z"
+            ]
+          }
+        ],
+        "properties": {
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "by": {
+            "default": "period",
+            "description": "The tables of the result: the period, years, seasons or months.",
+            "enum": [
+              "period",
+              "year",
+              "season",
+              "month"
+            ],
+            "type": "string"
+          },
+          "calm_ms": {
+            "default": 0.5,
+            "description": "Calm: a speed below this value [m/s], counted apart whatever its direction.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "check": {
+            "default": true,
+            "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Always true on this read-only server.",
+            "type": "boolean"
+          },
+          "class_bounds_ms": {
+            "description": "Lower bounds of the speed classes [m/s], increasing, the last class open; default the Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1: 0, 0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "direction_column": {
+            "description": "Column of the wind direction [°]; default `wind_direction`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "direction_deg": {
+            "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "items": {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "first_year": {
+            "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "force": {
+            "default": false,
+            "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
+            "type": "boolean"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last calendar year (UTC) of the period; by default the last with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "output": {
+            "description": "SVG file to draw the roses to (one per table); missing directories are created, an existing file is replaced only with `force`. Without it nothing is written. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path",
+            "x-meteorolog-writes": true
+          },
+          "sectors": {
+            "default": 16,
+            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+            "maximum": 36,
+            "minimum": 8,
+            "type": "integer"
+          },
+          "speed_column": {
+            "description": "Column of the mean wind speed [m/s]; default `wind_speed` (finds `wind_speed [m/s]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "speed_ms": {
+            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "time_column": {
+            "description": "Column of the ISO 8601 instants in `input_file`; default `time`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "times": {
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_wind_rose",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts"
+      },
+      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): the count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "input_file": "tests/fixtures/wind_hourly.csv"
+          },
+          {
+            "by": "month",
+            "input_file": "tests/fixtures/wind_hourly.csv",
+            "thresholds_ms": [
+              3.0,
+              5.0,
+              10.0
+            ]
+          },
+          {
+            "input_file": "tests/fixtures/wind_10min.csv"
+          },
+          {
+            "gust_ms": [
+              5.1,
+              0.9,
+              9.0,
+              11.4,
+              9.9,
+              6.8
+            ],
+            "speed_ms": [
+              3.2,
+              0.3,
+              5.8,
+              7.1,
+              6.4,
+              4.4
+            ],
+            "times": [
+              "2024-07-01T00:00Z",
+              "2024-07-01T01:00Z",
+              "2024-07-01T02:00Z",
+              "2024-07-01T03:00Z",
+              "2024-07-01T04:00Z",
+              "2024-07-01T05:00Z"
+            ]
+          }
+        ],
+        "properties": {
+          "air_density_kgm3": {
+            "default": 1.225,
+            "description": "Air density of the power densities [kg/m³]; default 1.225 (the standard atmosphere, European Wind Atlas).",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "attribution": {
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "by": {
+            "default": "period",
+            "description": "The tables of the result: the period, years, seasons or months.",
+            "enum": [
+              "period",
+              "year",
+              "season",
+              "month"
+            ],
+            "type": "string"
+          },
+          "first_year": {
+            "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "gust_column": {
+            "description": "Column of the gusts [m/s]; default `wind_gust` when the file has it (without it the gust statistics are null).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "gust_factor_min_speed_ms": {
+            "default": 4.0,
+            "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8).",
+            "minimum": 0,
+            "type": "number"
+          },
+          "gust_ms": {
+            "description": "Inline largest gust of each observation [m/s].",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "input_file": {
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+            "minLength": 1,
+            "type": "string",
+            "x-meteorolog-type": "path"
+          },
+          "last_year": {
+            "description": "Last calendar year (UTC) of the period; by default the last with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "percentiles": {
+            "description": "Percentiles of the speed [%], 0 to 100; default 10, 25, 50, 75, 90, 95, 99.",
+            "items": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "speed_column": {
+            "description": "Column of the mean wind speed [m/s]; default `wind_speed` (finds `wind_speed [m/s]`).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "speed_ms": {
+            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "thresholds_ms": {
+            "description": "Speed thresholds [m/s], positive: the share of speeds at or above each; default 5, 10, 15, 20.",
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "time_column": {
+            "description": "Column of the ISO 8601 instants in `input_file`; default `time`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "times": {
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "name": "meteorolog_wind_speed",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
+            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "meteorolog-result/1",
+        "type": "object"
+      }
+    }
+  ]
+}
