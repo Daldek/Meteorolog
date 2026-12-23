@@ -23,7 +23,7 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Literal, NamedTuple
+from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
@@ -328,6 +328,55 @@ def _left_out(by: str, tables: Sequence[int | str]) -> list[Notice]:
     return [notice("groups_left_out", by=by, tables=list(tables))]
 
 
+_GUST_PERIOD_MINUTES: Final = 10.0
+"""A series with a step up to it holds gusts and mean speeds of its own steps."""
+
+
+def _in_tens(wind: _Wind, by: str, sectors: int, calm_ms: float) -> list[Notice]:
+    """Return the notice of directions given in tens of degrees, if a table has them."""
+    found = stats.tens_of_degrees(
+        wind.times,
+        wind.values[_SPEED.inline],
+        wind.values[_DIRECTION.inline],
+        sectors=sectors,
+        calm_ms=calm_ms,
+        by=by,
+    )
+    if found is None:
+        return []
+    return [
+        notice(
+            "directions_in_tens",
+            by=by,
+            tables=found.tables,
+            sectors=sectors,
+            most=found.most,
+            fewest=found.fewest,
+        )
+    ]
+
+
+def _gust_notices(wind: _Wind, result: stats.WindSpeed) -> list[Notice]:
+    """Return the notices of impossible gusts and of a gust period not known."""
+    notices = []
+    below = [table for table in result.tables if table.gust_below_mean]
+    if below:
+        notices.append(
+            notice(
+                "gust_below_mean",
+                by=result.by,
+                tables=[_key(table) for table in below],
+                count=sum(table.gust_below_mean or 0 for table in below),
+            )
+        )
+    step = stats.step_minutes(wind.times)
+    if any(table.gust_factor_pairs for table in result.tables) and (
+        step is None or step > _GUST_PERIOD_MINUTES
+    ):
+        notices.append(notice("gust_period_unknown", step_minutes=step))
+    return notices
+
+
 def _key(table: Any) -> int | str:
     for value in (table.year, table.season, table.month):
         if value is not None:
@@ -514,7 +563,10 @@ def wind_rose(
         calm_ms=calm_ms,
         by=by,
     )
-    notices = _left_out(by, result.tables_left_out)
+    notices = [
+        *_left_out(by, result.tables_left_out),
+        *_in_tens(wind, by, sectors, calm_ms),
+    ]
     if target is None:
         return OperationOutput(result, notices)
     _write(_drawing(result), target)
@@ -613,6 +665,7 @@ def wind_speed(
     unfitted = [_key(table) for table in result.tables if table.weibull is None]
     if unfitted:
         notices.append(notice("weibull_not_fitted", by=by, tables=unfitted))
+    notices.extend(_gust_notices(wind, result))
     return OperationOutput(result, notices)
 
 
@@ -696,4 +749,10 @@ def wind_direction(
         calm_ms=calm_ms,
         by=by,
     )
-    return OperationOutput(result, _left_out(by, result.tables_left_out))
+    return OperationOutput(
+        result,
+        [
+            *_left_out(by, result.tables_left_out),
+            *_in_tens(wind, by, sectors, calm_ms),
+        ],
+    )

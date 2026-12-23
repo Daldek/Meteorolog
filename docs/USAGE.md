@@ -137,7 +137,7 @@ One `index` per call: `sums` (months, half-years, seasons, years, their normals 
 the percentage of normal), `maxima` (the largest daily and `durations_days` sums, by
 default 2, 3, 5 and 10 days, with dates), `days` (days at or above each of
 `thresholds_mm`, by default 0.1, 1, 10 and 20 mm), `intensity` (SDII of the wet days,
-P ≥ `wet_day_mm`, 1 mm by default), `heavy` (R95pTOT and R99pTOT of `percentiles`, 95
+P ≥ `wet_day_mm`, 1 mm by default), `heavy` (R95p and R99p, the sums above `percentiles`, 95
 and 99, of the wet days of the reference period; at least 100 wet days, otherwise
 `calculation_error`) and `seasonality` (the regime of the monthly normals, PCI and SI
 with their classes). An option of another `index` is refused (`not_applicable`).
@@ -163,8 +163,11 @@ MCP: the tool `meteorolog_climate_precipitation` with `{"index": "maxima",
 
 Read `period.normal_mm` and `years[].percent_of_normal` (`sums`),
 `years[].durations[]` and `period.durations[]` (`maxima`), `years[].days` per
-threshold (`days`), `years[].sdii_mm` (`intensity`), `years[].shares_percent`
-(`heavy`), `period.pci_class` and `period.si_class` (`seasonality`). The quantiles of
+threshold (`days`), `years[].sdii_mm` (`intensity`), `years[].sums_mm` and
+`years[].shares_percent` (`heavy`), `period.pci_class` and `period.si_class`
+(`seasonality`). `sums_mm` is in mm, the index R95pTOT of the ETCCDI's list;
+`shares_percent` is the same sum in % of the precipitation of the wet days, which
+ClimPACT calls R95pTOT. The quantiles of
 the annual maxima are Statystyk's `series frequency` on the values of `--index maxima`.
 
 ### Dry and wet spells: `climate spells`
@@ -202,6 +205,8 @@ The SPI of each month for `scales_months` (1 to 48; default 1, 3, 6, 12): per ca
 month a gamma distribution of the positive k-month sums with the probability of zero
 (Thom's estimates; McKee et al., 1993; WMO-No. 1090), fitted on the reference period
 when its sums are known in 80 % of its years; otherwise `null` with `spi_not_fitted`.
+The SPI is held within ±3.09 (probabilities of 0.001 and 0.999): every rarer sum reads
+±3.09, so two of them cannot be ranked by it.
 Each month and year also in % of its normal with its class: years by Kaczorowska
 (1962), months by the monthly limits of Tomaszewska (1994).
 
@@ -325,6 +330,12 @@ Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1 (0, 0.3, 1.6, 3.4, 5.5, 8.
 a bound below `calm_ms` is replaced by it. Calms (speed below `calm_ms`, 0.5 m/s) are
 counted apart. The counting is Statystyk's `statystyk.rose`.
 
+Directions given in tens of degrees need `sectors` 36: of 16 sectors those on north,
+east, south and west hold three such directions and the others two, so they come out
+about a third too large and the others a tenth too small, and the prevailing direction
+may be wrong. The counts are not corrected; the notice `directions_in_tens` names the tables,
+in `wind direction` too.
+
 With `output` the roses are drawn as one SVG file (one rose per table, as small
 multiples) in the Nogat kit's colours, with the data's attribution under them;
 `--check` plans the write and an existing file is replaced only with `--force`.
@@ -366,6 +377,17 @@ mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k)). With a gust series (`gu
 `gust_column`) also the largest gust with its time and the mean gust factor of the
 pairs whose mean speed is above `gust_factor_min_speed_ms` (default 4 m/s; WMO-No. 8
 (2024), Vol. I, Chapter 5, Annex).
+
+The Weibull distribution describes the wind when it blows: speeds of zero are left out
+(`weibull.zero_count`), so its mean and power density exceed those of all
+observations by about the factor (`count` + `zero_count`) / `count`.
+
+The gust factor needs a gust and a mean speed of the same period. A pair whose gust is
+below its mean speed is impossible (some files write 0 for a gust not recorded): it is
+left out and counted in `gust_below_mean`, with the notice of the same name. In a
+series with a step above 10 minutes the periods are not known, and the notice
+`gust_period_unknown` says so: hourly files often hold the largest gust of the hour
+beside the mean of 10 minutes.
 
 ```bash
 meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv --json
@@ -424,13 +446,16 @@ subclass.
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
 `code`. The climate commands' own codes: `accumulated_totals`, `normal_not_computed`,
-`short_reference_period`, `spi_not_fitted`; the framework adds others
+`short_reference_period`, `spi_not_fitted`; the wind commands': `directions_in_tens`,
+`gust_below_mean`, `gust_period_unknown`, `groups_left_out`, `weibull_not_fitted`; the
+framework adds others
 (`meteorolog commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9), 1 for every command of
-this release. It is raised whenever the command's result or error for the same input
-and options can change: store it with a result and compute again when it differs. The
-reference corpus `tests/reference/<group>/<verb>.json` guards it.
+`computation_version` is an integer per command (Nogat CMP-2.9): 2 for `climate
+precipitation` and the `wind` commands, 1 for the others. It is raised whenever the
+command's result or error for the same input and options can change: store it with a
+result and compute again when it differs. The reference corpus
+`tests/reference/<group>/<verb>.json` guards it.
 
 ## 6. Python modules
 

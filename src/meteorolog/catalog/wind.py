@@ -165,9 +165,13 @@ _SECTORS = Option(
     name="sectors",
     type="integer",
     description_pl=(
-        "Liczba sektorów kierunku: 8, 16 albo 36; sektor 0 ma środek na północy."
+        "Liczba sektorów kierunku: 8, 16 albo 36; sektor 0 ma środek na północy. "
+        "Kierunki w dziesiątkach stopni wymagają 36: 8 i 16 faworyzuje niektóre z nich."
     ),
-    description="Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+    description=(
+        "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. "
+        "Directions in tens of degrees need 36: 8 and 16 favour some of them."
+    ),
     minimum=8,
     maximum=36,
     default=16,
@@ -207,6 +211,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind rose",
         operation_id="meteorolog_wind_rose",
+        computation_version=2,
         summary_pl=(
             "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach "
             "prędkości; rysunek SVG"
@@ -339,6 +344,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind speed",
         operation_id="meteorolog_wind_speed",
+        computation_version=2,
         summary_pl=(
             "Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład "
             "Weibulla, porywy"
@@ -484,11 +490,14 @@ COMMANDS: tuple[Command, ...] = (
                 type="number",
                 description_pl=(
                     "Współczynnik porywistości bierze pary ze średnią prędkością "
-                    "powyżej tej [m/s]; domyślnie 4 (silny wiatr, WMO-No. 8)."
+                    "powyżej tej [m/s]; domyślnie 4 (silny wiatr, WMO-No. 8). Para z "
+                    "porywem mniejszym od średniej jest pomijana i liczona "
+                    "(`gust_below_mean`)."
                 ),
                 description=(
                     "The gust factor takes the pairs whose mean speed is above this "
-                    "[m/s]; default 4 (strong wind, WMO-No. 8)."
+                    "[m/s]; default 4 (strong wind, WMO-No. 8). A pair whose gust is "
+                    "below its mean speed is left out and counted (`gust_below_mean`)."
                 ),
                 minimum=0,
                 default=4.0,
@@ -511,6 +520,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind direction",
         operation_id="meteorolog_wind_direction",
+        computation_version=2,
         summary_pl=(
             "Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr "
             "wypadkowy, stałość"

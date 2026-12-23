@@ -87,7 +87,7 @@ def check_years(first_year: int | None, last_year: int | None) -> None:
                 "first_year": first_year,
                 "last_year": last_year,
             },
-            hint="Give the first hydrological year of the period, then the last.",
+            hint="Give the first year of the period, then the last.",
         )
 
 

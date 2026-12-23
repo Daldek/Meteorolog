@@ -27,6 +27,27 @@ All notable changes to Meteorolog. The format follows
   ends before 20,000 characters.
 - The descriptions of `climate spells` and `wind speed` are within the 600 characters an
   MCP tool has.
+- `wind rose` and `wind direction` give the notice `directions_in_tens` when directions
+  given in tens of degrees fill the sectors unevenly
+  ([ADR-002](docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)).
+  `computation_version` 2; the counts are the same.
+- `wind speed` gives the speeds of zero left out of the Weibull fit
+  (`weibull.zero_count`) and the notice `gust_period_unknown` for a gust factor from a
+  series with a step above 10 minutes. `computation_version` 2.
+- The texts name R95p and its share as what they are: `sums_mm` is the ETCCDI's R95pTOT
+  in mm, `shares_percent` is ClimPACT's index. USAGE says that the SPI is held within
+  ±3.09.
+
+### Fixed
+
+- `climate precipitation --index heavy`: a day equal to the percentile is no longer
+  counted as above it. For the 95th percentile it could happen when the number of wet
+  days is 13 more than a multiple of 20; the sum was then too large by that day. Formula `wet_day_percentile`
+  version 1 → 2, `computation_version` 2: compute stored results of version 1 again.
+- `wind speed`: a pair whose gust is below its mean speed no longer enters the gust
+  factor; it is counted in `gust_below_mean`, with a notice. Hourly files that write 0
+  for a gust not recorded gave a factor far below 1.
+- The hint of a wrong period no longer speaks of hydrological years.
 
 ## [0.1.2] - 2026-12-19
 
