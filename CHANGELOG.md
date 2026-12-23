@@ -8,6 +8,10 @@ All notable changes to Meteorolog. The format follows
 
 ### Added
 
+- The settings `port`, `hosts` and `job_limit` of `meteorolog server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/meteorolog-front.key` or the file
+  `METEOROLOG_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
+  `files`, `source` and `hidden`.
 - `interface/`, the snapshot of Meteorolog's public interfaces (Nogat AGI-4.5): its
   catalog, command line, MCP tools, OpenAPI and routes, library, configuration
   defaults and error codes, written by Szkarpawa (`uv run python -m
@@ -20,6 +24,19 @@ All notable changes to Meteorolog. The format follows
 
 ### Changed
 
+- **`meteorolog server` listens on `127.0.0.1:8072`**, the port Nogat's registry gives
+  Meteorolog (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
+  or keep the old one with `--port`, `METEOROLOG_PORT` or `port` in `[meteorolog]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it to
+  `~/.config/nogat/keys/meteorolog-api.key`, mode `0600`, or to the file
+  `METEOROLOG_API_KEY_FILE` names, and unset `METEOROLOG_API_KEY`, which now stops the
+  server and `config show`; a blank `METEOROLOG_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
 - The install commands of the README, USAGE and the agent guides name the
   release that runs (they named `v0.1.1`); the contract suite compares them with it.
 - Meteorolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs

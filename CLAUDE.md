@@ -52,7 +52,7 @@ scripts/gate.sh                      # ruff format, ruff check, mypy, pytest + c
 uv run pytest tests/unit -q          # a part of the tests
 uv run meteorolog --help             # the CLI
 uv run meteorolog mcp --allow-dir .  # the MCP server (stdio, extra [mcp])
-METEOROLOG_API_KEY=k uv run meteorolog server --port 18073   # the REST server /api/v1 (extra [server])
+uv run meteorolog server             # the REST server /api/v1 on 127.0.0.1:8072 (extra [server])
 # regenerate after changing the formulas, the catalog or the results:
 uv run scripts/generate_formulas.py          # docs/FORMULAS.md, formulas/*.toml (--check: stale?)
 uv run scripts/generate_result_schemas.py    # src/meteorolog/schemas/*.json
