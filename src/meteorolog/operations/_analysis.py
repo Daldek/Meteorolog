@@ -15,8 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from szkarpawa.catalog.envelope import Notice
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError, Notice
 
 from meteorolog.catalog.notices import notice
 

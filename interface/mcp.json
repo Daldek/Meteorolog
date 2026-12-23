@@ -1304,7 +1304,7 @@
         "readOnlyHint": true,
         "title": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year"
       },
-      "description": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year\n\nRuns of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the distribution of durations. A day without a value ends a spell (open).\n\nA spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.",
+      "description": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year\n\nRuns of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the duration distribution. A day without a value ends a spell (open).\n\nA spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3799,7 +3799,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"
@@ -4455,7 +4455,7 @@
         "readOnlyHint": true,
         "title": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness"
       },
-      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.directions.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
+      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4910,7 +4910,7 @@
         "readOnlyHint": true,
         "title": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
       },
-      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.directions.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.",
+      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5406,7 +5406,7 @@
         "readOnlyHint": true,
         "title": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts"
       },
-      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): the count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.",
+      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

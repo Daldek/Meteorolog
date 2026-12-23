@@ -28,8 +28,12 @@ from typing import Any, Literal, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import (
+    CalculationError,
+    InputDataError,
+    InvalidParameterError,
     Notice,
     OperationOutput,
+    OutputError,
     atomic_output,
     cite,
     conflict_error,
@@ -37,12 +41,6 @@ from szkarpawa import (
     plan_output,
     plan_outputs,
     refuse_input_as_output,
-)
-from szkarpawa.exceptions import (
-    CalculationError,
-    InputDataError,
-    InvalidParameterError,
-    OutputError,
 )
 
 from meteorolog import wind as stats
@@ -412,7 +410,7 @@ def wind_rose(
     """Count the wind rose of a series per table, and draw it (``wind rose``).
 
     The observations of each table by direction sector and speed class
-    (:func:`meteorolog.wind.wind_rose`, Statystyk's ``statystyk.directions.rose``):
+    (:func:`meteorolog.wind.wind_rose`, Statystyk's ``statystyk.rose``):
     ``sectors`` sectors, sector 0 centred on north; the classes
     ``class_bounds_ms`` (by default the Beaufort scale of WMO-No. 8, Table 5.1) from
     the calm threshold up; a speed below ``calm_ms`` is a calm, counted apart. With
@@ -640,7 +638,7 @@ def wind_direction(
     ``sectors`` and its share, the speed-weighted resultant wind with its speed,
     the mean speed and the steadiness, and the mean direction of the unit vectors
     (:func:`meteorolog.wind.wind_direction`, Statystyk's
-    ``statystyk.directions.mean_vector``).
+    ``statystyk.mean_vector``).
 
     Parameters
     ----------

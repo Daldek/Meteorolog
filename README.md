@@ -14,7 +14,7 @@ library or its MCP and REST servers.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Meteorolog.git@v0.1.1"
+uv tool install "git+https://github.com/Daldek/Meteorolog.git@v0.1.2"
 meteorolog --version
 ```
 

@@ -350,7 +350,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -600,7 +600,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -763,7 +763,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -814,7 +814,7 @@
     },
     "/climate/spells": {
       "post": {
-        "description": "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the distribution of durations. A day without a value ends a spell (open).\n\nRules: A spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.\n\nExample: meteorolog climate spells --input-file tests/fixtures/meteo_daily.csv",
+        "description": "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the duration distribution. A day without a value ends a spell (open).\n\nRules: A spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.\n\nExample: meteorolog climate spells --input-file tests/fixtures/meteo_daily.csv",
         "operationId": "meteorolog_climate_spells",
         "requestBody": {
           "content": {
@@ -954,7 +954,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1157,7 +1157,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1411,7 +1411,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1570,7 +1570,7 @@
                 }
               }
             },
-            "description": "Authentication required: REST only: missing or invalid credentials."
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -1580,7 +1580,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1705,7 +1705,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "409": {
             "content": {
@@ -1802,7 +1802,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -1848,7 +1848,7 @@
             }
           },
           {
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "in": "query",
             "name": "limit",
             "required": false,
@@ -1899,7 +1899,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1971,7 +1971,7 @@
                 }
               }
             },
-            "description": "Authentication required: REST only: missing or invalid credentials."
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -1981,7 +1981,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -2066,7 +2066,7 @@
                 }
               }
             },
-            "description": "Authentication required: REST only: missing or invalid credentials."
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -2076,7 +2076,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -2283,7 +2283,7 @@
     },
     "/wind/direction": {
       "post": {
-        "description": "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.directions.mean_vector`.\n\nRules: Directions are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.\n\nExample: meteorolog wind direction --input-file tests/fixtures/wind_hourly.csv",
+        "description": "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.\n\nRules: Directions are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.\n\nExample: meteorolog wind direction --input-file tests/fixtures/wind_hourly.csv",
         "operationId": "meteorolog_wind_direction",
         "requestBody": {
           "content": {
@@ -2451,7 +2451,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -2502,7 +2502,7 @@
     },
     "/wind/rose": {
       "post": {
-        "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.directions.rose`). `output`: the roses as one SVG with the data's attribution.\n\nRules: Directions are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.\n\nExample: meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
+        "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nRules: Directions are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.\n\nExample: meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
         "operationId": "meteorolog_wind_rose",
         "parameters": [
           {
@@ -2713,7 +2713,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -2774,7 +2774,7 @@
     },
     "/wind/speed": {
       "post": {
-        "description": "Per table (`by`): the count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nRules: Calms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.\n\nExample: meteorolog wind speed --input-file tests/fixtures/wind_hourly.csv",
+        "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nRules: Calms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.\n\nExample: meteorolog wind speed --input-file tests/fixtures/wind_hourly.csv",
         "operationId": "meteorolog_wind_speed",
         "requestBody": {
           "content": {
@@ -2963,7 +2963,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {

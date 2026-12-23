@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from meteorolog.precipitation import precipitation_sums
 from meteorolog.spi import fit_gamma, spi_values, standardized_precipitation_index

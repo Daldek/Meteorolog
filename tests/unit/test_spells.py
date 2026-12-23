@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 from meteorolog.spells import precipitation_spells
 from meteorolog.tool import TOOL

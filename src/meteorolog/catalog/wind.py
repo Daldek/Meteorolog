@@ -10,8 +10,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from szkarpawa import Command, Option
-from szkarpawa.catalog.options import CHECK, FORCE
+from szkarpawa import CHECK, FORCE, Command, Option
 
 from meteorolog.catalog._attribution import ATTRIBUTION
 from meteorolog.catalog._series import FIRST_YEAR, INPUT_FILE, LAST_YEAR
@@ -220,14 +219,14 @@ COMMANDS: tuple[Command, ...] = (
             "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 "
             "na północy) i klasach prędkości `class_bounds_ms` (domyślnie skala "
             "Beauforta, WMO-No. 8) od ciszy `calm_ms`; cisze osobno "
-            "(`statystyk.directions.rose`). `output`: róże w jednym SVG z przypisaniem "
+            "(`statystyk.rose`). `output`: róże w jednym SVG z przypisaniem "
             "danych."
         ),
         description=(
             "The observations of each table (`by`) in `sectors` direction sectors "
             "(sector 0 on north) and the speed classes `class_bounds_ms` (default the "
             "Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart "
-            "(`statystyk.directions.rose`). `output`: the roses as one SVG with the "
+            "(`statystyk.rose`). `output`: the roses as one SVG with the "
             "data's attribution."
         ),
         result_schema="meteorolog-wind-rose/1",
@@ -357,7 +356,7 @@ COMMANDS: tuple[Command, ...] = (
             "poryw i średni współczynnik porywistości (WMO-No. 8)."
         ),
         description=(
-            "Per table (`by`): the count, mean, standard deviation, minimum, maximum "
+            "Per table (`by`): count, mean, standard deviation, minimum, maximum "
             "with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the "
             "mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull "
             "distribution by maximum likelihood (Seguro and Lambert, 2000) with its "
@@ -525,14 +524,14 @@ COMMANDS: tuple[Command, ...] = (
             "`sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością "
             "(kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / "
             "średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. "
-            "Wypadkowa: `statystyk.directions.mean_vector`."
+            "Wypadkowa: `statystyk.mean_vector`."
         ),
         description=(
             "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of "
             "`sectors` with its share, the speed-weighted resultant wind (direction, "
             "speed, the mean speed, the steadiness = resultant speed / mean speed; "
             "Berkovic, 2018) and the mean direction of the unit vectors. The "
-            "resultant is `statystyk.directions.mean_vector`."
+            "resultant is `statystyk.mean_vector`."
         ),
         result_schema="meteorolog-wind-direction/1",
         cardinality="bounded",

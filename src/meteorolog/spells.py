@@ -3,7 +3,7 @@
 A *dry* day has precipitation below a threshold, a *wet* day at least the threshold
 (1 mm by default: CDD and CWD of the ETCCDI, Zhang et al., 2011). A spell is a run of
 consecutive dry (wet) days found by the run logic of Statystyk's
-``series threshold-events`` (:func:`statystyk.events.threshold_runs`; the threshold
+``series threshold-events`` (:func:`statystyk.threshold_runs`; the threshold
 level method, Tallaksen and van Lanen, 2004) on the calendar of the series: a day
 without a value is neither dry nor wet and ends a spell, which is then *open* (it may
 have been longer). The length of the spell ending on each day is the formula
@@ -60,9 +60,13 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.events import threshold_runs
-from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
-from szkarpawa.exceptions import InvalidParameterError
+from statystyk import threshold_runs
+from szkarpawa import (
+    InvalidParameterError,
+    JsonResultMixin,
+    checked_inputs,
+    checked_outputs,
+)
 from szkarpawa.nogat_formulas import (
     Conservation,
     FormulaSpec,

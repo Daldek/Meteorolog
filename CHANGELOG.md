@@ -14,6 +14,19 @@ All notable changes to Meteorolog. The format follows
   szkarpawa.testing.interface write --tool meteorolog.tool:TOOL --directory
   interface`); the gate fails while it is stale
   (`tests/contract/test_interface_snapshot.py`).
+- Szkarpawa's contract suite runs on Meteorolog (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
+
+### Changed
+
+- The install commands of the README, USAGE and the agent guides name the
+  release that runs (they named `v0.1.1`); the contract suite compares them with it.
+- Meteorolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs
+  the release of Szkarpawa after 0.6.0 and Statystyk 0.3.0. A page of `commands schema`
+  ends before 20,000 characters.
+- The descriptions of `climate spells` and `wind speed` are within the 600 characters an
+  MCP tool has.
 
 ## [0.1.2] - 2026-12-19
 
