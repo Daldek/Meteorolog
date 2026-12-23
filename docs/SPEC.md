@@ -5,10 +5,10 @@
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.6.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.2.1` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.3.0` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
