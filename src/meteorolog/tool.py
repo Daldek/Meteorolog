@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import Tool
-from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from meteorolog import __version__
 from meteorolog._attribution import Attribution

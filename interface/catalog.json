@@ -863,7 +863,7 @@
     {
       "check": null,
       "computation_version": 1,
-      "description": "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the distribution of durations. A day without a value ends a spell (open).",
+      "description": "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the duration distribution. A day without a value ends a spell (open).",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -2322,7 +2322,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Returns the `meteorolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -2384,10 +2384,10 @@
         },
         {
           "default": 5,
-          "description": "Number of commands on one page.",
+          "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
             }
           },
           "max": 50,
@@ -2490,7 +2490,7 @@
     {
       "check": null,
       "computation_version": 1,
-      "description": "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.directions.mean_vector`.",
+      "description": "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -2558,7 +2558,7 @@
       "function": "meteorolog.operations.wind_direction",
       "i18n": {
         "pl": {
-          "description": "Dla każdej tabeli (`by`), bez cisz (`calm_ms`): przeważający sektor z `sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością (kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. Wypadkowa: `statystyk.directions.mean_vector`.",
+          "description": "Dla każdej tabeli (`by`), bez cisz (`calm_ms`): przeważający sektor z `sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością (kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. Wypadkowa: `statystyk.mean_vector`.",
           "rules": [
             "Kierunek to ten, z którego wieje wiatr, także wypadkowej.",
             "Kierunek wypadkowej czytaj ze stałością: przy 0 jest szumem."
@@ -2827,7 +2827,7 @@
     {
       "check": "wind rose",
       "computation_version": 1,
-      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.directions.rose`). `output`: the roses as one SVG with the data's attribution.",
+      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -2927,7 +2927,7 @@
       "function": "meteorolog.operations.wind_rose",
       "i18n": {
         "pl": {
-          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_ms` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_ms`; cisze osobno (`statystyk.directions.rose`). `output`: róże w jednym SVG z przypisaniem danych.",
+          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_ms` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_ms`; cisze osobno (`statystyk.rose`). `output`: róże w jednym SVG z przypisaniem danych.",
           "rules": [
             "Kierunek to ten, z którego wieje wiatr; 360 to północ.",
             "Granice nie większe niż `calm_ms` odpadają; ona jest pierwszą.",
@@ -3266,7 +3266,7 @@
     {
       "check": null,
       "computation_version": 1,
-      "description": "Per table (`by`): the count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
+      "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
       "effects": {
         "destructive": false,
         "idempotent": true,

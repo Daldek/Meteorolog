@@ -498,7 +498,7 @@ COMMANDS: tuple[Command, ...] = (
             "CDD "
             "and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series "
             "threshold-events`): each spell, per year the longest and the spells of at "
-            "least 10, 15 and 20 days, and the distribution of durations. A day "
+            "least 10, 15 and 20 days, and the duration distribution. A day "
             "without a value ends a spell (open)."
         ),
         result_schema="meteorolog-climate-spells/1",

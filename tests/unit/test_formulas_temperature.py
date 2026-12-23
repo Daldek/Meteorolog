@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import example, given
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,

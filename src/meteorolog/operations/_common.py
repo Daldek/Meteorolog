@@ -1,6 +1,6 @@
 """Helpers shared by the operations: errors about options and the reading of series.
 
-They raise :class:`~szkarpawa.exceptions.InvalidParameterError` with the same
+They raise :class:`~szkarpawa.InvalidParameterError` with the same
 ``details`` vocabulary as the catalog's validation (``option`` and ``reason``), so an
 error raised by an operation looks like one raised by the catalog. The readers of the
 inline lists and of the files of ``climate`` and ``wind`` share :func:`inline_numbers`,
@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa.exceptions import InputDataError, InvalidParameterError
+from szkarpawa import InputDataError, InvalidParameterError
 
 from meteorolog.catalog.inputs import Table
 

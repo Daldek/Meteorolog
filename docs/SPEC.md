@@ -295,7 +295,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   the bounds at or below `calm_ms` are dropped and `calm_ms` is the first; a speed
   below `calm_ms` is a calm, whatever its direction; shares are fractions of all
   observations counted, calms included. The
-  counting is Statystyk's `statystyk.directions.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
+  counting is Statystyk's `statystyk.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
@@ -326,7 +326,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   resultant (direction, speed, the mean speed and the steadiness, resultant speed /
   mean speed; Berkovic, 2018) and the unit-vector mean direction with its mean
   resultant length.
-- **Rules:** the resultant vector is Statystyk's `statystyk.directions.mean_vector`,
+- **Rules:** the resultant vector is Statystyk's `statystyk.mean_vector`,
   its Tier A formula `resultant_vector` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)); directions are where the wind blows
   from, and so are the resultant's.
 - **Notices:** `groups_left_out`.

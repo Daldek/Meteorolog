@@ -8,7 +8,7 @@ assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 import numpy as np
 import pytest
 from hypothesis import given
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,

@@ -35,7 +35,7 @@ from xml.etree import ElementTree
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import (
+from szkarpawa import (
     CalculationError,
     ConflictError,
     InputDataError,

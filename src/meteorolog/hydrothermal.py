@@ -59,8 +59,12 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import (
+    InvalidParameterError,
+    JsonResultMixin,
+    checked_inputs,
+    checked_outputs,
+)
 from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,

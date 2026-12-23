@@ -8,7 +8,7 @@ MAM, JJA and SON, each over all years) or each calendar month over all years
 regular series is a share of time; hourly and ten-minute series are read alike.
 
 * :func:`wind_rose` counts the observations of each table by direction sector and speed
-  class (Statystyk's :func:`statystyk.directions.rose`): the sectors centred on north,
+  class (Statystyk's :func:`statystyk.rose`): the sectors centred on north,
   the classes of :func:`speed_classes` (by default the Beaufort scale of WMO-No. 8,
   Table 5.1) above the calm threshold, the calms apart whatever their direction.
 * :func:`wind_speed` gives the moments, extremes, percentiles and threshold shares of
@@ -17,7 +17,7 @@ regular series is a share of time; hourly and ten-minute series are read alike.
   gust series, the largest gust and the mean gust factor (spec :data:`GUST_FACTOR`).
 * :func:`wind_direction` gives, the calms left out, the prevailing sector, the
   speed-weighted resultant wind with its steadiness and the mean direction of the unit
-  vectors (Statystyk's :func:`statystyk.directions.mean_vector`).
+  vectors (Statystyk's :func:`statystyk.mean_vector`).
 
 The power density and the gust factor are Tier A formulas of Nogat's computation
 standard (:data:`SPECS`); the tables, classes and summaries around them are Tier B
@@ -60,10 +60,14 @@ from typing import Any, Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import mean_vector, rose
-from statystyk.joint import check_bounds
-from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from statystyk import check_bounds, mean_vector, rose
+from szkarpawa import (
+    CalculationError,
+    InvalidParameterError,
+    JsonResultMixin,
+    checked_inputs,
+    checked_outputs,
+)
 from szkarpawa.nogat_formulas import (
     Constraint,
     FormulaSpec,
@@ -575,7 +579,7 @@ def wind_rose(
 ) -> WindRose:
     """Count the observations of each table by direction sector and speed class.
 
-    Each table is :func:`statystyk.directions.rose` of its observations: sector 0
+    Each table is :func:`statystyk.rose` of its observations: sector 0
     centred on north, each sector half-open ``[c - w/2, c + w/2)`` and 360 north;
     the classes of :func:`speed_classes`, half-open, the last open; a speed below
     ``calm_ms`` is a calm whatever its direction. An observation without a speed, or
@@ -1631,9 +1635,9 @@ def wind_direction(
     """Summarise the directions of each table, the calms left out.
 
     Per table, of the observations at or above ``calm_ms`` with a direction: the
-    prevailing sector (the sector of :func:`statystyk.directions.rose` with the most
+    prevailing sector (the sector of :func:`statystyk.rose` with the most
     of them) and its share; the speed-weighted resultant wind, its speed, the mean
-    speed and the steadiness (:func:`statystyk.directions.mean_vector`; Berkovic,
+    speed and the steadiness (:func:`statystyk.mean_vector`; Berkovic,
     2018); the direction and length of the mean of the unit vectors. Directions are
     where the wind blows from, and so are the results'.
 
@@ -1729,7 +1733,7 @@ TIER_B: Final = (
         name="wind_rose",
         function="meteorolog.wind.wind_rose",
         definition="the observations of each table by direction sector and speed "
-        "class (statystyk.directions.rose), the calms apart, their shares of the "
+        "class (statystyk.rose), the calms apart, their shares of the "
         "observations counted, the sums per sector and per class and the prevailing "
         "sector",
         convention="sector 0 centred on north, each [c - w/2, c + w/2) and 360 north; "
@@ -1764,9 +1768,9 @@ TIER_B: Final = (
         name="wind_direction_statistics",
         function="meteorolog.wind.wind_direction",
         definition="per table, of the observations that are not calms: the prevailing "
-        "sector (statystyk.directions.rose) and its share of them, the speed-weighted "
+        "sector (statystyk.rose) and its share of them, the speed-weighted "
         "resultant wind with its speed, the mean speed and the steadiness, and the "
-        "mean of the unit vectors (statystyk.directions.mean_vector)",
+        "mean of the unit vectors (statystyk.mean_vector)",
         convention="calms below the threshold are left out and their directions not "
         "read; the steadiness is the resultant speed over the mean speed (Berkovic's "
         "S = MV / Msp); directions are where the wind blows from, as are the "

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InputDataError, InvalidParameterError
+from szkarpawa import CalculationError, InputDataError, InvalidParameterError
 
 from meteorolog.precipitation import precipitation_sums
 from meteorolog.snow import snow_cover

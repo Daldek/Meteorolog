@@ -323,7 +323,7 @@ north. `class_bounds_ms` gives the lower bounds of the speed classes, by default
 Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1 (0, 0.3, 1.6, 3.4, 5.5, 8.0,
 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7 m/s), each class half-open and the last open;
 a bound below `calm_ms` is replaced by it. Calms (speed below `calm_ms`, 0.5 m/s) are
-counted apart. The counting is Statystyk's `statystyk.directions.rose`.
+counted apart. The counting is Statystyk's `statystyk.rose`.
 
 With `output` the roses are drawn as one SVG file (one rose per table, as small
 multiples) in the Nogat kit's colours, with the data's attribution under them;
@@ -510,11 +510,11 @@ The operation ids and result schemas of the other commands follow the same patte
 ## Installation options
 
 Meteorolog is not on PyPI; install it from its tag.
-The tagged release is `v0.1.1` (Python 3.12 or newer). For a Python project use
-`uv add "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`;
+It needs Python 3.12 or newer. For a Python project use
+`uv add "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.2"`;
 for the CLI with MCP and REST dependencies use
-`uv tool install "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`.
-With pip: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`.
+`uv tool install "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.2"`.
+With pip: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.2"`.
 The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
 (both); the ordinary install runs every analysis without them.
 
@@ -544,7 +544,7 @@ named by its `operation_id`, with its input schema and the envelope as output. R
 Claude Code:
 
 ```sh
-claude mcp add meteorolog -- uvx --from "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1" meteorolog mcp --allow-dir /path/to/data
+claude mcp add meteorolog -- uvx --from "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.2" meteorolog mcp --allow-dir /path/to/data
 ```
 
 Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
@@ -556,7 +556,7 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
     "meteorolog": {
       "command": "uvx",
       "args": [
-        "--from", "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1",
+        "--from", "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.2",
         "meteorolog", "mcp", "--allow-dir", "/path/to/data"
       ]
     }
