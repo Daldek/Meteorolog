@@ -6,6 +6,30 @@ All notable changes to Meteorolog. The format follows
 
 ## [Unreleased]
 
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | every command of `climate` and `wind` |
+| `--reference-first-year`, `--reference-last-year` | `--reference-years` | `climate precipitation`, `spi`, `temperature` |
+| `--tmean-c`, `--tmax-c`, `--tmin-c` | `--tmean-degc`, `--tmax-degc`, `--tmin-degc` | `climate temperature`, `hydrothermal` |
+| `--frost-tmin-c`, `--ice-tmax-c`, `--summer-tmax-c`, `--hot-tmax-c`, `--tropical-tmin-c` | `--frost-tmin-degc`, `--ice-tmax-degc`, `--summer-tmax-degc`, `--hot-tmax-degc`, `--tropical-tmin-degc` | `climate temperature` |
+| `--growing-base-c`, `--heating-base-c`, `--heating-limit-c` | `--growing-base-degc`, `--heating-base-degc`, `--heating-limit-degc` | `climate temperature` |
+| `--speed-ms`, `--gust-ms`, `--calm-ms`, `--class-bounds-ms`, `--thresholds-ms`, `--gust-factor-min-speed-ms` | `--speed-m-per-s`, `--gust-m-per-s`, `--calm-m-per-s`, `--class-bounds-m-per-s`, `--thresholds-m-per-s`, `--gust-factor-min-speed-m-per-s` | `wind` |
+| `--air-density-kgm3` | `--air-density-kg-per-m3` | `wind speed` |
+
+- The old names work until 0.5.0 in the command line, `run_command`, MCP and REST; each
+  use says so (`deprecated`). `inputs` of a result has the new names; its fields keep
+  theirs (`tmean_c`, `mean_ms`).
+- The catalog writes units as the ecosystem does: `degC`, `deg`, `kg/m3`, and `mo` for
+  `scales_months`.
+- `details.reason` of a wrong option is one the tools share: `missing_option`,
+  `wrong_type`, `out_of_range`, `not_allowed`.
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the notices and the errors in Polish or English
+  (`--lang`); the notices go to stderr.
+- No result changes.
+
 ### Added
 
 - `meteorolog.TOOL`, the catalog with the specs of its formulas, is public (Nogat AGI-7.1),

@@ -11,7 +11,7 @@ or the call is refused naming the item or the row of the file. A provider's code
 gap in a speed or a gust (999.9) is refused too (``gap_code``,
 :func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
-``first_year`` and ``last_year`` choose calendar years in UTC (by default the whole
+``years`` choose calendar years in UTC (by default the whole
 record); ``by`` makes one table of the period, or one per year, season or calendar
 month (:func:`meteorolog.wind.table_groups`). A table whose every observation is
 missing is left out of the result with the notice ``groups_left_out``; a table of
@@ -43,6 +43,7 @@ from szkarpawa import (
     plan_output,
     plan_outputs,
     refuse_input_as_output,
+    year_bounds,
 )
 
 from meteorolog import wind as stats
@@ -54,7 +55,7 @@ from meteorolog.catalog.inputs import (
     refuse_gap_codes,
 )
 from meteorolog.catalog.notices import notice
-from meteorolog.operations._analysis import check_choice, check_years
+from meteorolog.operations._analysis import check_choice
 from meteorolog.operations._common import (
     first_not_increasing,
     has_column,
@@ -87,9 +88,9 @@ class _Variable(NamedTuple):
     default: str
 
 
-_SPEED = _Variable("speed_ms", "speed_column", "wind_speed")
+_SPEED = _Variable("speed_m_per_s", "speed_column", "wind_speed")
 _DIRECTION = _Variable("direction_deg", "direction_column", "wind_direction")
-_GUST = _Variable("gust_ms", "gust_column", "wind_gust")
+_GUST = _Variable("gust_m_per_s", "gust_column", "wind_gust")
 _WIND_LIMITS: Final = (0.0, 113.2)
 """Up to the highest wind measured at the ground, a gust of 113.2 m/s on Barrow Island
 in 1996 (WMO's archive of weather and climate extremes). Only codes of a gap are
@@ -165,7 +166,7 @@ def _check_inline_values(variable: _Variable, values: NDArray[np.float64]) -> No
             f"Option {variable.inline!r}: item {at} is negative ({values[at]:g})",
             details={
                 "option": variable.inline,
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": 0,
                 "index": at,
             },
@@ -256,7 +257,7 @@ def _load(
     if times is None:
         raise InvalidParameterError(
             "Inline wind values need 'times'",
-            details={"option": "times", "reason": "required"},
+            details={"option": "times", "reason": "missing_option"},
         )
     stamps = parse_times(times)
     row = first_not_increasing(stamps)
@@ -278,7 +279,7 @@ def _load(
             if need:
                 raise InvalidParameterError(
                     f"Option {variable.inline!r} is required with inline 'times'",
-                    details={"option": variable.inline, "reason": "required"},
+                    details={"option": variable.inline, "reason": "missing_option"},
                 )
             continue
         array = inline_numbers(variable.inline, given_values)
@@ -310,13 +311,10 @@ def _select(wind: _Wind, first_year: int | None, last_year: int | None) -> _Wind
 
     Raises
     ------
-    InvalidParameterError
-        If ``first_year`` is after ``last_year``.
     CalculationError
         If no speed is known at all (``no_values``) or in the years
         (``no_values_in_period``).
     """
-    check_years(first_year, last_year)
     known = np.isfinite(wind.values[_SPEED.inline])
     if not known.any():
         raise CalculationError(
@@ -469,18 +467,17 @@ def _write(text: str, output: Path) -> None:
 def wind_rose(
     *,
     times: Sequence[str] | None = None,
-    speed_ms: Sequence[float] | None = None,
+    speed_m_per_s: Sequence[float] | None = None,
     direction_deg: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     speed_column: str | None = None,
     direction_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     by: Literal["period", "year", "season", "month"] = "period",
     sectors: int = stats.DEFAULT_SECTORS,
-    class_bounds_ms: Sequence[float] | None = None,
-    calm_ms: float = stats.DEFAULT_CALM_MS,
+    class_bounds_m_per_s: Sequence[float] | None = None,
+    calm_m_per_s: float = stats.DEFAULT_CALM_MS,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
     check: bool = False,
@@ -491,9 +488,9 @@ def wind_rose(
     The observations of each table by direction sector and speed class
     (:func:`meteorolog.wind.wind_rose`, Statystyk's ``statystyk.rose``):
     ``sectors`` sectors, sector 0 centred on north; the classes
-    ``class_bounds_ms`` (by default the Beaufort scale of WMO-No. 8, Table 5.1) from
-    the calm threshold up; a speed below ``calm_ms`` is a calm, counted apart. With
-    ``output`` the roses are drawn as one SVG file, the lines of the data's
+    ``class_bounds_m_per_s`` (by default the Beaufort scale of WMO-No. 8, Table 5.1)
+    from the calm threshold up; a speed below ``calm_m_per_s`` is a calm, counted apart.
+    With ``output`` the roses are drawn as one SVG file, the lines of the data's
     providers under them; ``check`` plans the write, and an existing file is
     replaced only with ``force``.
 
@@ -501,22 +498,23 @@ def wind_rose(
     ----------
     times : list of str, optional
         The instants of the inline observations, ISO 8601, strictly increasing.
-    speed_ms, direction_deg : list of float, optional
+    speed_m_per_s, direction_deg : list of float, optional
         The inline mean speeds [m/s] and directions [degrees, where the wind blows
         from]; ``None`` items are missing.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the series, instead of the inline lists.
     time_column, speed_column, direction_column : str, optional
         Its columns; by default ``time``, ``wind_speed`` and ``wind_direction``.
-    first_year, last_year : int, optional
-        The calendar years (UTC) of the period, by default those of the record.
+    years : str, optional
+        The calendar years (UTC) of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     by : {"period", "year", "season", "month"}, optional
         The tables, by default one of the period.
     sectors : {8, 16, 36}, optional
         The number of direction sectors, by default 16.
-    class_bounds_ms : list of float, optional
+    class_bounds_m_per_s : list of float, optional
         The lower bounds of the speed classes [m/s]; by default the Beaufort scale.
-    calm_ms : float, optional
+    calm_m_per_s : float, optional
         The calm threshold [m/s], by default 0.5.
     output : str or os.PathLike, optional
         The SVG file to draw the roses to.
@@ -548,14 +546,18 @@ def wind_rose(
         If the drawing cannot be written.
     """
     check_choice("by", by, stats.BY_CHOICES)
-    bounds = stats.BEAUFORT_BOUNDS_MS if class_bounds_ms is None else class_bounds_ms
-    stats.speed_classes(bounds, calm_ms)
+    bounds = (
+        stats.BEAUFORT_BOUNDS_MS
+        if class_bounds_m_per_s is None
+        else class_bounds_m_per_s
+    )
+    stats.speed_classes(bounds, calm_m_per_s)
     if sectors not in stats.SECTOR_CHOICES:
         raise InvalidParameterError(
             f"Option 'sectors': {sectors!r} is not one of: 8, 16, 36",
             details={
                 "option": "sectors",
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(stats.SECTOR_CHOICES),
                 "value": str(sectors),
             },
@@ -579,23 +581,23 @@ def wind_rose(
         input_file=input_file,
         time_column=time_column,
         wanted=[
-            (_SPEED, speed_ms, speed_column, True),
+            (_SPEED, speed_m_per_s, speed_column, True),
             (_DIRECTION, direction_deg, direction_column, True),
         ],
     )
-    wind = _select(wind, first_year, last_year)
+    wind = _select(wind, *year_bounds(years))
     result = stats.wind_rose(
         wind.times,
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
         class_bounds_ms=bounds,
-        calm_ms=calm_ms,
+        calm_ms=calm_m_per_s,
         by=by,
     )
     notices = [
         *_left_out(by, result.tables_left_out),
-        *_in_tens(wind, by, sectors, calm_ms),
+        *_in_tens(wind, by, sectors, calm_m_per_s),
     ]
     if target is None:
         return OperationOutput(result, notices)
@@ -606,25 +608,24 @@ def wind_rose(
 def wind_speed(
     *,
     times: Sequence[str] | None = None,
-    speed_ms: Sequence[float] | None = None,
-    gust_ms: Sequence[float] | None = None,
+    speed_m_per_s: Sequence[float] | None = None,
+    gust_m_per_s: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     speed_column: str | None = None,
     gust_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     by: Literal["period", "year", "season", "month"] = "period",
     percentiles: Sequence[float] | None = None,
-    thresholds_ms: Sequence[float] | None = None,
-    air_density_kgm3: float = stats.STANDARD_AIR_DENSITY_KGM3,
-    gust_factor_min_speed_ms: float = stats.GUST_FACTOR_MIN_SPEED_MS,
+    thresholds_m_per_s: Sequence[float] | None = None,
+    air_density_kg_per_m3: float = stats.STANDARD_AIR_DENSITY_KGM3,
+    gust_factor_min_speed_m_per_s: float = stats.GUST_FACTOR_MIN_SPEED_MS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Summarise the speeds of a series per table (``wind speed``).
 
     Per table the count, mean, standard deviation, minimum and maximum with its
-    time, the percentiles, the shares at or above ``thresholds_ms``, the mean power
+    time, the percentiles, the shares at or above ``thresholds_m_per_s``, the mean power
     density, the Weibull fit by maximum likelihood with its mean and power density
     and, with gusts, the highest gust and the mean gust factor
     (:func:`meteorolog.wind.wind_speed`).
@@ -633,24 +634,25 @@ def wind_speed(
     ----------
     times : list of str, optional
         The instants of the inline observations, ISO 8601, strictly increasing.
-    speed_ms, gust_ms : list of float, optional
+    speed_m_per_s, gust_m_per_s : list of float, optional
         The inline mean speeds and gusts [m/s]; ``None`` items are missing.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the series, instead of the inline lists.
     time_column, speed_column, gust_column : str, optional
         Its columns; by default ``time``, ``wind_speed`` and ``wind_gust`` (when the
         file has it).
-    first_year, last_year : int, optional
-        The calendar years (UTC) of the period, by default those of the record.
+    years : str, optional
+        The calendar years (UTC) of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     by : {"period", "year", "season", "month"}, optional
         The tables, by default one of the period.
     percentiles : list of float, optional
         Percentiles [%], by default 10, 25, 50, 75, 90, 95 and 99.
-    thresholds_ms : list of float, optional
+    thresholds_m_per_s : list of float, optional
         Speed thresholds [m/s], by default 5, 10, 15 and 20.
-    air_density_kgm3 : float, optional
+    air_density_kg_per_m3 : float, optional
         The density of the air, by default 1.225 kg/m³.
-    gust_factor_min_speed_ms : float, optional
+    gust_factor_min_speed_m_per_s : float, optional
         The gust factor takes pairs whose mean speed is above it, by default 4 m/s.
     attribution : list of str, optional
         The lines of the providers of inline values (Nogat DEV-20).
@@ -676,19 +678,19 @@ def wind_speed(
         input_file=input_file,
         time_column=time_column,
         wanted=[
-            (_SPEED, speed_ms, speed_column, True),
-            (_GUST, gust_ms, gust_column, gust_column is not None),
+            (_SPEED, speed_m_per_s, speed_column, True),
+            (_GUST, gust_m_per_s, gust_column, gust_column is not None),
         ],
     )
-    wind = _select(wind, first_year, last_year)
+    wind = _select(wind, *year_bounds(years))
     result = stats.wind_speed(
         wind.times,
         wind.values[_SPEED.inline],
         wind.values.get(_GUST.inline),
         percentiles=percentiles,
-        thresholds_ms=thresholds_ms,
-        air_density_kgm3=air_density_kgm3,
-        gust_factor_min_speed_ms=gust_factor_min_speed_ms,
+        thresholds_ms=thresholds_m_per_s,
+        air_density_kgm3=air_density_kg_per_m3,
+        gust_factor_min_speed_ms=gust_factor_min_speed_m_per_s,
         by=by,
     )
     notices = _left_out(by, result.tables_left_out)
@@ -702,22 +704,21 @@ def wind_speed(
 def wind_direction(
     *,
     times: Sequence[str] | None = None,
-    speed_ms: Sequence[float] | None = None,
+    speed_m_per_s: Sequence[float] | None = None,
     direction_deg: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     speed_column: str | None = None,
     direction_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     by: Literal["period", "year", "season", "month"] = "period",
     sectors: int = stats.DEFAULT_SECTORS,
-    calm_ms: float = stats.DEFAULT_CALM_MS,
+    calm_m_per_s: float = stats.DEFAULT_CALM_MS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Summarise the directions of a series per table (``wind direction``).
 
-    Per table, the calms below ``calm_ms`` left out: the prevailing sector of
+    Per table, the calms below ``calm_m_per_s`` left out: the prevailing sector of
     ``sectors`` and its share, the speed-weighted resultant wind with its speed,
     the mean speed and the steadiness, and the mean direction of the unit vectors
     (:func:`meteorolog.wind.wind_direction`, Statystyk's
@@ -727,20 +728,21 @@ def wind_direction(
     ----------
     times : list of str, optional
         The instants of the inline observations, ISO 8601, strictly increasing.
-    speed_ms, direction_deg : list of float, optional
+    speed_m_per_s, direction_deg : list of float, optional
         The inline mean speeds [m/s] and directions [degrees, where the wind blows
         from]; ``None`` items are missing.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the series, instead of the inline lists.
     time_column, speed_column, direction_column : str, optional
         Its columns; by default ``time``, ``wind_speed`` and ``wind_direction``.
-    first_year, last_year : int, optional
-        The calendar years (UTC) of the period, by default those of the record.
+    years : str, optional
+        The calendar years (UTC) of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     by : {"period", "year", "season", "month"}, optional
         The tables, by default one of the period.
     sectors : {8, 16, 36}, optional
         The number of direction sectors, by default 16.
-    calm_ms : float, optional
+    calm_m_per_s : float, optional
         The calm threshold [m/s], by default 0.5.
     attribution : list of str, optional
         The lines of the providers of inline values (Nogat DEV-20).
@@ -766,23 +768,23 @@ def wind_direction(
         input_file=input_file,
         time_column=time_column,
         wanted=[
-            (_SPEED, speed_ms, speed_column, True),
+            (_SPEED, speed_m_per_s, speed_column, True),
             (_DIRECTION, direction_deg, direction_column, True),
         ],
     )
-    wind = _select(wind, first_year, last_year)
+    wind = _select(wind, *year_bounds(years))
     result = stats.wind_direction(
         wind.times,
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
-        calm_ms=calm_ms,
+        calm_ms=calm_m_per_s,
         by=by,
     )
     return OperationOutput(
         result,
         [
             *_left_out(by, result.tables_left_out),
-            *_in_tens(wind, by, sectors, calm_ms),
+            *_in_tens(wind, by, sectors, calm_m_per_s),
         ],
     )

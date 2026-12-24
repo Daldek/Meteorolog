@@ -20,7 +20,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -34,7 +34,7 @@
             "type": "string"
           },
           "dates": {
-            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_degc` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -42,21 +42,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First calendar year of the period; by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_degc` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last calendar year of the period; by default the last with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "precipitation_column": {
             "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
@@ -69,17 +59,9 @@
             "type": "string"
           },
           "precipitation_mm": {
-            "description": "Inline daily precipitation [mm], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "description": "Inline daily precipitation [mm], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_degc` or `input_file`.",
             "items": {
               "minimum": 0,
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
-          "tmean_c": {
-            "description": "Inline daily mean air temperature [°C], one per date. Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
-            "items": {
               "type": "number"
             },
             "minItems": 1,
@@ -88,6 +70,19 @@
           "tmean_column": {
             "description": "Column of the daily mean temperature [°C]; default `Tmean`.",
             "minLength": 1,
+            "type": "string"
+          },
+          "tmean_degc": {
+            "description": "Inline daily mean air temperature [°C], one per date. [degC] Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_degc` or `input_file`.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "years": {
+            "description": "The calendar years of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
@@ -434,11 +429,10 @@
             "input_file": "tests/fixtures/meteo_daily.csv"
           },
           {
-            "first_year": 2020,
             "index": "intensity",
             "input_file": "tests/fixtures/meteo_daily.csv",
-            "last_year": 2023,
-            "year_type": "hydrological"
+            "year_type": "hydrological",
+            "years": "2020-2023"
           },
           {
             "index": "heavy",
@@ -449,17 +443,15 @@
             "input_file": "tests/fixtures/meteo_daily.csv"
           },
           {
-            "first_year": 2022,
             "index": "sums",
             "input_file": "tests/fixtures/meteo_daily.csv",
-            "last_year": 2023,
-            "reference_first_year": 2019,
-            "reference_last_year": 2021
+            "reference_years": "2019-2021",
+            "years": "2022-2023"
           }
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -490,11 +482,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "index": {
             "description": "The statistic to compute.",
             "enum": [
@@ -512,11 +499,6 @@
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "percentiles": {
             "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95p, R99p).",
@@ -547,15 +529,10 @@
             "minItems": 1,
             "type": "array"
           },
-          "reference_first_year": {
-            "description": "Only for `index` sums, heavy and seasonality: first year (of `year_type`) of the reference period of the normals, the wet-day percentiles and the regime; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "reference_last_year": {
-            "description": "Only for `index` sums, heavy and seasonality: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
+          "reference_years": {
+            "description": "Only for `index` sums, heavy and seasonality: the years (of `year_type`) of the reference period of the normals, the wet-day percentiles and the regime, e.g. `1991-2020`; by default, also for an end left out as in `1991-`, the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves climate change. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           },
           "thresholds_mm": {
             "description": "Only for `index` days: thresholds of daily precipitation [mm], positive; default 0.1, 1, 10, 20 (R10mm, R20mm of the ETCCDI).",
@@ -578,6 +555,11 @@
               "calendar",
               "hydrological"
             ],
+            "type": "string"
+          },
+          "years": {
+            "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
@@ -916,7 +898,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -938,11 +920,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First winter of the period (the season August–July named after the year in which it ends); by default the first with a value. At least 30 are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "fresh_snow_cm": {
             "description": "Inline depth of fresh snow [cm], one per date.",
             "items": {
@@ -963,11 +940,6 @@
             "type": "string",
             "x-meteorolog-type": "path"
           },
-          "last_year": {
-            "description": "Last winter of the period; by default the last with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "snow_cover_cm": {
             "description": "Inline depth of the snow cover [cm], one per date. Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
             "items": {
@@ -980,6 +952,11 @@
           "snow_cover_column": {
             "description": "Column of the snow depth [cm]; default `snow_cover`.",
             "minLength": 1,
+            "type": "string"
+          },
+          "years": {
+            "description": "The winters of the period (the season August–July named after the year in which it ends): `1991-2020`, `1991-`, `-2020` or `2024`; by default every one with a value. At least 30 are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
@@ -1324,7 +1301,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -1346,11 +1323,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
@@ -1365,11 +1337,6 @@
               "wet"
             ],
             "type": "string"
-          },
-          "last_year": {
-            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "min_duration_days": {
             "default": 1,
@@ -1409,6 +1376,11 @@
               "calendar",
               "hydrological"
             ],
+            "type": "string"
+          },
+          "years": {
+            "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
@@ -1751,8 +1723,7 @@
           },
           {
             "input_file": "tests/fixtures/meteo_daily.csv",
-            "reference_first_year": 2019,
-            "reference_last_year": 2021,
+            "reference_years": "2019-2021",
             "scales_months": [
               1
             ]
@@ -1760,7 +1731,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -1782,21 +1753,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "precipitation_column": {
             "description": "Column of the daily precipitation [mm] in `input_file`; default `P` (finds `P [mm]`).",
@@ -1817,15 +1778,10 @@
             "minItems": 1,
             "type": "array"
           },
-          "reference_first_year": {
-            "description": "First year (of `year_type`) of the reference period of the gamma fits and the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "reference_last_year": {
-            "description": "Last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
+          "reference_years": {
+            "description": "The years (of `year_type`) of the reference period of the gamma fits and the normals, e.g. `1991-2020`; by default, also for an end left out as in `1991-`, the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves climate change. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           },
           "scales_months": {
             "default": [
@@ -1834,7 +1790,7 @@
               6.0,
               12.0
             ],
-            "description": "Scales of the SPI [months], whole numbers 1 to 48; default 1, 3, 6, 12.",
+            "description": "Scales of the SPI [months], whole numbers 1 to 48; default 1, 3, 6, 12. [mo]",
             "items": {
               "maximum": 48,
               "minimum": 1,
@@ -1850,6 +1806,11 @@
               "calendar",
               "hydrological"
             ],
+            "type": "string"
+          },
+          "years": {
+            "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
@@ -2188,26 +2149,25 @@
             "input_file": "tests/fixtures/meteo_daily.csv"
           },
           {
-            "first_year": 2020,
             "index": "degree_days",
             "input_file": "tests/fixtures/meteo_daily.csv",
-            "year_type": "hydrological"
+            "year_type": "hydrological",
+            "years": "2020-"
           },
           {
             "index": "range",
             "input_file": "tests/fixtures/meteo_daily.csv",
-            "last_year": 2021
+            "years": "-2021"
           },
           {
             "index": "means",
             "input_file": "tests/fixtures/meteo_daily.csv",
-            "reference_first_year": 2019,
-            "reference_last_year": 2021
+            "reference_years": "2019-2021"
           }
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -2229,33 +2189,28 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "frost_tmin_c": {
-            "description": "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin below this [°C]; default 0 (FD).",
+          "frost_tmin_degc": {
+            "description": "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin below this [°C]; default 0 (FD). [degC]",
             "type": "number"
           },
-          "growing_base_c": {
-            "description": "Only for `index` degree_days: base of the growing degree days [°C]; default 5.",
+          "growing_base_degc": {
+            "description": "Only for `index` degree_days: base of the growing degree days [°C]; default 5. [degC]",
             "type": "number"
           },
-          "heating_base_c": {
-            "description": "Only for `index` degree_days: reference temperature of the heating degree days, HDD = Σ (this − Tmean) [°C]; default 18.",
+          "heating_base_degc": {
+            "description": "Only for `index` degree_days: reference temperature of the heating degree days, HDD = Σ (this − Tmean) [°C]; default 18. [degC]",
             "type": "number"
           },
-          "heating_limit_c": {
-            "description": "Only for `index` degree_days: heating threshold (Eurostat's base temperature), a day heats when Tmean is at most this [°C]; default 15.",
+          "heating_limit_degc": {
+            "description": "Only for `index` degree_days: heating threshold (Eurostat's base temperature), a day heats when Tmean is at most this [°C]; default 15. [degC]",
             "type": "number"
           },
-          "hot_tmax_c": {
-            "description": "Only for `index` days: a hot day has Tmax above this [°C]; default 30.",
+          "hot_tmax_degc": {
+            "description": "Only for `index` days: a hot day has Tmax above this [°C]; default 30. [degC]",
             "type": "number"
           },
-          "ice_tmax_c": {
-            "description": "Only for `index` days: an ice day has Tmax below this, a freeze-thaw day above it [°C]; default 0 (ID).",
+          "ice_tmax_degc": {
+            "description": "Only for `index` days: an ice day has Tmax below this, a freeze-thaw day above it [°C]; default 0 (ID). [degC]",
             "type": "number"
           },
           "index": {
@@ -2274,40 +2229,22 @@
             "type": "string",
             "x-meteorolog-type": "path"
           },
-          "last_year": {
-            "description": "Last year of the period (of `year_type`); by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
+          "reference_years": {
+            "description": "Only for `index` means: the years (of `year_type`) of the reference period of the normals, e.g. `1991-2020`; by default, also for an end left out as in `1991-`, the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves climate change. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           },
-          "reference_first_year": {
-            "description": "Only for `index` means: first year (of `year_type`) of the reference period of the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "reference_last_year": {
-            "description": "Only for `index` means: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "summer_tmax_c": {
-            "description": "Only for `index` days: a summer day has Tmax above this [°C]; default 25 (SU).",
+          "summer_tmax_degc": {
+            "description": "Only for `index` days: a summer day has Tmax above this [°C]; default 25 (SU). [degC]",
             "type": "number"
-          },
-          "tmax_c": {
-            "description": "Inline daily maximum air temperature [°C], one per date.",
-            "items": {
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
           },
           "tmax_column": {
             "description": "Column of the daily maximum temperature [°C]; default `Tmax`.",
             "minLength": 1,
             "type": "string"
           },
-          "tmean_c": {
-            "description": "Inline daily mean air temperature [°C], one per date.",
+          "tmax_degc": {
+            "description": "Inline daily maximum air temperature [°C], one per date. [degC]",
             "items": {
               "type": "number"
             },
@@ -2319,8 +2256,8 @@
             "minLength": 1,
             "type": "string"
           },
-          "tmin_c": {
-            "description": "Inline daily minimum air temperature [°C], one per date.",
+          "tmean_degc": {
+            "description": "Inline daily mean air temperature [°C], one per date. [degC]",
             "items": {
               "type": "number"
             },
@@ -2332,8 +2269,16 @@
             "minLength": 1,
             "type": "string"
           },
-          "tropical_tmin_c": {
-            "description": "Only for `index` days: a tropical night has Tmin above this [°C]; default 20 (TR).",
+          "tmin_degc": {
+            "description": "Inline daily minimum air temperature [°C], one per date. [degC]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "tropical_tmin_degc": {
+            "description": "Only for `index` days: a tropical night has Tmin above this [°C]; default 20 (TR). [degC]",
             "type": "number"
           },
           "year_type": {
@@ -2343,6 +2288,11 @@
               "calendar",
               "hydrological"
             ],
+            "type": "string"
+          },
+          "years": {
+            "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
@@ -4126,7 +4076,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.\n\nRead `settings[].source` to see why a value applies. `store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4455,7 +4405,7 @@
         "readOnlyHint": true,
         "title": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness"
       },
-      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
+      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4477,7 +4427,7 @@
               348.75,
               11.25
             ],
-            "speed_ms": [
+            "speed_m_per_s": [
               3.2,
               0.3,
               5.8,
@@ -4497,7 +4447,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4516,7 +4466,7 @@
             ],
             "type": "string"
           },
-          "calm_ms": {
+          "calm_m_per_s": {
             "default": 0.5,
             "description": "Calm: a speed below this value [m/s], counted apart whatever its direction.",
             "minimum": 0,
@@ -4528,7 +4478,7 @@
             "type": "string"
           },
           "direction_deg": {
-            "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north. [deg] Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "maximum": 360,
               "minimum": 0,
@@ -4537,21 +4487,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First calendar year (UTC) of the period; by default the first year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last calendar year (UTC) of the period; by default the last with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "sectors": {
             "default": 16,
@@ -4565,8 +4505,8 @@
             "minLength": 1,
             "type": "string"
           },
-          "speed_ms": {
-            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+          "speed_m_per_s": {
+            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -4580,13 +4520,18 @@
             "type": "string"
           },
           "times": {
-            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -4910,7 +4855,7 @@
         "readOnlyHint": true,
         "title": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
       },
-      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.",
+      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of the observations counted, calms included.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4927,7 +4872,7 @@
           {
             "by": "month",
             "check": true,
-            "class_bounds_ms": [
+            "class_bounds_m_per_s": [
               0.0,
               2.0,
               4.0,
@@ -4947,7 +4892,7 @@
               348.75,
               11.25
             ],
-            "speed_ms": [
+            "speed_m_per_s": [
               3.2,
               0.3,
               5.8,
@@ -4967,7 +4912,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4986,7 +4931,7 @@
             ],
             "type": "string"
           },
-          "calm_ms": {
+          "calm_m_per_s": {
             "default": 0.5,
             "description": "Calm: a speed below this value [m/s], counted apart whatever its direction.",
             "minimum": 0,
@@ -4997,7 +4942,7 @@
             "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Always true on this read-only server.",
             "type": "boolean"
           },
-          "class_bounds_ms": {
+          "class_bounds_m_per_s": {
             "description": "Lower bounds of the speed classes [m/s], increasing, the last class open; default the Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1: 0, 0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7.",
             "items": {
               "minimum": 0,
@@ -5012,7 +4957,7 @@
             "type": "string"
           },
           "direction_deg": {
-            "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "Inline direction the wind blows from of each observation [°], clockwise from north; 0 and 360 are north. [deg] Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "maximum": 360,
               "minimum": 0,
@@ -5021,26 +4966,16 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First calendar year (UTC) of the period; by default the first year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "force": {
             "default": false,
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last calendar year (UTC) of the period; by default the last with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "output": {
             "description": "SVG file to draw the roses to (one per table); missing directories are created, an existing file is replaced only with `force`. Without it nothing is written. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
@@ -5061,8 +4996,8 @@
             "minLength": 1,
             "type": "string"
           },
-          "speed_ms": {
-            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+          "speed_m_per_s": {
+            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -5076,13 +5011,18 @@
             "type": "string"
           },
           "times": {
-            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -5406,7 +5346,7 @@
         "readOnlyHint": true,
         "title": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts"
       },
-      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.",
+      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_m_per_s`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms count as speeds; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_m_per_s`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5417,7 +5357,7 @@
           {
             "by": "month",
             "input_file": "tests/fixtures/wind_hourly.csv",
-            "thresholds_ms": [
+            "thresholds_m_per_s": [
               3.0,
               5.0,
               10.0
@@ -5427,7 +5367,7 @@
             "input_file": "tests/fixtures/wind_10min.csv"
           },
           {
-            "gust_ms": [
+            "gust_m_per_s": [
               5.1,
               0.9,
               9.0,
@@ -5435,7 +5375,7 @@
               9.9,
               6.8
             ],
-            "speed_ms": [
+            "speed_m_per_s": [
               3.2,
               0.3,
               5.8,
@@ -5454,14 +5394,14 @@
           }
         ],
         "properties": {
-          "air_density_kgm3": {
+          "air_density_kg_per_m3": {
             "default": 1.225,
-            "description": "Air density of the power densities [kg/m³]; default 1.225 (the standard atmosphere, European Wind Atlas).",
+            "description": "Air density of the power densities [kg/m³]; default 1.225 (the standard atmosphere, European Wind Atlas). [kg/m3]",
             "exclusiveMinimum": 0,
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -5480,23 +5420,18 @@
             ],
             "type": "string"
           },
-          "first_year": {
-            "description": "First calendar year (UTC) of the period; by default the first year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "gust_column": {
             "description": "Column of the gusts [m/s]; default `wind_gust` when the file has it (without it the gust statistics are null).",
             "minLength": 1,
             "type": "string"
           },
-          "gust_factor_min_speed_ms": {
+          "gust_factor_min_speed_m_per_s": {
             "default": 4.0,
             "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8). A pair whose gust is below its mean speed is left out and counted (`gust_below_mean`).",
             "minimum": 0,
             "type": "number"
           },
-          "gust_ms": {
+          "gust_m_per_s": {
             "description": "Inline largest gust of each observation [m/s].",
             "items": {
               "minimum": 0,
@@ -5506,15 +5441,10 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last calendar year (UTC) of the period; by default the last with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "percentiles": {
             "description": "Percentiles of the speed [%], 0 to 100; default 10, 25, 50, 75, 90, 95, 99.",
@@ -5531,8 +5461,8 @@
             "minLength": 1,
             "type": "string"
           },
-          "speed_ms": {
-            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+          "speed_m_per_s": {
+            "description": "Inline mean wind speed of each observation [m/s]. Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -5540,7 +5470,7 @@
             "minItems": 1,
             "type": "array"
           },
-          "thresholds_ms": {
+          "thresholds_m_per_s": {
             "description": "Speed thresholds [m/s], positive: the share of speeds at or above each; default 5, 10, 15, 20.",
             "items": {
               "exclusiveMinimum": 0,
@@ -5555,13 +5485,18 @@
             "type": "string"
           },
           "times": {
-            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"

@@ -75,7 +75,7 @@ def _default_examples() -> list:
         pytest.param(name, number, id=f"{name}#{number}")
         for name in ("climate precipitation", "climate spi", "climate temperature")
         for number, example in enumerate(TOOL.get_command(name).examples)
-        if _applies(name, example) and "reference_first_year" not in example
+        if _applies(name, example) and "reference_years" not in example
     ]
 
 
@@ -103,8 +103,7 @@ class TestTheDefaultReference:
             name,
             {
                 **example,
-                "reference_first_year": result["first_year"],
-                "reference_last_year": result["last_year"],
+                "reference_years": f"{result['first_year']}-{result['last_year']}",
             },
         ).to_dict()
         assert given["result"] == result
@@ -119,10 +118,8 @@ class TestBaselinesOfTheReferencePeriod:
             "climate precipitation",
             index="sums",
             input_file=FILE,
-            first_year=2022,
-            last_year=2023,
-            reference_first_year=2019,
-            reference_last_year=2021,
+            years="2022-2023",
+            reference_years="2019-2021",
         )
         normal = _mean([_sum(year) for year in REFERENCE])
         july = _mean([_sum(year, 7) for year in REFERENCE])
@@ -154,8 +151,7 @@ class TestBaselinesOfTheReferencePeriod:
             "climate temperature",
             index="means",
             input_file=FILE,
-            reference_first_year=2019,
-            reference_last_year=2021,
+            reference_years="2019-2021",
         )
         means = {year: _monthly_means(year) for year in (*REFERENCE, 2023)}
         normal = _mean([_mean(means[year]) for year in REFERENCE])
@@ -174,10 +170,9 @@ class TestBaselinesOfTheReferencePeriod:
         options = {
             "input_file": FILE,
             "scales_months": [1, 3],
-            "reference_first_year": 2019,
-            "reference_last_year": 2021,
+            "reference_years": "2019-2021",
         }
-        result = _result("climate spi", first_year=2022, **options)
+        result = _result("climate spi", years="2022-", **options)
         julys = [_sum(year, 7) for year in REFERENCE]
         alpha, beta, zero = fit_gamma(julys)
         fit = result["period"]["scales"][0]["fits"][6]
@@ -214,9 +209,8 @@ class TestBaselinesOfTheReferencePeriod:
             index="heavy",
             dates=dates,
             precipitation_mm=values,
-            first_year=2003,
-            reference_first_year=2001,
-            reference_last_year=2002,
+            years="2003-",
+            reference_years="2001-2002",
         )
         wet = sorted(v for d, v in zip(dates, values, strict=True) if d < "2003" and v)
         h = (len(wet) + 1 / 3) * 0.95 + 1 / 3  # quantile type 8 by hand
@@ -243,8 +237,7 @@ class TestBaselinesOfTheReferencePeriod:
                     "index": "heavy",
                     "dates": dates,
                     "precipitation_mm": values,
-                    "reference_first_year": 2001,
-                    "reference_last_year": 2001,
+                    "reference_years": "2001-2001",
                 },
             )
         assert caught.value.details == {
@@ -258,8 +251,7 @@ class TestBaselinesOfTheReferencePeriod:
         own = _result("climate precipitation", **options)
         other = _result(
             "climate precipitation",
-            reference_first_year=2019,
-            reference_last_year=2021,
+            reference_years="2019-2021",
             **options,
         )
         normals = [
@@ -316,15 +308,13 @@ class TestBaselinesOfTheReferencePeriod:
         first = _result(
             command,
             input_file=FILE,
-            reference_first_year=2019,
-            reference_last_year=2021,
+            reference_years="2019-2021",
             **options,
         )
         second = _result(
             command,
             input_file=FILE,
-            reference_first_year=2021,
-            reference_last_year=2023,
+            reference_years="2021-2023",
             **options,
         )
         assert own(first) == own(second)
@@ -339,13 +329,13 @@ class TestTheReferencePeriodOfARecord:
         options = {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * 1826}
         four_of_five = TOOL.run_command(
             "climate precipitation",
-            {**options, "reference_first_year": 2000, "reference_last_year": 2004},
+            {**options, "reference_years": "2000-2004"},
         )
         assert four_of_five.result.period.normal_mm == pytest.approx(365.25)
         assert four_of_five.result.reference_period_years == 4
         four_of_six = TOOL.run_command(
             "climate precipitation",
-            {**options, "reference_first_year": 1999, "reference_last_year": 2004},
+            {**options, "reference_years": "1999-2004"},
         )
         assert four_of_six.result.period.normal_mm is None
         details = {n.code: n.details for n in four_of_six.notices}
@@ -362,14 +352,13 @@ class TestTheReferencePeriodOfARecord:
         options = {"dates": dates, "precipitation_mm": values, "scales_months": [1]}
         fitted = _result(
             "climate spi",
-            reference_first_year=2000,
-            reference_last_year=2004,
+            reference_years="2000-2004",
             **options,
         )
         assert all(fit["alpha"] for fit in fitted["period"]["scales"][0]["fits"])
         output = TOOL.run_command(
             "climate spi",
-            {**options, "reference_first_year": 1999, "reference_last_year": 2004},
+            {**options, "reference_years": "1999-2004"},
         )
         fits = output.result.period.scales[0].fits
         assert [(fit.alpha, fit.n_values) for fit in fits] == [(None, 4)] * 12
@@ -396,7 +385,7 @@ class TestTheReferencePeriodOfARecord:
         own = TOOL.run_command("climate temperature", options)
         other = TOOL.run_command(
             "climate temperature",
-            {**options, "reference_first_year": 2019, "reference_last_year": 2021},
+            {**options, "reference_years": "2019-2021"},
         )
 
         def short(output) -> list:
@@ -413,7 +402,7 @@ class TestTheReferencePeriodOfARecord:
 
 
 class TestErrorsOfTheReferencePeriod:
-    """``range``, ``no_values_in_period`` and ``not_applicable``."""
+    """``out_of_range``, ``no_values_in_period`` and ``not_applicable``."""
 
     def test_a_reference_period_that_ends_before_it_begins(self):
         with pytest.raises(InvalidParameterError) as caught:
@@ -421,22 +410,18 @@ class TestErrorsOfTheReferencePeriod:
                 "climate spi",
                 {
                     "input_file": FILE,
-                    "reference_first_year": 2021,
-                    "reference_last_year": 2020,
+                    "reference_years": "2021-2020",
                 },
             )
-        assert caught.value.details == {
-            "option": "reference_first_year",
-            "reason": "range",
-            "first_year": 2021,
-            "last_year": 2020,
-        }
+        details = caught.value.details
+        assert details["option"] == "reference_years"
+        assert details["reason"] == "out_of_range"
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "climate temperature",
-                {"index": "means", "input_file": FILE, "reference_last_year": 2010},
+                {"index": "means", "input_file": FILE, "reference_years": "-2010"},
             )
-        assert caught.value.details["option"] == "reference_first_year"
+        assert caught.value.details["option"] == "reference_years"
         assert (
             caught.value.details["first_year"],
             caught.value.details["last_year"],
@@ -452,13 +437,12 @@ class TestErrorsOfTheReferencePeriod:
                 {
                     "index": "sums",
                     "input_file": FILE,
-                    "reference_first_year": 1991,
-                    "reference_last_year": 2000,
+                    "reference_years": "1991-2000",
                 },
             )
         assert caught.value.details == {
             "reason": "no_values_in_period",
-            "option": "reference_first_year",
+            "option": "reference_years",
             "first_year": 1991,
             "last_year": 2000,
             "available": [2019, 2023],
@@ -467,17 +451,17 @@ class TestErrorsOfTheReferencePeriod:
     @pytest.mark.parametrize(
         ("command", "index", "option", "value"),
         [
-            ("climate precipitation", "maxima", "reference_first_year", 2019),
-            ("climate precipitation", "intensity", "reference_last_year", 2021),
+            ("climate precipitation", "maxima", "reference_years", "2019-"),
+            ("climate precipitation", "intensity", "reference_years", "-2021"),
             ("climate precipitation", "sums", "durations_days", [2]),
             ("climate precipitation", "maxima", "thresholds_mm", [1.0]),
             ("climate precipitation", "days", "wet_day_mm", 1.0),
             ("climate precipitation", "intensity", "percentiles", [95.0]),
-            ("climate temperature", "days", "reference_first_year", 2019),
-            ("climate temperature", "means", "frost_tmin_c", 0.0),
-            ("climate temperature", "degree_days", "hot_tmax_c", 30.0),
-            ("climate temperature", "range", "growing_base_c", 5.0),
-            ("climate temperature", "days", "heating_limit_c", 15.0),
+            ("climate temperature", "days", "reference_years", "2019-"),
+            ("climate temperature", "means", "frost_tmin_degc", 0.0),
+            ("climate temperature", "degree_days", "hot_tmax_degc", 30.0),
+            ("climate temperature", "range", "growing_base_degc", 5.0),
+            ("climate temperature", "days", "heating_limit_degc", 15.0),
         ],
     )
     def test_an_option_of_another_index_is_not_applicable(

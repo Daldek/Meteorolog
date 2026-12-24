@@ -89,7 +89,7 @@
       "options": {
         "input_file": "tests/fixtures/wind_hourly.csv",
         "by": "month",
-        "thresholds_ms": [
+        "thresholds_m_per_s": [
           3.0,
           5.0,
           10.0
@@ -468,7 +468,7 @@
           "2024-07-01T04:00Z",
           "2024-07-01T05:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -476,7 +476,7 @@
           6.4,
           4.4
         ],
-        "gust_ms": [
+        "gust_m_per_s": [
           5.1,
           0.9,
           9.0,
@@ -705,11 +705,11 @@
           50,
           95
         ],
-        "thresholds_ms": [
+        "thresholds_m_per_s": [
           2.5,
           7.5
         ],
-        "air_density_kgm3": 1.2
+        "air_density_kg_per_m3": 1.2
       },
       "canonical": {
         "status": "ok",
@@ -852,7 +852,7 @@
       "name": "ten-minutes-gusts",
       "options": {
         "input_file": "tests/fixtures/wind_10min.csv",
-        "gust_factor_min_speed_ms": 6.0
+        "gust_factor_min_speed_m_per_s": 6.0
       },
       "canonical": {
         "status": "ok",
@@ -944,7 +944,7 @@
           "2024-07-01T06:00:00Z",
           "2024-07-01T07:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -954,7 +954,7 @@
           9.5,
           6.3
         ],
-        "gust_ms": [
+        "gust_m_per_s": [
           5.1,
           0.9,
           9.0,
@@ -1059,7 +1059,7 @@
           "2024-07-01T02:00:00Z",
           "2024-07-01T03:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           0.0,
           0.0,
           0.0,
@@ -1255,7 +1255,7 @@
           "2024-07-01T06:00:00Z",
           "2024-07-01T07:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -1270,15 +1270,15 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "speed_ms",
-            "reason": "minimum",
+            "option": "speed_m_per_s",
+            "reason": "out_of_range",
             "index": 7,
             "minimum": 0,
             "value": -1.0
           }
         }
       },
-      "sha256": "e87662502a7dcce983dad85620200d45a8e2715b7db3cbff5790e882ba97d1a1"
+      "sha256": "f4a08456afad7c88ecf10004eea0295fee74adcf0f277e894d3e1b697c31e46d"
     },
     {
       "name": "inline-gusts-below-mean",
@@ -1290,14 +1290,14 @@
           "2024-07-01T03:00:00Z",
           "2024-07-01T04:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           5.0,
           6.0,
           8.0,
           0.0,
           5.0
         ],
-        "gust_ms": [
+        "gust_m_per_s": [
           7.5,
           0.0,
           7.9,
@@ -1418,7 +1418,7 @@
           "2024-07-01T10:00Z",
           "2024-07-01T11:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           4.0,
           5.5,
           8.0,
@@ -1437,7 +1437,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "speed_ms",
+            "option": "speed_m_per_s",
             "reason": "gap_code",
             "variable": "wind_speed",
             "value": 999.9,
@@ -1447,7 +1447,7 @@
           }
         }
       },
-      "sha256": "547e6c347150398f9ef80e808c2b9bb3a2791d8914ff60987fd22c4bdc1e23fe"
+      "sha256": "81784dc1cacdacf4c8b30ae9066c9ca72ef20e636f48574f44dfaf74df48a426"
     },
     {
       "name": "error-gap-code-gust",
@@ -1466,7 +1466,7 @@
           "2024-07-01T10:00Z",
           "2024-07-01T11:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           4.0,
           5.5,
           8.0,
@@ -1480,7 +1480,7 @@
           8.0,
           6.2
         ],
-        "gust_ms": [
+        "gust_m_per_s": [
           6.0,
           99.9,
           12.0,
@@ -1499,7 +1499,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "gust_ms",
+            "option": "gust_m_per_s",
             "reason": "gap_code",
             "variable": "wind_gust",
             "value": 99.9,
@@ -1509,7 +1509,7 @@
           }
         }
       },
-      "sha256": "3e6a9b8e65926ece061ae9eb72b25633f813c9942b03516f7eeacb4c6a37e301"
+      "sha256": "92cd9401e33e790c534a3863aeb98b6fd47ddbf3fe270770355492334a7d9cbc"
     }
   ]
 }

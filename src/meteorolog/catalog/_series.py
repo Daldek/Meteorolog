@@ -11,7 +11,7 @@ This module is not a command group: the tool does not list it
 
 from __future__ import annotations
 
-from szkarpawa import Option
+from szkarpawa import MergedOptions, Option, year_range
 
 DATES = Option(
     name="dates",
@@ -55,3 +55,12 @@ LAST_YEAR = Option(
     description="Last year of the period; by default the last year with a value.",
     minimum=1,
 )
+
+YEARS = Option(
+    name="years",
+    type="years",
+    description_pl="Lata okresu; domyślnie wszystkie z danymi.",
+    description="The years of the period; by default every year with a value.",
+    merges=MergedOptions((FIRST_YEAR, LAST_YEAR), year_range),
+)
+"""The period of a command, one range; the bounds are its old options."""
