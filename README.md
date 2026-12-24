@@ -37,6 +37,7 @@ meteorolog --version
 ## More
 
 - [Usage guide](https://github.com/Daldek/Meteorolog/blob/main/docs/USAGE.md)
+- [Handbook of applied hydrology](https://github.com/Daldek/Hydrolog/blob/main/docs/podrecznik/README.md) (Polish), with Meteorolog's formulas explained
 - [Changelog](https://github.com/Daldek/Meteorolog/blob/main/CHANGELOG.md)
 - [Licence](https://github.com/Daldek/Meteorolog/blob/main/LICENSE)
 
