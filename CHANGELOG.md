@@ -6,6 +6,19 @@ All notable changes to Meteorolog. The format follows
 
 ## [Unreleased]
 
+### The data model: both names are read (Nogat DAT)
+
+- A series `hydrolog-series/1` may name its `provider`, `station_code` (or `station`),
+  `dataset` and `interval`. A field the reader does not know no longer refuses the file:
+  it is passed over, with the notice `unknown_field` when the series is a file of its own.
+- The schemas of the `climate` and `wind` results name the fields that will end in
+  `_degc`, `_m_per_s` and `_kg_per_m3` beside those with `_c`, `_ms` and `_kgm3`, which
+  are `deprecated` in them and still written (Nogat AGI-4.1).
+- Times without a zone are read as UTC, as before, and the result now says so
+  (`assumed_utc`, DAT-3.2).
+- The hydrological year is Statystyk's (`statystyk.hydrological_year`, DAT-3.4); the
+  years are the same.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |
