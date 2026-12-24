@@ -44,6 +44,25 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Sprawdź jednostkę i kody braku danych",
         ),
     ),
+    "bad_time": (
+        (
+            "Plik {path}, wiersz {row}: {value} to nie jest chwila",
+            "Chwile mają postać 2026-01-31T13:00:00Z",
+        ),
+        (
+            "Opcja {flag}, pozycja {row}: {value} to nie jest chwila",
+            "Chwile mają postać 2026-01-31T13:00:00Z",
+        ),
+    ),
+    "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
+    "wrong_type": (("Plik {path}: pole {field} szeregu ma zły typ", ""),),
+    "invalid_value": (
+        ("Plik {path}: niedozwolona wartość pola {field} szeregu: {value}", ""),
+    ),
+    "unknown_field": (("Plik {path}: nieznane pola szeregu: {fields}", ""),),
+    "missing_field": (("Plik {path}: brakuje pól szeregu: {fields}", ""),),
+    "ragged_columns": (("Plik {path}: kolumny mają różne długości", ""),),
+    "shape": (("Plik {path} nie ma układu, który Meteorolog czyta", ""),),
     "too_few_wet_days": (
         (
             "Okres odniesienia ma {count} dni z opadem, a percentyle wymagają "
