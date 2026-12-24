@@ -48,7 +48,7 @@
             "type": "integer"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_c` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -412,7 +412,7 @@
         "readOnlyHint": true,
         "title": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime"
       },
-      "description": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime\n\nOne `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95pTOT, R99pTOT), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.\n\nGive daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads. For quantiles of `maxima` run Statystyk's `series frequency` on them.",
+      "description": "Compute precipitation statistics: sums and normals, maxima, days, intensity, heavy, regime\n\nOne `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95p, R99p), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.\n\nGive daily P [mm]; Obserwator's export (`date`, `P`, `P_flag`) loads. For quantiles of `maxima` run Statystyk's `series frequency` on them.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -508,7 +508,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -519,7 +519,7 @@
             "type": "integer"
           },
           "percentiles": {
-            "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95pTOT, R99pTOT).",
+            "description": "Only for `index` heavy: percentiles of the precipitation of the wet days of the reference period [%], in (0, 100); default 95 and 99 (R95p, R99p).",
             "items": {
               "exclusiveMaximum": 100,
               "exclusiveMinimum": 0,
@@ -958,7 +958,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -1304,7 +1304,7 @@
         "readOnlyHint": true,
         "title": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year"
       },
-      "description": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year\n\nRuns of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the distribution of durations. A day without a value ends a spell (open).\n\nA spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.",
+      "description": "Find the dry or wet spells of daily precipitation, the longest and the counts of each year\n\nRuns of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the duration distribution. A day without a value ends a spell (open).\n\nA spell over a year's start counts whole in the year it ends (as ETCCDI). Yearly counts need every day of the year. `spells` lists those of at least `min_duration_days`; summaries take all.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -1352,7 +1352,7 @@
             "type": "integer"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -1733,7 +1733,7 @@
         "readOnlyHint": true,
         "title": "Compute the SPI of several scales and the relative precipitation of months and years"
       },
-      "description": "Compute the SPI of several scales and the relative precipitation of months and years\n\nThe SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.\n\nA fit needs sums in 80 % of the reference years; 30 or more are advised.",
+      "description": "Compute the SPI of several scales and the relative precipitation of months and years\n\nThe SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.\n\nA fit needs sums in 80 % of the reference years; 30 or more are advised. The SPI is held within ±3.09: rarer sums all read ±3.09.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -1788,7 +1788,7 @@
             "type": "integer"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -2269,7 +2269,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). Give exactly one of these alternatives: `dates` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -3799,7 +3799,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"
@@ -4126,7 +4126,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4455,7 +4455,7 @@
         "readOnlyHint": true,
         "title": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness"
       },
-      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.directions.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
+      "description": "Compute wind direction statistics: the prevailing direction, the resultant wind, its steadiness\n\nPer table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.\n\nDirections are where the wind blows from, the resultant's too. Read the resultant's direction with its steadiness: near 0 it is noise.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4543,7 +4543,7 @@
             "type": "integer"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -4555,7 +4555,7 @@
           },
           "sectors": {
             "default": 16,
-            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. Directions in tens of degrees need 36: 8 and 16 favour some of them.",
             "maximum": 36,
             "minimum": 8,
             "type": "integer"
@@ -4910,7 +4910,7 @@
         "readOnlyHint": true,
         "title": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
       },
-      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.directions.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.",
+      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_ms` are dropped; it is the first. Shares are of the observations counted, calms included.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5032,7 +5032,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_ms` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -5051,7 +5051,7 @@
           },
           "sectors": {
             "default": 16,
-            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north.",
+            "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. Directions in tens of degrees need 36: 8 and 16 favour some of them.",
             "maximum": 36,
             "minimum": 8,
             "type": "integer"
@@ -5406,7 +5406,7 @@
         "readOnlyHint": true,
         "title": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts"
       },
-      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): the count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.",
+      "description": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts\n\nPer table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).\n\nCalms are speeds like any other; Weibull takes the speeds above zero. The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5492,7 +5492,7 @@
           },
           "gust_factor_min_speed_ms": {
             "default": 4.0,
-            "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8).",
+            "description": "The gust factor takes the pairs whose mean speed is above this [m/s]; default 4 (strong wind, WMO-No. 8). A pair whose gust is below its mean speed is left out and counted (`gust_below_mean`).",
             "minimum": 0,
             "type": "number"
           },
@@ -5506,7 +5506,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_ms` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"

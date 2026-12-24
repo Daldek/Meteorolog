@@ -66,6 +66,26 @@ obserwator series export --dataset pl.imgw.meteo_climate_daily --station CODE --
 meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --json
 ```
 
+A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's
+code of a gap is a number and is refused: `validation_error` with `details.reason`
+`gap_code`, `variable`, `value` (the code), `count`, `first_row` and `first_date`. The
+codes are the nines providers write, two to five with up to three more behind the point,
+of either sign (99.9, 999, -999, 9999.9, 99999.999). What decides
+([ADR-003](decisions/003-a-providers-code-of-a-gap.md)):
+
+| Value | Refused |
+|---|---|
+| any code in a temperature (outside -89.2 to 56.7 °C) | always |
+| a code below 0, or above 1825 mm or 1182 cm | always |
+| 99 to 999.999 mm or cm | when it occurs three times or more, and more often than all the other values within a tenth of it |
+| 999 to 999.999 mm or cm | also when it occurs once and no other value is half as large |
+
+A code of the last two rows is kept as a value when half its runs or more stand beside a
+value at least half as large: a deep snow cover comes from a depth like it. So a day of
+99.9 mm is computed, and so is a month of 99 cm of snow. One or two codes of 99.9 in a
+precipitation cannot be told from such days: look at the largest values of a file whose
+codes you do not know. Obserwator's exports hold no codes.
+
 A JSON file whose `schema` is `hydrolog-series/1` (Archiwista's series of a station),
 alone or inside Archiwista's hand-off `nogat-handoff/1`, is read as the columns `date`
 and its variable (`P`), with the hand-off's `attribution` and `terms_notice` as the
@@ -119,6 +139,13 @@ observations counted, which for a regular series is a share of time; hourly and
 10-minute series are read alike. A speed below `calm_ms` (0.5 m/s by default) is a
 calm, counted apart whatever its direction.
 
+A missing value is an empty cell (`null` in a JSON file). A provider's code of a gap in a
+speed or a gust is refused as in a daily series (above), with `first_time` instead of
+`first_date`: any code below 0 or above 113.2 m/s, the highest gust measured (999, 999.9,
+-999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
+other values within a tenth of it, unless it stands beside values at least half as large.
+A direction outside 0 to 360 (999) is refused as `out_of_range`.
+
 ### The providers' lines
 
 The lines that a data provider's terms require (IMGW-PIB, ČHMÚ, Gdańskie Wody) come
@@ -137,7 +164,7 @@ One `index` per call: `sums` (months, half-years, seasons, years, their normals 
 the percentage of normal), `maxima` (the largest daily and `durations_days` sums, by
 default 2, 3, 5 and 10 days, with dates), `days` (days at or above each of
 `thresholds_mm`, by default 0.1, 1, 10 and 20 mm), `intensity` (SDII of the wet days,
-P ≥ `wet_day_mm`, 1 mm by default), `heavy` (R95pTOT and R99pTOT of `percentiles`, 95
+P ≥ `wet_day_mm`, 1 mm by default), `heavy` (R95p and R99p, the sums above `percentiles`, 95
 and 99, of the wet days of the reference period; at least 100 wet days, otherwise
 `calculation_error`) and `seasonality` (the regime of the monthly normals, PCI and SI
 with their classes). An option of another `index` is refused (`not_applicable`).
@@ -145,7 +172,7 @@ with their classes). An option of another `index` is refused (`not_applicable`).
 ```bash
 meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --reference-first-year 1991 --reference-last-year 2020 --json
 meteorolog climate precipitation --index maxima --input-file /data/meteorolog/meteo_daily.csv --durations-days 2,3,5,10 --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/precipitation -H 'Content-Type: application/json' -d '{"index": "days", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/precipitation -H 'Content-Type: application/json' -d '{"index": "days", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
 ```
 
 ```python
@@ -163,8 +190,11 @@ MCP: the tool `meteorolog_climate_precipitation` with `{"index": "maxima",
 
 Read `period.normal_mm` and `years[].percent_of_normal` (`sums`),
 `years[].durations[]` and `period.durations[]` (`maxima`), `years[].days` per
-threshold (`days`), `years[].sdii_mm` (`intensity`), `years[].shares_percent`
-(`heavy`), `period.pci_class` and `period.si_class` (`seasonality`). The quantiles of
+threshold (`days`), `years[].sdii_mm` (`intensity`), `years[].sums_mm` and
+`years[].shares_percent` (`heavy`), `period.pci_class` and `period.si_class`
+(`seasonality`). `sums_mm` is in mm, the index R95pTOT of the ETCCDI's list;
+`shares_percent` is the same sum in % of the precipitation of the wet days, which
+ClimPACT calls R95pTOT. The quantiles of
 the annual maxima are Statystyk's `series frequency` on the values of `--index maxima`.
 
 ### Dry and wet spells: `climate spells`
@@ -178,7 +208,7 @@ keeps the result of a long record small.
 
 ```bash
 meteorolog climate spells --input-file /data/meteorolog/meteo_daily.csv --kind dry --threshold-mm 1 --min-duration-days 10 --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/spells -H 'Content-Type: application/json' -d '{"kind": "wet", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/spells -H 'Content-Type: application/json' -d '{"kind": "wet", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
 ```
 
 ```python
@@ -202,13 +232,15 @@ The SPI of each month for `scales_months` (1 to 48; default 1, 3, 6, 12): per ca
 month a gamma distribution of the positive k-month sums with the probability of zero
 (Thom's estimates; McKee et al., 1993; WMO-No. 1090), fitted on the reference period
 when its sums are known in 80 % of its years; otherwise `null` with `spi_not_fitted`.
+The SPI is held within ±3.09 (probabilities of 0.001 and 0.999): every rarer sum reads
+±3.09, so two of them cannot be ranked by it.
 Each month and year also in % of its normal with its class: years by Kaczorowska
 (1962), months by the monthly limits of Tomaszewska (1994).
 
 ```bash
 meteorolog climate spi --input-file /data/meteorolog/meteo_daily.csv --scales-months 1,3,6,12 --json
 meteorolog climate spi --input-file /data/meteorolog/meteo_daily.csv --year-type hydrological --scales-months 1,3 --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/spi -H 'Content-Type: application/json' -d '{"scales_months": [1], "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/spi -H 'Content-Type: application/json' -d '{"scales_months": [1], "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
 ```
 
 ```python
@@ -242,7 +274,7 @@ przymrozkowe”; ice, summer, hot days and tropical nights; each threshold an op
 ```bash
 meteorolog climate temperature --index means --input-file /data/meteorolog/meteo_daily.csv --json
 meteorolog climate temperature --index days --input-file /data/meteorolog/meteo_daily.csv --hot-tmax-c 30 --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/temperature -H 'Content-Type: application/json' -d '{"index": "range", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "tmax_c": [24.1, 22.0, 19.5, 23.8, 27.2], "tmin_c": [12.3, 13.0, 11.8, 12.9, 15.1]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/temperature -H 'Content-Type: application/json' -d '{"index": "range", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "tmax_c": [24.1, 22.0, 19.5, 23.8, 27.2], "tmin_c": [12.3, 13.0, 11.8, 12.9, 15.1]}'
 ```
 
 ```python
@@ -273,7 +305,7 @@ have not, in the winter's order, and is `[]` for a complete winter.
 
 ```bash
 meteorolog climate snow --input-file /data/meteorolog/meteo_daily.csv --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/snow -H 'Content-Type: application/json' -d '{"dates": ["2024-01-10", "2024-01-11", "2024-01-12"], "snow_cover_cm": [0, 3, 5]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/snow -H 'Content-Type: application/json' -d '{"dates": ["2024-01-10", "2024-01-11", "2024-01-12"], "snow_cover_cm": [0, 3, 5]}'
 ```
 
 ```python
@@ -294,7 +326,7 @@ every day of April to September.
 
 ```bash
 meteorolog climate hydrothermal --input-file /data/meteorolog/meteo_daily.csv --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/hydrothermal -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3], "tmean_c": [18.2, 17.5, 15.6, 18.4, 21.0]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/hydrothermal -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3], "tmean_c": [18.2, 17.5, 15.6, 18.4, 21.0]}'
 ```
 
 ```python
@@ -323,7 +355,13 @@ north. `class_bounds_ms` gives the lower bounds of the speed classes, by default
 Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1 (0, 0.3, 1.6, 3.4, 5.5, 8.0,
 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7 m/s), each class half-open and the last open;
 a bound below `calm_ms` is replaced by it. Calms (speed below `calm_ms`, 0.5 m/s) are
-counted apart. The counting is Statystyk's `statystyk.directions.rose`.
+counted apart. The counting is Statystyk's `statystyk.rose`.
+
+Directions given in tens of degrees need `sectors` 36: of 16 sectors those on north,
+east, south and west hold three such directions and the others two, so they come out
+about a third too large and the others a tenth too small, and the prevailing direction
+may be wrong. The counts are not corrected; the notice `directions_in_tens` names the tables,
+in `wind direction` too.
 
 With `output` the roses are drawn as one SVG file (one rose per table, as small
 multiples) in the Nogat kit's colours, with the data's attribution under them;
@@ -333,7 +371,7 @@ multiples) in the Nogat kit's colours, with the data's attribution under them;
 meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --json
 meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --by season --sectors 8 --output /data/meteorolog/wind_rose.svg --check --json
 meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --by season --sectors 8 --output /data/meteorolog/wind_rose.svg --force --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/wind/rose -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 0.3, 5.8, 7.1], "direction_deg": [270, 90, 255, 260], "sectors": 8}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/wind/rose -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 0.3, 5.8, 7.1], "direction_deg": [270, 90, 255, 260], "sectors": 8}'
 ```
 
 ```python
@@ -367,10 +405,21 @@ mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k)). With a gust series (`gu
 pairs whose mean speed is above `gust_factor_min_speed_ms` (default 4 m/s; WMO-No. 8
 (2024), Vol. I, Chapter 5, Annex).
 
+The Weibull distribution describes the wind when it blows: speeds of zero are left out
+(`weibull.zero_count`), so its mean and power density exceed those of all
+observations by about the factor (`count` + `zero_count`) / `count`.
+
+The gust factor needs a gust and a mean speed of the same period. A pair whose gust is
+below its mean speed is impossible (some files write 0 for a gust not recorded): it is
+left out and counted in `gust_below_mean`, with the notice of the same name. In a
+series with a step above 10 minutes the periods are not known, and the notice
+`gust_period_unknown` says so: hourly files often hold the largest gust of the hour
+beside the mean of 10 minutes.
+
 ```bash
 meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv --json
 meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv --by month --thresholds-ms 3,5,10 --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/wind/speed -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 4.4, 5.8, 7.1], "gust_ms": [6.0, 8.1, 10.2, 12.5]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/wind/speed -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 4.4, 5.8, 7.1], "gust_ms": [6.0, 8.1, 10.2, 12.5]}'
 ```
 
 ```python
@@ -399,7 +448,7 @@ Statystyk's `resultant_vector`; every direction is where the wind blows from.
 
 ```bash
 meteorolog wind direction --input-file /data/meteorolog/wind_hourly.csv --by season --json
-curl -s -X POST http://127.0.0.1:8070/api/v1/wind/direction -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 4.4, 5.8, 7.1], "direction_deg": [270, 280, 255, 260]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/wind/direction -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 4.4, 5.8, 7.1], "direction_deg": [270, 280, 255, 260]}'
 ```
 
 ```python
@@ -424,17 +473,22 @@ subclass.
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
 `code`. The climate commands' own codes: `accumulated_totals`, `normal_not_computed`,
-`short_reference_period`, `spi_not_fitted`; the framework adds others
+`short_reference_period`, `spi_not_fitted`; the wind commands': `directions_in_tens`,
+`gust_below_mean`, `gust_period_unknown`, `groups_left_out`, `weibull_not_fitted`; the
+framework adds others
 (`meteorolog commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9), 1 for every command of
-this release. It is raised whenever the command's result or error for the same input
-and options can change: store it with a result and compute again when it differs. The
-reference corpus `tests/reference/<group>/<verb>.json` guards it.
+`computation_version` is an integer per command (Nogat CMP-2.9): 3 for `climate
+precipitation`, 2 for the others. It is raised whenever the
+command's result or error for the same input and options can change: store it with a
+result and compute again when it differs. The reference corpus
+`tests/reference/<group>/<verb>.json` guards it.
 
 ## 6. Python modules
 
-`meteorolog.run_command` and the other catalog functions are the stable entry points;
+`meteorolog.run_command` and the other catalog functions are the stable entry points, with
+`meteorolog.TOOL`, the catalog as Szkarpawa's `Tool`, whose `formula_specs()` are the specs of
+the formulas;
 `meteorolog.operations` has one typed function per command (`climate_precipitation`,
 ..., `climate_hydrothermal`, `wind_rose`, `wind_speed`, `wind_direction`). The
 computations behind them:
@@ -471,14 +525,14 @@ envelope's `items` hold each call's outcome, `status` is `partial` or `failed` w
 calls fail. With `--output` it writes the outcomes to a file (`--check` plans,
 `--force` replaces).
 
-`meteorolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` serves the
-commands as MCP tools over stdio; paths must be absolute and inside an allowed
-directory (`forbidden` otherwise), and `wind rose` writes its SVG only with
-`--allow-writes`. `meteorolog server [--host HOST] [--port PORT]` serves
-`/api/v1/<group>/<verb>`, `GET /api/v1/server` and `GET /api/v1/openapi.json`; it takes
-no path, so give `dates` with the daily values or `times` with the wind's values, and
-`commands batch` and `config show` need `METEOROLOG_API_KEY` in the header `X-API-Key`.
-MCP client configurations are [below](#mcp-server).
+`meteorolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` serves the commands
+as MCP tools over stdio; paths must be absolute and inside an allowed directory
+(`forbidden` otherwise), and `wind rose` writes its SVG only with `--allow-writes`.
+`meteorolog server [--host HOST] [--port PORT]` serves `/api/v1/<group>/<verb>`,
+`GET /api/v1/server` and `GET /api/v1/openapi.json`; it takes no path, so give `dates`
+with the daily values or `times` with the wind's values, and `commands batch` and
+`config show` need the server's key ([below](#rest-server)). MCP client configurations
+are [below](#mcp-server) too.
 
 ## Hydrolog's names
 
@@ -510,11 +564,11 @@ The operation ids and result schemas of the other commands follow the same patte
 ## Installation options
 
 Meteorolog is not on PyPI; install it from its tag.
-The tagged release is `v0.1.1` (Python 3.12 or newer). For a Python project use
-`uv add "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`;
+It needs Python 3.12 or newer. For a Python project use
+`uv add "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.2.0"`;
 for the CLI with MCP and REST dependencies use
-`uv tool install "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`.
-With pip: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1"`.
+`uv tool install "meteorolog[all] @ git+https://github.com/Daldek/Meteorolog.git@v0.2.0"`.
+With pip: `pip install "meteorolog @ git+https://github.com/Daldek/Meteorolog.git@v0.2.0"`.
 The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
 (both); the ordinary install runs every analysis without them.
 
@@ -544,7 +598,7 @@ named by its `operation_id`, with its input schema and the envelope as output. R
 Claude Code:
 
 ```sh
-claude mcp add meteorolog -- uvx --from "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1" meteorolog mcp --allow-dir /path/to/data
+claude mcp add meteorolog -- uvx --from "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.2.0" meteorolog mcp --allow-dir /path/to/data
 ```
 
 Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
@@ -556,7 +610,7 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
     "meteorolog": {
       "command": "uvx",
       "args": [
-        "--from", "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.1.1",
+        "--from", "meteorolog[mcp] @ git+https://github.com/Daldek/Meteorolog.git@v0.2.0",
         "meteorolog", "mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -575,18 +629,31 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
 
 ## REST server
 
-`meteorolog server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8070`
-(`--host`, `--port`): each command at `/api/v1/<group>/<verb>` (`POST` with the
-options as a JSON object for the analyses) answering the `meteorolog-result/1`
-envelope, errors as `application/problem+json`, `GET /api/v1/server`
-(`nogat-server/1`), `GET /api/v1/openapi.json` and the jobs of `commands batch` at
-`POST /api/v1/jobs` (`nogat-job/1`). The server takes no file path: the data come in
-the request (`dates` with the daily values, or `times` with the wind's values), and
-`wind rose` returns its table without the SVG. `commands batch` and `config show` need
-the key `METEOROLOG_API_KEY` in the header `X-API-Key`.
+`meteorolog server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8072`
+(`--host`, `--port`): each command at `/api/v1/<group>/<verb>` (`POST` with the options
+as a JSON object for the analyses) answering the `meteorolog-result/1` envelope, errors
+as `application/problem+json`, `GET /api/v1/server` (`nogat-server/1`),
+`GET /api/v1/openapi.json` and the jobs of `commands batch` at `POST /api/v1/jobs`
+(`nogat-job/1`). The server takes no file path: the data come in the request (`dates`
+with the daily values, or `times` with the wind's values), and `wind rose` returns its
+table without the SVG. `commands batch` and `config show` need the run key in the header
+`X-API-Key`: the value alone in `~/.config/nogat/keys/meteorolog-api.key` (Linux; mode
+`0600`), else in the file `METEOROLOG_API_KEY_FILE` names; without a key they answer
+`401`.
+
+The port is the setting `port`, else 8072. The server answers for `localhost`, the
+loopback addresses and `--host`; name in `hosts` a public name, a container's name or
+the address behind `--host 0.0.0.0`, or it answers `403`. One client gets
+`request_limit` requests in `request_window` seconds and `job_limit` active jobs, else
+`429`. With `keys/meteorolog-front.key` (else the file `METEOROLOG_FRONT_KEY_FILE`
+names), a line `<client> <64 hexadecimal digits>` per key, every request but `/health`
+needs `Authorization: Bearer <key>`, each key has the limits for itself, and
+`commands batch` and `config show` answer `403`. A key in a variable, a blank `*_FILE`
+variable or a file open to others stops the start. These rules are Szkarpawa's ([its
+guide](https://github.com/Daldek/Szkarpawa/blob/main/docs/USAGE.md#the-server)).
 
 ```bash
-curl -s -X POST http://127.0.0.1:8070/api/v1/climate/spells -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04"], "precipitation_mm": [0, 0.4, 12.5, 0]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/spells -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04"], "precipitation_mm": [0, 0.4, 12.5, 0]}'
 ```
 
 ## Errors and exit codes
@@ -600,7 +667,7 @@ in a problem document. The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | missing, unknown or out-of-range option |
+| `validation_error` | 2 | missing, unknown or out-of-range option; a provider's code of a gap in a daily series, a wind speed or a gust (`gap_code`) |
 | `not_found` | 3 | unknown command or missing input file |
 | `conflict` | 4 | the SVG of `wind rose` or the output of `commands guide` or `commands batch` exists |
 | `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
@@ -636,13 +703,12 @@ the option `attribution`) are carried into the envelope, to pass on with the res
 and `wind rose` prints them under its drawing. A command writes only the file named by
 `--output`.
 
-Settings (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`,
-`request_window`) come from, in order: the command-line option, `METEOROLOG_<KEY>`,
-`NOGAT_<KEY>`, `nogat.toml` (section `[meteorolog]`, then `[nogat]`) in the user config
-directory or at `NOGAT_CONFIG`, then the default. The variables: `METEOROLOG_LANG`,
-`METEOROLOG_LOG_LEVEL`, `METEOROLOG_DATA_DIR`, `METEOROLOG_STATE_DIR`,
-`METEOROLOG_REQUEST_LIMIT`, `METEOROLOG_REQUEST_WINDOW` (each before its
-`NOGAT_<KEY>`), `NOGAT_CONFIG`, and the server's key `METEOROLOG_API_KEY` or
-`METEOROLOG_API_KEY_FILE`; [.env.example](../.env.example) describes each.
-`meteorolog config show` prints every setting with its source.
+Settings (`lang`, `log_level`, `data_dir`, `state_dir` and the server's `port`, `hosts`,
+`request_limit`, `request_window`, `job_limit`) come from, in order: the command-line
+option, `METEOROLOG_<KEY>`, `NOGAT_<KEY>`, `nogat.toml` (section `[meteorolog]`, then
+`[nogat]`) in the user config directory or at `NOGAT_CONFIG`, then the default;
+[.env.example](../.env.example) describes each variable. `port` is Meteorolog's own:
+`METEOROLOG_PORT` or `[meteorolog]`, no shared key. The server's keys stand in files
+([REST server](#rest-server)). `meteorolog config show` prints every setting with its
+source.
 

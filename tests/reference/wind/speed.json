@@ -1,6 +1,6 @@
 {
   "command": "wind speed",
-  "computation_version": 1,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -65,6 +65,7 @@
                 "shape_k": 1.9708042448474805,
                 "scale_c_ms": 5.527749710142297,
                 "count": 4180,
+                "zero_count": 176,
                 "mean_ms": 4.900290271979908,
                 "power_density_wm2": 139.70940384471686
               },
@@ -72,14 +73,15 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             }
           ],
           "tables_left_out": []
         },
         "notices": []
       },
-      "sha256": "15ab7c876b17c1b7d3e21e5aeca0715d13cfe361c396364fb87a16926e18b5e1",
+      "sha256": "bb83f44dedbd4fb15d92cf9605acc8e3974780159a3403e92a4caa2f9858e751",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -149,6 +151,7 @@
                 "shape_k": 2.055030918768324,
                 "scale_c_ms": 4.802383029535213,
                 "count": 705,
+                "zero_count": 27,
                 "mean_ms": 4.254280157311022,
                 "power_density_wm2": 87.70396544422793
               },
@@ -156,7 +159,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -188,6 +192,7 @@
                 "shape_k": 2.7613958479206557,
                 "scale_c_ms": 5.849893938013281,
                 "count": 694,
+                "zero_count": 2,
                 "mean_ms": 5.206350019283743,
                 "power_density_wm2": 127.48020219184156
               },
@@ -195,7 +200,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -227,6 +233,7 @@
                 "shape_k": 2.0270425383746513,
                 "scale_c_ms": 5.379700155757122,
                 "count": 689,
+                "zero_count": 55,
                 "mean_ms": 4.766574132458148,
                 "power_density_wm2": 125.01101529263661
               },
@@ -234,7 +241,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -266,6 +274,7 @@
                 "shape_k": 1.7306741629614206,
                 "scale_c_ms": 6.135302023942295,
                 "count": 691,
+                "zero_count": 29,
                 "mean_ms": 5.467837133523712,
                 "power_density_wm2": 224.4551916559068
               },
@@ -273,7 +282,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -305,6 +315,7 @@
                 "shape_k": 1.9676724432664703,
                 "scale_c_ms": 5.137522545609459,
                 "count": 706,
+                "zero_count": 14,
                 "mean_ms": 4.554519096027518,
                 "power_density_wm2": 112.35532054832541
               },
@@ -312,7 +323,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -344,6 +356,7 @@
                 "shape_k": 1.8682077760210016,
                 "scale_c_ms": 5.825053548828376,
                 "count": 695,
+                "zero_count": 49,
                 "mean_ms": 5.17194373671055,
                 "power_density_wm2": 173.83158581081432
               },
@@ -351,14 +364,15 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             }
           ],
           "tables_left_out": []
         },
         "notices": []
       },
-      "sha256": "80353b020bf0665067d373ce3575c86ac7251a4f9acaa59a55715a0ae510fabe",
+      "sha256": "7d388d5617a234458089920b2d6ba1d0273306ddc07a61aec6b89bc100605574",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -424,6 +438,7 @@
                 "shape_k": 2.685284638890626,
                 "scale_c_ms": 5.929635717336106,
                 "count": 288,
+                "zero_count": 0,
                 "mean_ms": 5.272149364126744,
                 "power_density_wm2": 134.76829705207535
               },
@@ -431,14 +446,15 @@
               "gust_max_ms": 13.9,
               "gust_max_time": "2026-11-01T01:50:00Z",
               "gust_factor": 1.3739029931385531,
-              "gust_factor_pairs": 199
+              "gust_factor_pairs": 199,
+              "gust_below_mean": 0
             }
           ],
           "tables_left_out": []
         },
         "notices": []
       },
-      "sha256": "3962ca23f6cb69fbecf0397c23a5dfd5b03b49dca9297a3912988aa6d729cb8d",
+      "sha256": "01d698eb300d6d31b64e0add7a23fd8b38a65fe820800c5a7499bf8cf847b26e",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -527,6 +543,7 @@
                 "shape_k": 1.7025026369977256,
                 "scale_c_ms": 4.9543346958723005,
                 "count": 6,
+                "zero_count": 0,
                 "mean_ms": 4.420036343306696,
                 "power_density_wm2": 120.994780729563
               },
@@ -534,14 +551,23 @@
               "gust_max_ms": 11.4,
               "gust_max_time": "2024-07-01T03:00:00Z",
               "gust_factor": 1.5624218715506202,
-              "gust_factor_pairs": 4
+              "gust_factor_pairs": 4,
+              "gust_below_mean": 0
             }
           ],
           "tables_left_out": []
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "info",
+            "code": "gust_period_unknown",
+            "details": {
+              "step_minutes": 60.0
+            }
+          }
+        ]
       },
-      "sha256": "6f3a38be98901eeccd90d0c04c6df63158a3acd61b8eb7b77bd360037480a9bd",
+      "sha256": "f8aa96f436dd376cafd700df1a10d4accc1ca92d9e56c98dfb526295278f07e1",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -608,6 +634,7 @@
                 "shape_k": 1.8986877520644723,
                 "scale_c_ms": 5.4804562905391725,
                 "count": 1401,
+                "zero_count": 63,
                 "mean_ms": 4.86326372946675,
                 "power_density_wm2": 142.00640561933898
               },
@@ -615,7 +642,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": 2024,
@@ -648,6 +676,7 @@
                 "shape_k": 2.006980798681719,
                 "scale_c_ms": 5.550990601165744,
                 "count": 2779,
+                "zero_count": 113,
                 "mean_ms": 4.919132109918204,
                 "power_density_wm2": 138.7597149663002
               },
@@ -655,14 +684,15 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             }
           ],
           "tables_left_out": []
         },
         "notices": []
       },
-      "sha256": "349372b770654c8a262e6449a6cd45b5ec5afec2206295c40d771cc13ea6bb6c",
+      "sha256": "896bce56e83dfa940c70250b8d4cc0787194d249714b96c650f5ac02592ec958",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -727,6 +757,7 @@
                 "shape_k": 2.124591463882896,
                 "scale_c_ms": 5.500426052892565,
                 "count": 2094,
+                "zero_count": 78,
                 "mean_ms": 4.871387243517886,
                 "power_density_wm2": 125.01153710500404
               },
@@ -734,7 +765,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -761,6 +793,7 @@
                 "shape_k": 1.825659553952893,
                 "scale_c_ms": 5.761469906886959,
                 "count": 1380,
+                "zero_count": 84,
                 "mean_ms": 5.120251379386667,
                 "power_density_wm2": 169.5376862337069
               },
@@ -768,7 +801,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             },
             {
               "year": null,
@@ -795,6 +829,7 @@
                 "shape_k": 1.9676724432664703,
                 "scale_c_ms": 5.137522545609459,
                 "count": 706,
+                "zero_count": 14,
                 "mean_ms": 4.554519096027518,
                 "power_density_wm2": 110.06235482284937
               },
@@ -802,14 +837,15 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             }
           ],
           "tables_left_out": []
         },
         "notices": []
       },
-      "sha256": "20c2a11af4aa32feb906dae238af05fe9847ca6b9b3f26c6a8a50641664bde45",
+      "sha256": "b2f074e9974b8de5f3244441e2b02df846a39d0bb8be75f70bc92b8de3bb6c31",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -876,6 +912,7 @@
                 "shape_k": 2.685284638890626,
                 "scale_c_ms": 5.929635717336106,
                 "count": 288,
+                "zero_count": 0,
                 "mean_ms": 5.272149364126744,
                 "power_density_wm2": 134.76829705207535
               },
@@ -883,14 +920,15 @@
               "gust_max_ms": 13.9,
               "gust_max_time": "2026-11-01T01:50:00Z",
               "gust_factor": 1.39330885514902,
-              "gust_factor_pairs": 124
+              "gust_factor_pairs": 124,
+              "gust_below_mean": 0
             }
           ],
           "tables_left_out": []
         },
         "notices": []
       },
-      "sha256": "b8b2652b0e35e828e49b7a2ff69131bb109284614c8210607dbb8fe0f3d346d6",
+      "sha256": "e5abbca7586e87929b5416c15c247e7d369b94cef1840bd38a8161832aaf3df1",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -985,6 +1023,7 @@
                 "shape_k": 1.5814810557120726,
                 "scale_c_ms": 5.2967308160150575,
                 "count": 8,
+                "zero_count": 0,
                 "mean_ms": 4.75414148390394,
                 "power_density_wm2": 165.87728539203843
               },
@@ -992,14 +1031,23 @@
               "gust_max_ms": 14.2,
               "gust_max_time": "2024-07-01T06:00:00Z",
               "gust_factor": 1.5193078454595288,
-              "gust_factor_pairs": 5
+              "gust_factor_pairs": 5,
+              "gust_below_mean": 0
             }
           ],
           "tables_left_out": []
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "info",
+            "code": "gust_period_unknown",
+            "details": {
+              "step_minutes": 60.0
+            }
+          }
+        ]
       },
-      "sha256": "2edebb1f845d228e06cd8b8811b487ed19a00cf7304812def52f847ae9a9f9f0",
+      "sha256": "3be5cc3aa5e3d54c482dfe875eb035a4989cb235c71daf666e7ed8231af09a5a",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -1077,7 +1125,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             }
           ],
           "tables_left_out": []
@@ -1095,7 +1144,7 @@
           }
         ]
       },
-      "sha256": "b617909113dd9b071da6b22a861fedd547a236e047da460ff9eee8615c489ab2"
+      "sha256": "5fe2025edc628cf1be6c4b8707778aed46e3e3be76a931f36b0ac333c77debb1"
     },
     {
       "name": "left-out-year",
@@ -1161,6 +1210,7 @@
                 "shape_k": 5.611119436568098,
                 "scale_c_ms": 5.59618372414301,
                 "count": 3,
+                "zero_count": 0,
                 "mean_ms": 5.172261594826967,
                 "power_density_wm2": 95.30537004299414
               },
@@ -1168,7 +1218,8 @@
               "gust_max_ms": null,
               "gust_max_time": null,
               "gust_factor": null,
-              "gust_factor_pairs": null
+              "gust_factor_pairs": null,
+              "gust_below_mean": null
             }
           ],
           "tables_left_out": [
@@ -1188,7 +1239,7 @@
           }
         ]
       },
-      "sha256": "cb1825526c280d355d72c1585fc881260a5a92b839c7f0efe7f35e97d95a3ac1",
+      "sha256": "00d592637ef1625cce95d85f2605f9c326b024ff9b26dad99d8eacac5a54ce2a",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -1228,6 +1279,237 @@
         }
       },
       "sha256": "e87662502a7dcce983dad85620200d45a8e2715b7db3cbff5790e882ba97d1a1"
+    },
+    {
+      "name": "inline-gusts-below-mean",
+      "options": {
+        "times": [
+          "2024-07-01T00:00:00Z",
+          "2024-07-01T01:00:00Z",
+          "2024-07-01T02:00:00Z",
+          "2024-07-01T03:00:00Z",
+          "2024-07-01T04:00:00Z"
+        ],
+        "speed_ms": [
+          5.0,
+          6.0,
+          8.0,
+          0.0,
+          5.0
+        ],
+        "gust_ms": [
+          7.5,
+          0.0,
+          7.9,
+          0.0,
+          5.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-speed/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T04:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "thresholds_ms": [
+            5.0,
+            10.0,
+            15.0,
+            20.0
+          ],
+          "air_density_kgm3": 1.225,
+          "gust_factor_min_speed_ms": 4.0,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 5,
+              "missing": 0,
+              "mean_ms": 4.8,
+              "std_ms": 2.9495762407505253,
+              "min_ms": 0.0,
+              "max_ms": 8.0,
+              "max_time": "2024-07-01T02:00:00Z",
+              "percentiles_ms": [
+                2.0,
+                5.0,
+                5.0,
+                6.0,
+                7.2,
+                7.6,
+                7.92
+              ],
+              "threshold_shares": [
+                0.8,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "power_density_wm2": 119.805,
+              "weibull": {
+                "shape_k": 5.051930584977261,
+                "scale_c_ms": 6.517118049512217,
+                "count": 4,
+                "zero_count": 1,
+                "mean_ms": 5.987386943511454,
+                "power_density_wm2": 151.371582375627
+              },
+              "gust_count": 5,
+              "gust_max_ms": 7.9,
+              "gust_max_time": "2024-07-01T02:00:00Z",
+              "gust_factor": 1.25,
+              "gust_factor_pairs": 2,
+              "gust_below_mean": 2
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "gust_below_mean",
+            "details": {
+              "by": "period",
+              "tables": [
+                "period"
+              ],
+              "count": 2
+            }
+          },
+          {
+            "level": "info",
+            "code": "gust_period_unknown",
+            "details": {
+              "step_minutes": 60.0
+            }
+          }
+        ]
+      },
+      "sha256": "5b4df8d53a29e73424a9f54f5281af8c8b6d0eb2d5148e1914665123e7216863",
+      "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "times": [
+          "2024-07-01T00:00Z",
+          "2024-07-01T01:00Z",
+          "2024-07-01T02:00Z",
+          "2024-07-01T03:00Z",
+          "2024-07-01T04:00Z",
+          "2024-07-01T05:00Z",
+          "2024-07-01T06:00Z",
+          "2024-07-01T07:00Z",
+          "2024-07-01T08:00Z",
+          "2024-07-01T09:00Z",
+          "2024-07-01T10:00Z",
+          "2024-07-01T11:00Z"
+        ],
+        "speed_ms": [
+          4.0,
+          5.5,
+          8.0,
+          999.9,
+          4.0,
+          5.5,
+          8.0,
+          999.9,
+          4.0,
+          5.5,
+          8.0,
+          6.2
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "speed_ms",
+            "reason": "gap_code",
+            "variable": "wind_speed",
+            "value": 999.9,
+            "count": 2,
+            "first_row": 4,
+            "first_time": "2024-07-01T03:00:00Z"
+          }
+        }
+      },
+      "sha256": "547e6c347150398f9ef80e808c2b9bb3a2791d8914ff60987fd22c4bdc1e23fe"
+    },
+    {
+      "name": "error-gap-code-gust",
+      "options": {
+        "times": [
+          "2024-07-01T00:00Z",
+          "2024-07-01T01:00Z",
+          "2024-07-01T02:00Z",
+          "2024-07-01T03:00Z",
+          "2024-07-01T04:00Z",
+          "2024-07-01T05:00Z",
+          "2024-07-01T06:00Z",
+          "2024-07-01T07:00Z",
+          "2024-07-01T08:00Z",
+          "2024-07-01T09:00Z",
+          "2024-07-01T10:00Z",
+          "2024-07-01T11:00Z"
+        ],
+        "speed_ms": [
+          4.0,
+          5.5,
+          8.0,
+          6.2,
+          4.0,
+          5.5,
+          8.0,
+          6.2,
+          4.0,
+          5.5,
+          8.0,
+          6.2
+        ],
+        "gust_ms": [
+          6.0,
+          99.9,
+          12.0,
+          9.3,
+          6.0,
+          99.9,
+          12.0,
+          9.3,
+          6.0,
+          99.9,
+          12.0,
+          9.3
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "gust_ms",
+            "reason": "gap_code",
+            "variable": "wind_gust",
+            "value": 99.9,
+            "count": 3,
+            "first_row": 2,
+            "first_time": "2024-07-01T01:00:00Z"
+          }
+        }
+      },
+      "sha256": "3e6a9b8e65926ece061ae9eb72b25633f813c9942b03516f7eeacb4c6a37e301"
     }
   ]
 }

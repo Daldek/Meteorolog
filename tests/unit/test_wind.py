@@ -35,7 +35,7 @@ from xml.etree import ElementTree
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import (
+from szkarpawa import (
     CalculationError,
     ConflictError,
     InputDataError,
@@ -160,7 +160,7 @@ def test_a_table_whose_every_observation_is_missing_is_left_out_with_a_notice(
     path.write_text(
         "time,wind_speed [m/s],wind_direction [deg]\n"
         "2023-06-01T00:00:00Z,,\n"
-        "2024-06-01T00:00:00Z,4.0,200\n",
+        "2024-06-01T00:00:00Z,4.0,201\n",
         encoding="utf-8",
     )
 
@@ -262,6 +262,139 @@ def test_the_speed_statistics_of_a_table():
     )
     assert table["gust_factor_pairs"] == 2
     assert table["gust_factor"] == pytest.approx((1.5 + 2.0) / 2, rel=1e-15)
+
+
+def _codes(envelope):
+    return [item["code"] for item in envelope["notices"]]
+
+
+def test_a_gust_below_its_mean_speed_is_left_out_and_counted():
+    envelope = run_command(
+        "wind speed",
+        times=_hours(5),
+        speed_ms=[5.0, 6.0, 8.0, 3.0, 5.0],
+        gust_ms=[7.5, 0.0, 7.9, 0.0, 5.0],
+    ).to_dict()
+    table = envelope["result"]["tables"][0]
+
+    # 7.5 / 5 and 5 / 5; 3 m/s is no strong wind, so its gust of 0 is not counted.
+    assert table["gust_factor"] == pytest.approx(1.25, rel=1e-15)
+    assert (table["gust_factor_pairs"], table["gust_below_mean"]) == (2, 2)
+    assert (table["gust_count"], table["gust_max_ms"]) == (5, 7.9)
+    found = {item["code"]: item["details"] for item in envelope["notices"]}
+    assert found == {
+        "gust_below_mean": {"by": "period", "tables": ["period"], "count": 2},
+        "gust_period_unknown": {"step_minutes": 60.0},
+    }
+
+
+def test_only_impossible_gusts_leave_no_gust_factor():
+    envelope = run_command(
+        "wind speed", times=_hours(2), speed_ms=[5.0, 6.0], gust_ms=[0.0, 0.0]
+    ).to_dict()
+    table = envelope["result"]["tables"][0]
+
+    assert (table["gust_factor"], table["gust_factor_pairs"]) == (None, 0)
+    assert _codes(envelope) == ["gust_below_mean"]
+
+
+def test_a_ten_minute_series_with_a_gap_has_known_gust_periods():
+    times = [f"2024-07-01T{hour:02d}:{m}0Z" for hour in (0, 5) for m in range(6)]
+    envelope = run_command(
+        "wind speed", times=times, speed_ms=[5.0] * 12, gust_ms=[7.0] * 12
+    ).to_dict()
+
+    assert "gust_period_unknown" not in _codes(envelope)
+
+
+def test_the_weibull_fit_counts_the_zeros_it_leaves_out():
+    fit = run_command(
+        "wind speed", times=_hours(5), speed_ms=[0.0, 2.0, 0.0, 4.0, 3.0]
+    ).to_dict()["result"]["tables"][0]["weibull"]
+
+    assert (fit["count"], fit["zero_count"]) == (3, 2)
+
+
+_SPEEDS = [4.0, 5.5, 8.0, 6.2, 7.1, 4.4, 5.0, 6.6]
+
+
+@pytest.mark.parametrize("code", [999.9, 999.0, 99999.999])
+@pytest.mark.parametrize("command", ["wind rose", "wind speed", "wind direction"])
+def test_one_code_of_a_gap_in_the_speeds_is_refused(command, code):
+    options = {"times": _hours(8), "speed_ms": [*_SPEEDS[:3], code, *_SPEEDS[4:]]}
+    if command != "wind speed":
+        options["direction_deg"] = [200.0] * 8
+
+    with pytest.raises(InvalidParameterError) as caught:
+        run_command(command, **options)
+
+    assert caught.value.details == {
+        "option": "speed_ms",
+        "reason": "gap_code",
+        "variable": "wind_speed",
+        "value": code,
+        "count": 1,
+        "first_row": 4,
+        "first_time": "2024-07-01T03:00:00Z",
+    }
+
+
+def test_a_code_of_a_gap_in_a_file_names_its_column(tmp_path):
+    path = tmp_path / "wind.csv"
+    rows = [f"{t},{v},-999" for t, v in zip(_hours(8), _SPEEDS, strict=True)]
+    path.write_text("\n".join(["time,wind_speed [m/s],wind_gust [m/s]", *rows]))
+
+    with pytest.raises(InvalidParameterError) as caught:
+        run_command("wind speed", input_file=str(path))
+
+    details = caught.value.details
+    assert (details["reason"], details["column"]) == ("gap_code", "wind_gust [m/s]")
+    assert (details["value"], details["count"]) == (-999.0, 8)
+
+
+def test_a_speed_a_storm_can_have_is_a_code_only_when_it_repeats():
+    """99.9 m/s is below the highest gust measured, 113.2 m/s."""
+    storm = [60.0, 75.0, 99.9, 88.0, 99.9, 99.9, 80.0, 61.0]
+    table = run_command("wind speed", times=_hours(8), speed_ms=storm).to_dict()
+    assert table["result"]["tables"][0]["max_ms"] == 99.9
+
+    gusts = [9.0, 99.9, 12.0, 99.9, 11.0, 8.0, 99.9, 10.0]
+    with pytest.raises(InvalidParameterError) as caught:
+        run_command("wind speed", times=_hours(8), speed_ms=_SPEEDS, gust_ms=gusts)
+    assert (caught.value.details["option"], caught.value.details["count"]) == (
+        "gust_ms",
+        3,
+    )
+
+
+@pytest.mark.parametrize("command", ["wind rose", "wind direction"])
+def test_directions_in_tens_are_named_per_table(command):
+    """July in tens of degrees but for a calm, August with a direction of 45."""
+    series = {
+        "times": [
+            *_hours(4),
+            "2024-08-01T00:00Z",
+            "2024-08-01T01:00Z",
+        ],
+        "speed_ms": [3.0, 4.0, 5.0, 0.1, 3.0, 4.0],
+        "direction_deg": [350.0, 10.0, 360.0, 33.0, 45.0, 90.0],
+        "by": "month",
+    }
+    for sectors, most, fewest in ((16, 3, 2), (8, 5, 4)):
+        notices = run_command(command, **series, sectors=sectors).to_dict()["notices"]
+        assert [(item["code"], item["details"]) for item in notices] == [
+            (
+                "directions_in_tens",
+                {
+                    "by": "month",
+                    "tables": [7],
+                    "sectors": sectors,
+                    "most": most,
+                    "fewest": fewest,
+                },
+            )
+        ]
+    assert run_command(command, **series, sectors=36).to_dict()["notices"] == []
 
 
 def test_the_ten_minute_export_reads_its_gusts_and_lines():

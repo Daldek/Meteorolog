@@ -30,8 +30,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError, JsonResultMixin
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 from meteorolog._climate import (

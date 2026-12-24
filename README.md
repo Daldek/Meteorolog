@@ -14,7 +14,7 @@ library or its MCP and REST servers.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Meteorolog.git@v0.1.1"
+uv tool install "git+https://github.com/Daldek/Meteorolog.git@v0.2.0"
 meteorolog --version
 ```
 
@@ -37,6 +37,7 @@ meteorolog --version
 ## More
 
 - [Usage guide](https://github.com/Daldek/Meteorolog/blob/main/docs/USAGE.md)
+- [Handbook of applied hydrology](https://github.com/Daldek/Hydrolog/blob/main/docs/podrecznik/README.md) (Polish), with Meteorolog's formulas explained
 - [Changelog](https://github.com/Daldek/Meteorolog/blob/main/CHANGELOG.md)
 - [Licence](https://github.com/Daldek/Meteorolog/blob/main/LICENSE)
 

@@ -13,6 +13,8 @@ repository, not copied.
 | ID | Title | Status | Date |
 |---|---|---|---|
 | [001](decisions/001-the-cut-from-hydrolog-and-the-wind.md) | The cut from Hydrolog `0.12.0` and the wind: the meteorological statistics with their history, the group `climate`, no aliases, the group `wind` (`wind rose`, `wind speed`, `wind direction`) on Statystyk's rose, `computation_version` 1 | accepted | 2026-12-07 |
+| [002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md) | Impossible gusts left out of the gust factor, notices of directions in tens of degrees and of unknown gust periods, the percentile of the wet days exact, `computation_version` 2 | accepted | 2026-12-24 |
+| [003](decisions/003-a-providers-code-of-a-gap.md) | A provider's code of a gap in a daily series is refused (`gap_code`): always where the variable cannot have the value, else when it repeats more often than the values near it or is 999 and stands alone; `computation_version` + 1 for the six `climate` commands | accepted | 2026-12-24 |
 
 ## Inherited records of Hydrolog
 

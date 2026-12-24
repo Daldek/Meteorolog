@@ -1,6 +1,6 @@
 {
   "command": "climate precipitation",
-  "computation_version": 1,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -2490,8 +2490,8 @@
           "period": {
             "wet_days": 601,
             "thresholds_mm": [
-              16.05999999999999,
-              30.255999999999915
+              16.06,
+              30.256
             ],
             "n_years": 3,
             "mean_shares_percent": [
@@ -2521,7 +2521,7 @@
           }
         ]
       },
-      "sha256": "75bc6b17b630e338b5db72ddfd7824b9c944983fa22f1b6c63cfa364e7486701"
+      "sha256": "eda77c2f61e954007cad5aa28e35a4aed6cdff33b60eeef28a7b3a3fb134844b"
     },
     {
       "name": "example-6",
@@ -5661,8 +5661,8 @@
             "wet_days": 496,
             "thresholds_mm": [
               12.3,
-              16.184999999999995,
-              30.03533333333353
+              16.185,
+              30.035333333333334
             ],
             "n_years": 3,
             "mean_shares_percent": [
@@ -5703,7 +5703,7 @@
           }
         ]
       },
-      "sha256": "380af7c9c10d08da9015da021ed3b1c7b06867ff605d50158ab3b59aeb60e70b"
+      "sha256": "2751b84b902aaaeeab5d2622d1b47d327e72768484189fe551efff6f1f33a7dd"
     },
     {
       "name": "seasonality-hydrological",
@@ -6506,6 +6506,421 @@
         }
       },
       "sha256": "51bba2d08ad9d400b425b794f5dc0ef759c5cc4cc35e7a817a1525cb8421e23c"
+    },
+    {
+      "name": "heavy-on-a-value",
+      "options": {
+        "index": "heavy",
+        "input_file": "heavy_on_a_value.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-precipitation/1",
+          "index": "heavy",
+          "year_type": "calendar",
+          "first_year": 2023,
+          "last_year": 2023,
+          "period_years": 1,
+          "reference_first_year": 2023,
+          "reference_last_year": 2023,
+          "reference_period_years": 1,
+          "wet_day_mm": 1.0,
+          "percentiles": [
+            95.0,
+            99.0
+          ],
+          "years": [
+            {
+              "year": 2023,
+              "complete": true,
+              "wet_day_total_mm": 3985.8,
+              "sums_mm": [
+                358.8,
+                84.3
+              ],
+              "shares_percent": [
+                9.001956947162427,
+                2.1150082793918408
+              ],
+              "days": [
+                13,
+                3
+              ]
+            }
+          ],
+          "period": {
+            "wet_days": 273,
+            "thresholds_mm": [
+              26.9,
+              27.993333333333332
+            ],
+            "n_years": 1,
+            "mean_shares_percent": [
+              9.001956947162427,
+              2.1150082793918408
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2023,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "975c1f1e877395521969888e0cedfb98c85b5aaad9853f82220c0b4b53e258c6"
+    },
+    {
+      "name": "a-day-of-99.9",
+      "options": {
+        "index": "days",
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "precipitation_mm": [
+          0.0,
+          2.5,
+          99.9,
+          0.0,
+          0.0,
+          0.4,
+          7.7,
+          30.1,
+          0.0,
+          1.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-climate-precipitation/1",
+          "index": "days",
+          "year_type": "calendar",
+          "first_year": 2021,
+          "last_year": 2021,
+          "period_years": 1,
+          "thresholds_mm": [
+            0.1,
+            1.0,
+            10.0,
+            20.0
+          ],
+          "years": [
+            {
+              "year": 2021,
+              "days": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              ]
+            }
+          ],
+          "period": {
+            "n_years": 0,
+            "days": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "months": [
+              {
+                "month": 1,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 2,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 3,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 4,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 5,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 6,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 7,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 8,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 9,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 10,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 11,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "month": 12,
+                "days": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2021,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "0ea80e8f9e64d76119bc507f1f7b49c521a14dd635114cd66b76f3ee76de410d"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "index": "sums",
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "precipitation_mm": [
+          0.0,
+          2.5,
+          99.9,
+          0.0,
+          99.9,
+          0.4,
+          7.7,
+          30.1,
+          99.9,
+          1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "precipitation_mm",
+            "reason": "gap_code",
+            "variable": "P",
+            "value": 99.9,
+            "count": 3,
+            "first_row": 3,
+            "first_date": "2021-07-03"
+          }
+        }
+      },
+      "sha256": "495de8a4508ad06a12791ec7d31f670c40939ef20b1b852a799fe19d12b265f6"
     }
   ]
 }
