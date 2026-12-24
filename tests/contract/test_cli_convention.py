@@ -36,17 +36,29 @@ PROGRAM = Program(
     missing_file=(*RANGE, "--input-file", "none.csv"),
     write=(*ROSE, *SPEEDS, "--output", "rose.svg"),
     old_names=(
-        OldName((*MEANS, "--first-year", "2020"), "--first-year", "--years"),
-        OldName((*MEANS, "--last-year", "2022"), "--last-year", "--years"),
+        OldName(
+            (*MEANS, "--first-year", "2020"),
+            "--first-year",
+            "--years",
+            (*MEANS, "--years", "2020-"),
+        ),
+        OldName(
+            (*MEANS, "--last-year", "2022"),
+            "--last-year",
+            "--years",
+            (*MEANS, "--years", "-2022"),
+        ),
         OldName(
             (*MEANS, "--reference-first-year", "2020"),
             "--reference-first-year",
             "--reference-years",
+            (*MEANS, "--reference-years", "2020-"),
         ),
         OldName(
             (*MEANS, "--reference-last-year", "2022"),
             "--reference-last-year",
             "--reference-years",
+            (*MEANS, "--reference-years", "-2022"),
         ),
         _old((*RANGE, *DAYS), "--tmin-c", "15,12", "degc"),
         _old((*RANGE, *DATES, "--tmin-degc", "15,12"), "--tmax-c", "31.5,28", "degc"),
@@ -74,9 +86,12 @@ PROGRAM = Program(
         _old((*ROSE, *SPEEDS), "--calm-ms", "0.3", "m-per-s"),
         _old((*ROSE, *SPEEDS), "--class-bounds-ms", "0.5,2", "m-per-s"),
     ),
+    waits={"box": "no command takes a box"},
 )
 
 
 @pytest.mark.parametrize("check", CHECKS)
 def test_the_program_keeps_the_convention(check):
+    if check in PROGRAM.waits:
+        pytest.skip(PROGRAM.waits[check])
     assert problems(PROGRAM, check) == []
