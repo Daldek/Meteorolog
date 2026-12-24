@@ -60,6 +60,11 @@ All notable changes to Meteorolog. The format follows
   for a gust not recorded gave a factor far below 1.
 - The hint of a wrong period no longer speaks of hydrological years.
 
+### Documentation
+
+- The README links the Polish handbook of applied hydrology in Hydrolog's repository,
+  which explains the formulas of Meteorolog.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
