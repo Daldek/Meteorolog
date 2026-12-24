@@ -45,7 +45,7 @@ from szkarpawa import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 __author__ = "Piotr de Bever"
 
 __all__ = [
