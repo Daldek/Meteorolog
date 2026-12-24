@@ -492,7 +492,7 @@ def reference_period(
     ------
     InvalidParameterError
         If its first year is after its last (``details``: ``option``
-        ``reference_first_year``, ``reason`` ``out_of_range``, ``first_year``,
+        ``reference_years``, ``reason`` ``out_of_range``, ``first_year``,
         ``last_year``).
     CalculationError
         If no day of its years has a value (``details.reason``

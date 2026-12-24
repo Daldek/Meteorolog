@@ -271,7 +271,7 @@ przymrozkowe”; ice, summer, hot days and tropical nights; each threshold an op
 
 ```bash
 meteorolog climate temperature --index means --input-file /data/meteorolog/meteo_daily.csv --json
-meteorolog climate temperature --index days --input-file /data/meteorolog/meteo_daily.csv --hot-tmax-c 30 --json
+meteorolog climate temperature --index days --input-file /data/meteorolog/meteo_daily.csv --hot-tmax-degc 30 --json
 curl -s -X POST http://127.0.0.1:8072/api/v1/climate/temperature -H 'Content-Type: application/json' -d '{"index": "range", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "tmax_degc": [24.1, 22.0, 19.5, 23.8, 27.2], "tmin_degc": [12.3, 13.0, 11.8, 12.9, 15.1]}'
 ```
 
