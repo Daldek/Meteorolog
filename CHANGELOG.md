@@ -19,6 +19,8 @@ rises by one, so a consumer that keeps results by it computes them once more.
 | `air_density_kgm3` | `air_density_kg_per_m3` |
 | `power_density_wm2` | `power_density_w_per_m2` |
 
+- A time in `times` without a zone is refused (`time_without_zone`, Nogat DAT-3.2);
+  write `Z` or an offset. In a file it is still read as UTC, with a notice.
 - The options replaced by the convention of the command line are gone, with
   `first_year`, `last_year`, `reference_first_year` and `reference_last_year`: use the
   names of the table below.

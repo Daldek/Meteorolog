@@ -2590,7 +2590,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -2857,7 +2857,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -3113,7 +3113,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
                     "items": {
                       "minLength": 1,
                       "type": "string"

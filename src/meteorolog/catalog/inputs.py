@@ -52,8 +52,8 @@ Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
 finds ``Q [m3/s]``). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is ignored).
 Instants are ISO 8601 ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z``, an offset (``+01:00``) or
-no zone, which is read as UTC with the notice ``assumed_utc`` (Obserwator writes
-``Z``); they are kept as UTC to the second.
+no zone, which is read as UTC with the notice ``assumed_utc`` in a file and refused in
+an option (``time_without_zone``, Nogat DAT-3.2); they are kept as UTC to the second.
 
 Errors
 ------
@@ -1013,8 +1013,8 @@ def _to_times(
 ) -> NDArray[np.datetime64]:
     """``datetime64[s]`` UTC instants of ISO 8601 cells (or ``datetime`` objects).
 
-    A text without a zone is read as UTC, with the notice ``assumed_utc`` (DAT-3.2);
-    fractions of a second are dropped.
+    A text without a zone is read as UTC, with the notice ``assumed_utc``; in an option
+    it is refused (DAT-3.2). Fractions of a second are dropped.
     """
     seconds: list[int] = []
     assumed = 0
@@ -1046,11 +1046,19 @@ def _to_times(
                 value=_shown(cell),
                 **({"column": column} if column else {}),
             )
+        if source.path is None and isinstance(cell, str) and instant.tzinfo is None:
+            source.fail(
+                f"row {row + 1}: the instant {_shown(cell)!r} has no zone",
+                reason="time_without_zone",
+                hint="Write UTC with Z, such as 2026-01-31T13:00:00Z, or an offset.",
+                row=row + 1,
+                value=_shown(cell),
+            )
         if instant.tzinfo is not None:
             instant = instant.astimezone(dt.UTC).replace(tzinfo=None)
         seconds.append(int((instant.replace(microsecond=0) - _EPOCH).total_seconds()))
     if assumed:
-        notify(AssumedUtc(column=column or source.option, count=assumed))
+        notify(AssumedUtc(column=column or "time", count=assumed))
     return np.array(seconds, dtype="datetime64[s]")
 
 
@@ -1095,8 +1103,9 @@ def parse_times(
     Parameters
     ----------
     times : sequence of str
-        Instants ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z``, an offset or no zone (UTC);
-        ``datetime.datetime`` objects and ``datetime64`` arrays are accepted too.
+        Instants ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z`` or an offset;
+        ``datetime.datetime`` objects (a naive one is UTC) and ``datetime64`` arrays are
+        accepted too.
     option : str, optional
         The option that gave them, for ``details.option``.
 
@@ -1108,7 +1117,8 @@ def parse_times(
     Raises
     ------
     InvalidParameterError
-        If ``times`` is not a list or an item is not an ISO 8601 instant.
+        If ``times`` is not a list, or an item is not an ISO 8601 instant or has no
+        zone (``time_without_zone``).
     """
     source = _Source(option=option)
     if isinstance(times, str) or not isinstance(times, Sequence | np.ndarray):

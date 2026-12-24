@@ -31,13 +31,13 @@ _TIMES = Option(
     name="times",
     type="string_list",
     description_pl=(
-        "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, "
-        "przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co "
+        "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z` "
+        "albo przesunięciem), ściśle rosnące; tyle samo co "
         "każda lista wartości. Długie szeregi podawaj w pliku."
     ),
     description=(
         "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with "
-        "`Z`, an offset or no zone, which is UTC), strictly increasing; as many as "
+        "`Z` or an offset), strictly increasing; as many as "
         "each list of values. Give long series in a file."
     ),
 )

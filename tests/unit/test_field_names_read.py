@@ -7,6 +7,7 @@ import json
 
 import numpy as np
 import pytest
+from szkarpawa import InvalidParameterError
 
 from meteorolog._climate import year_of, year_start
 from meteorolog.tool import TOOL
@@ -101,10 +102,15 @@ class TestTimesWithoutAZone:
     def test_in_an_option(self):
         times = [time[:-1] for time in WIND["times"]]
 
-        result = TOOL.run_command("wind rose", {**WIND, "times": times})
+        with pytest.raises(InvalidParameterError) as caught:
+            TOOL.run_command("wind rose", {**WIND, "times": times})
 
-        said = [n.details for n in result.notices if n.code == "assumed_utc"]
-        assert said == [{"column": "times", "count": 3}]
+        details = caught.value.details
+        assert (details["option"], details["reason"], details["row"]) == (
+            "times",
+            "time_without_zone",
+            1,
+        )
 
     def test_a_date_of_a_daily_series_has_no_zone_to_miss(self, tmp_path):
         assert "assumed_utc" not in _codes(_precipitation(tmp_path, SERIES))
