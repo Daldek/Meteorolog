@@ -435,6 +435,77 @@ class TestErrors:
             )
         assert caught.value.details["reason"] == "negative_value"
 
+    @pytest.mark.parametrize("code", [99.0, 99.9, 999.9, 9999.0, -99.9, -999.0])
+    def test_one_code_of_a_gap_in_a_temperature_is_refused(self, code):
+        """No air was ever that warm or cold, so one occurrence is enough."""
+        with pytest.raises(InvalidParameterError) as caught:
+            _result(
+                "climate temperature",
+                index="days",
+                dates=_days("2001-01-01", 4),
+                tmax_c=[1.0, code, 3.0, code],
+                tmin_c=[-1.0] * 4,
+            )
+        assert caught.value.details == {
+            "option": "tmax_c",
+            "reason": "gap_code",
+            "variable": "Tmax",
+            "value": code,
+            "count": 2,
+            "first_row": 2,
+            "first_date": "2001-01-02",
+        }
+
+    def test_a_code_below_0_in_a_file_is_a_gap_and_no_negative_depth(self, tmp_path):
+        path = tmp_path / "snow.csv"
+        path.write_text(
+            "date,snow_cover [cm]\n2001-01-01,4\n2001-01-02,-999\n", encoding="utf-8"
+        )
+        with pytest.raises(InvalidParameterError) as caught:
+            _result("climate snow", input_file=str(path))
+        details = caught.value.details
+        assert (details["reason"], details["column"]) == (
+            "gap_code",
+            "snow_cover [cm]",
+        )
+
+    @pytest.mark.parametrize(
+        ("rain", "refused"),
+        [
+            ([0.0, 99.9, 12.0, 0.0, 4.0, 0.0], False),  # a day of heavy rain
+            ([0.0, 99.9, 12.0, 99.9, 4.0, 0.0], False),  # two cannot be told
+            ([99.9, 0.0, 99.9, 12.0, 0.0, 99.9], True),
+            ([99.9, 0.0, 99.9, 0.0, 99.9, 70.0], True),  # heavy rain hides no code
+            ([99.9, 61.0, 99.9, 50.0, 70.0, 99.9], False),  # beside heavy rain
+            ([99.9, 95.0, 99.9, 98.0, 99.9, 105.0], False),  # no more than days alike
+            ([99.8, 0.0, 99.8, 12.0, 0.0, 99.8], False),  # near a code is no code
+            ([0.0, 999.9, 12.0, 0.0, 4.0, 0.0], True),  # nothing half as large
+            ([0.0, 999.9, 520.0, 0.0, 4.0, 0.0], False),  # a cyclone
+            ([0.0, 9999.0, 5200.0, 0.0, 4.0, 0.0], True),  # above the world's record
+        ],
+    )
+    def test_a_precipitation_that_can_be_true_is_no_code(self, rain, refused):
+        run = {"index": "sums", "dates": _days("2001-07-01", 6)}
+        if not refused:
+            assert _result("climate precipitation", **run, precipitation_mm=rain)
+            return
+        with pytest.raises(InvalidParameterError) as caught:
+            _result("climate precipitation", **run, precipitation_mm=rain)
+        assert caught.value.details["reason"] == "gap_code"
+
+    def test_a_snow_cover_that_stays_at_99_cm_is_no_code(self, tmp_path):
+        """More frequent than the depths near it, but it comes from one of them; the
+        days without an observation between do not part them."""
+        path = tmp_path / "snow.csv"
+        depths = ["94", "", "99", "99", "99", "", "99"]
+        rows = zip(_days("2001-02-01", 7), depths, strict=True)
+        path.write_text(
+            "date,snow_cover\n" + "".join(f"{d},{v}\n" for d, v in rows),
+            encoding="utf-8",
+        )
+        years = _result("climate snow", input_file=str(path))["years"]
+        assert years[0]["max_depth_cm"] == 99.0
+
     def test_too_few_wet_days_for_percentiles(self):
         with pytest.raises(CalculationError) as caught:
             TOOL.run_command(

@@ -1,6 +1,6 @@
 {
   "command": "climate temperature",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -6554,6 +6554,51 @@
         }
       },
       "sha256": "0dd6f03ca437f43aa6f6ac5acc8ae2affa7a1c580710924d9ad1e736c9ba1b97"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "index": "means",
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "tmean_c": [
+          18.2,
+          21.5,
+          24.0,
+          99.9,
+          19.9,
+          17.0,
+          22.8,
+          25.1,
+          23.3,
+          20.4
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "tmean_c",
+            "reason": "gap_code",
+            "variable": "Tmean",
+            "value": 99.9,
+            "count": 1,
+            "first_row": 4,
+            "first_date": "2021-07-04"
+          }
+        }
+      },
+      "sha256": "3437122fb7adcebde32ecd9b80693b4e6cc994ce262f6273dc2a4ed460cf70f7"
     }
   ]
 }

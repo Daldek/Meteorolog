@@ -27,8 +27,10 @@ percentiles of the wet days and the SPI's fits come from the reference period
 WMO-No. 1203, 2017), which has its own notice when it is another period of fewer than
 30 years. Snow cover is counted per winter, a snow season August - July named after
 the year in which it ends (the hydrological year of its winter); the hydrothermal
-coefficient per calendar year. An option of some values of ``index`` only, given with
-another, is a ``validation_error`` (``not_applicable``).
+coefficient per calendar year. A provider's code of a gap in a series (99.9, -999) is a
+``validation_error`` (``gap_code``, :func:`meteorolog.catalog.inputs.refuse_gap_codes`),
+and so is, with ``not_applicable``, an option of some values of ``index`` only given
+with another.
 """
 
 from __future__ import annotations
@@ -57,7 +59,12 @@ from meteorolog._climate import (
     YearType,
     year_of,
 )
-from meteorolog.catalog.inputs import Table, parse_dates, read_table
+from meteorolog.catalog.inputs import (
+    Table,
+    parse_dates,
+    read_table,
+    refuse_gap_codes,
+)
 from meteorolog.catalog.notices import notice
 from meteorolog.hydrothermal import hydrothermal_coefficient
 from meteorolog.operations._analysis import (
@@ -105,19 +112,27 @@ _ACCUMULATED = "accumulated"
 
 
 class _Variable(NamedTuple):
-    """A daily variable: its inline option, its column option and the export's name."""
+    """A daily variable: its options, the export's name and the extremes measured."""
 
     inline: str
     column: str
     default: str
+    limits: tuple[float, float]
 
 
-_P = _Variable("precipitation_mm", "precipitation_column", "P")
-_TMEAN = _Variable("tmean_c", "tmean_column", "Tmean")
-_TMAX = _Variable("tmax_c", "tmax_column", "Tmax")
-_TMIN = _Variable("tmin_c", "tmin_column", "Tmin")
-_SNOW = _Variable("snow_cover_cm", "snow_cover_column", "snow_cover")
-_FRESH = _Variable("fresh_snow_cm", "fresh_snow_column", "fresh_snow")
+# The extremes ever measured, as in Obserwator's daily series (its ADR-060): 1825 mm in
+# 24 hours at Foc-Foc, La Reunion, 1966; -89.2 degC at Vostok, 1983, and 56.7 degC at
+# Furnace Creek, 1913 (WMO's archive of weather and climate extremes); 1182 cm of snow
+# on Mount Ibuki, 1927. Only codes of a gap are compared with them.
+_RAIN = (0.0, 1825.0)
+_AIR = (-89.2, 56.7)
+_DEPTH = (0.0, 1182.0)
+_P = _Variable("precipitation_mm", "precipitation_column", "P", _RAIN)
+_TMEAN = _Variable("tmean_c", "tmean_column", "Tmean", _AIR)
+_TMAX = _Variable("tmax_c", "tmax_column", "Tmax", _AIR)
+_TMIN = _Variable("tmin_c", "tmin_column", "Tmin", _AIR)
+_SNOW = _Variable("snow_cover_cm", "snow_cover_column", "snow_cover", _DEPTH)
+_FRESH = _Variable("fresh_snow_cm", "fresh_snow_column", "fresh_snow", _DEPTH)
 
 
 class _Wanted(NamedTuple):
@@ -192,7 +207,8 @@ def _load(
     ------
     InvalidParameterError
         If both or neither source is given, a needed series is missing, a file option
-        is given with inline lists, the lengths differ or the dates do not increase.
+        is given with inline lists, the lengths differ, the dates do not increase or a
+        series holds a provider's code of a gap (``gap_code``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column or has
         dates that do not increase.
@@ -225,11 +241,19 @@ def _load(
                 and not has_column(table, name)
             ):
                 continue
-            values[item.variable.inline] = table.numbers(
-                name, option=item.variable.column
+            resolved = table.resolve_column(name, option=item.variable.column)
+            array = table.numbers(resolved)
+            refuse_gap_codes(
+                array,
+                variable=item.variable.default,
+                limits=item.variable.limits,
+                option=item.variable.column,
+                dates=days,
+                path=table.source,
+                column=resolved,
             )
+            values[item.variable.inline] = array
             if item.variable is _P:
-                resolved = table.resolve_column(name, option=_P.column)
                 accumulated, used_flags = _accumulated(table, resolved, flag_column)
         return _Station(days, values, accumulated, used_flags)
     for option, given in (
@@ -281,6 +305,13 @@ def _load(
                     "values": int(array.size),
                 },
             )
+        refuse_gap_codes(
+            array,
+            variable=item.variable.default,
+            limits=item.variable.limits,
+            option=item.variable.inline,
+            dates=days,
+        )
         values[item.variable.inline] = array
     return _Station(days, values, None, None)
 

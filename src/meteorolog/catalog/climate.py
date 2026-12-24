@@ -45,7 +45,8 @@ _INPUT_FILE = replace(
         "`Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, "
         "`fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy "
         "`hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny "
-        "`date` i swojej zmiennej (np. `P`)."
+        "`date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku "
+        "danych (99.9, -999) jest odrzucany (`gap_code`)."
     ),
     description=(
         "CSV or JSON file with the station's daily series, e.g. Obserwator's export "
@@ -53,7 +54,8 @@ _INPUT_FILE = replace(
         "`Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, "
         "`fresh_snow [cm]`, found by the `*_column` options. A daily "
         "`hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the "
-        "columns `date` and its variable (e.g. `P`)."
+        "columns `date` and its variable (e.g. `P`). A missing value is an empty cell; "
+        "a provider's code of a gap (99.9, -999) is refused (`gap_code`)."
     ),
 )
 _DATE_COLUMN = Option(
@@ -283,7 +285,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate precipitation",
         operation_id="meteorolog_climate_precipitation",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, "
             "natężenie, opady duże, reżim"
@@ -481,6 +483,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate spells",
         operation_id="meteorolog_climate_spells",
+        computation_version=2,
         summary_pl=(
             "Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i "
             "liczebnościami lat"
@@ -580,6 +583,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate spi",
         operation_id="meteorolog_climate_spi",
+        computation_version=2,
         summary_pl=(
             "Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach "
             "i latach"
@@ -673,6 +677,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate temperature",
         operation_id="meteorolog_climate_temperature",
+        computation_version=2,
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
             "charakterystyczne, stopniodni"
@@ -836,6 +841,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate snow",
         operation_id="meteorolog_climate_snow",
+        computation_version=2,
         summary_pl=(
             "Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i "
             "ostatni dzień, śnieg świeży"
@@ -927,6 +933,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate hydrothermal",
         operation_id="meteorolog_climate_hydrothermal",
+        computation_version=2,
         summary_pl=(
             "Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni "
             "IV–IX z Tśr > 10 °C"
