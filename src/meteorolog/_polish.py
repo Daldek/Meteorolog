@@ -59,7 +59,6 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     "invalid_value": (
         ("Plik {path}: niedozwolona wartość pola {field} szeregu: {value}", ""),
     ),
-    "unknown_field": (("Plik {path}: nieznane pola szeregu: {fields}", ""),),
     "missing_field": (("Plik {path}: brakuje pól szeregu: {fields}", ""),),
     "ragged_columns": (("Plik {path}: kolumny mają różne długości", ""),),
     "shape": (("Plik {path} nie ma układu, który Meteorolog czyta", ""),),
