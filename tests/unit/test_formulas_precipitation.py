@@ -159,3 +159,25 @@ def test_the_series_record_the_versions_of_their_formulas(index, specs):
         spec.name: spec.formula_version
         for spec in sorted(specs, key=lambda spec: spec.name)
     }
+
+
+@pytest.mark.parametrize("size", range(113, 1000, 20))
+def test_a_day_equal_to_the_percentile_is_not_above_it(size):
+    """With 20 j + 13 wet days the 95th percentile is one of them, to the last digit."""
+    values = np.arange(10, 10 + size) / 10
+    rank = (95 * (3 * size + 1) + 100) // 300
+
+    found = wet_day_percentile(values, 1.0, 95.0)
+
+    assert found == values[rank - 1]
+    assert heavy_precipitation_share(values, 1.0, found).heavy_days == size - rank
+
+
+def test_a_percentile_between_two_days_is_the_decimal_another_day_has():
+    """Of 103 days h = 98.5: halfway from 10.1 to 10.4 mm lies 10.25 mm exactly."""
+    values = [1.0] * 97 + [10.1] + [10.4] * 5
+
+    found = wet_day_percentile(values, 1.0, 95.0)
+
+    assert found == 10.25
+    assert heavy_precipitation_share([10.25, 10.26], 1.0, found).heavy_days == 1

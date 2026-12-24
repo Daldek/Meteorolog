@@ -15,8 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from szkarpawa.catalog.envelope import Notice
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError, Notice
 
 from meteorolog.catalog.notices import notice
 
@@ -88,7 +87,7 @@ def check_years(first_year: int | None, last_year: int | None) -> None:
                 "first_year": first_year,
                 "last_year": last_year,
             },
-            hint="Give the first hydrological year of the period, then the last.",
+            hint="Give the first year of the period, then the last.",
         )
 
 

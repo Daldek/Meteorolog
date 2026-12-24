@@ -3,8 +3,8 @@
 Meteorolog computes the climatology of a station (precipitation, spells, SPI, air
 temperature, snow cover, the hydrothermal coefficient; group `climate`) and its wind
 (the rose with its SVG, speed and direction statistics; group `wind`). Profile `tool`
-(DEV-1.1), on the framework Szkarpawa (pinned by its tag `v0.6.0`) and on Statystyk
-(pinned by its tag `v0.3.0`): Meteorolog declares `meteorolog.tool.TOOL` and Szkarpawa
+(DEV-1.1), on the framework Szkarpawa (pinned by its tag `v0.7.0`) and on Statystyk
+(pinned by its tag `v0.4.0`): Meteorolog declares `meteorolog.tool.TOOL` and Szkarpawa
 makes its Python API, CLI (`meteorolog`), MCP server (`meteorolog mcp`), REST server
 (`meteorolog server`) and agent guides. It computes offline and keeps no store. It was
 cut from Hydrolog `0.12.0` with its git history (ADR-001). User documentation:
@@ -52,7 +52,7 @@ scripts/gate.sh                      # ruff format, ruff check, mypy, pytest + c
 uv run pytest tests/unit -q          # a part of the tests
 uv run meteorolog --help             # the CLI
 uv run meteorolog mcp --allow-dir .  # the MCP server (stdio, extra [mcp])
-METEOROLOG_API_KEY=k uv run meteorolog server --port 18073   # the REST server /api/v1 (extra [server])
+uv run meteorolog server             # the REST server /api/v1 on 127.0.0.1:8072 (extra [server])
 # regenerate after changing the formulas, the catalog or the results:
 uv run scripts/generate_formulas.py          # docs/FORMULAS.md, formulas/*.toml (--check: stale?)
 uv run scripts/generate_result_schemas.py    # src/meteorolog/schemas/*.json

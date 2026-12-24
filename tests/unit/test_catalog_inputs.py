@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import InputDataError, InvalidParameterError, NotFoundError
 
 from meteorolog.catalog.inputs import (
     SeriesColumns,

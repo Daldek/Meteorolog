@@ -59,7 +59,7 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 YearType = Literal["calendar", "hydrological"]

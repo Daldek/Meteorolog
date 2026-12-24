@@ -103,12 +103,6 @@ def test_the_names_follow_the_group_and_the_verb(command: Command):
     assert command.function == f"meteorolog.operations.{group}_{verb}".replace("-", "_")
 
 
-@pytest.mark.parametrize("command", COMMANDS, ids=lambda command: command.name)
-def test_the_computation_version_is_the_first(command: Command):
-    """Meteorolog 0.1.0 is the first release of its commands (CMP-2.9)."""
-    assert command.computation_version == 1
-
-
 def test_every_result_document_has_a_shipped_schema():
     shipped = {
         entry.name for entry in SHIPPED.iterdir() if entry.name.endswith(".schema.json")

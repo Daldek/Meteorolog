@@ -4,6 +4,86 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- `meteorolog.TOOL`, the catalog with the specs of its formulas, is public (Nogat AGI-7.1),
+  as Statystyk's is: Hydrolog's handbook reads it.
+- The settings `port`, `hosts` and `job_limit` of `meteorolog server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/meteorolog-front.key` or the file
+  `METEOROLOG_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
+  `files`, `source` and `hidden`.
+- Szkarpawa's contract suite runs on Meteorolog (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
+
+### Changed
+
+- **`meteorolog server` listens on `127.0.0.1:8072`**, the port Nogat's registry gives
+  Meteorolog (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
+  or keep the old one with `--port`, `METEOROLOG_PORT` or `port` in `[meteorolog]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it to
+  `~/.config/nogat/keys/meteorolog-api.key`, mode `0600`, or to the file
+  `METEOROLOG_API_KEY_FILE` names, and unset `METEOROLOG_API_KEY`, which now stops the
+  server and `config show`; a blank `METEOROLOG_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
+- The install commands of the README, USAGE and the agent guides name the
+  release that runs (they named `v0.1.1`); the contract suite compares them with it.
+- Meteorolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs
+  Szkarpawa 0.7.0 and Statystyk 0.4.0. A page of `commands schema`
+  ends before 20,000 characters.
+- The descriptions of `climate spells` and `wind speed` are within the 600 characters an
+  MCP tool has.
+- `wind rose` and `wind direction` give the notice `directions_in_tens` when directions
+  given in tens of degrees fill the sectors unevenly
+  ([ADR-002](docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)). The
+  counts are the same.
+- `wind speed` gives the speeds of zero left out of the Weibull fit
+  (`weibull.zero_count`) and the notice `gust_period_unknown` for a gust factor from a
+  series with a step above 10 minutes.
+- **A provider's code of a gap in a daily series is refused** by the six `climate`
+  commands ([ADR-003](docs/decisions/003-a-providers-code-of-a-gap.md)):
+  `validation_error`, `details.reason` `gap_code`, with the code, its count and its first
+  day. Before, a temperature of 99.9 °C or a precipitation of 999.9 mm was computed with.
+  A day of 99.9 mm or a snow cover of 99 cm that can be true is still a value. A code
+  below 0 in the precipitation or snow of a file (-999) has this reason too, where it was
+  a `data_error` `negative_value`. To do: empty the cells of the codes. Obserwator's
+  exports hold none. `computation_version` 3 for `climate precipitation`, 2 for the other
+  five; results do not change.
+- **A provider's code of a gap in a wind speed or a gust is refused** by `wind rose`, `wind
+  speed` and `wind direction`, by the same rule: 999, 999.9 or -999 always, 99.9 when it
+  repeats more often than the values near it. The error gives the code, its count and
+  `first_time`. Before, such speeds were computed with: a mean of 55.7 m/s from hours of 4
+  to 8 m/s. To do: empty the cells of the codes. `computation_version` 3 for the three;
+  results do not change.
+- The texts name R95p and its share as what they are: `sums_mm` is the ETCCDI's R95pTOT
+  in mm, `shares_percent` is ClimPACT's index. USAGE says that the SPI is held within
+  ±3.09.
+- Szkarpawa is pinned at its release tag `v0.7.0` and Statystyk at `v0.4.0` (Nogat REL-5.3).
+
+### Fixed
+
+- `climate precipitation --index heavy`: a day equal to the percentile is no longer
+  counted as above it. For the 95th percentile it could happen when the number of wet
+  days is 13 more than a multiple of 20; the sum was then too large by that day. Formula `wet_day_percentile`
+  version 1 → 2, `computation_version` 2: compute stored results of version 1 again.
+- `wind speed`: a pair whose gust is below its mean speed no longer enters the gust
+  factor; it is counted in `gust_below_mean`, with a notice. Hourly files that write 0
+  for a gust not recorded gave a factor far below 1.
+- The hint of a wrong period no longer speaks of hydrological years.
+
+### Documentation
+
+- The README links the Polish handbook of applied hydrology in Hydrolog's repository,
+  which explains the formulas of Meteorolog.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

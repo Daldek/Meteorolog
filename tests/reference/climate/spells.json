@@ -1,6 +1,6 @@
 {
   "command": "climate spells",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -8400,6 +8400,50 @@
         }
       },
       "sha256": "7ba646f76241438711d89c5b57f1d0ce41fecae10045f571f631336da411395a"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "dates": [
+          "2021-07-01",
+          "2021-07-02",
+          "2021-07-03",
+          "2021-07-04",
+          "2021-07-05",
+          "2021-07-06",
+          "2021-07-07",
+          "2021-07-08",
+          "2021-07-09",
+          "2021-07-10"
+        ],
+        "precipitation_mm": [
+          0.0,
+          2.5,
+          12.0,
+          0.0,
+          0.0,
+          0.4,
+          7.7,
+          30.1,
+          999.9,
+          1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "precipitation_mm",
+            "reason": "gap_code",
+            "variable": "P",
+            "value": 999.9,
+            "count": 1,
+            "first_row": 9,
+            "first_date": "2021-07-09"
+          }
+        }
+      },
+      "sha256": "1036dc3ef3b13d0bb700bdd95c63b35de06c9f0554b6c4e4e8abbb144a63e822"
     }
   ]
 }

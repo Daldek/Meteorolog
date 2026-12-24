@@ -8,7 +8,7 @@ status = "oracle only"
 equation = "G = (1/n) sum g_i / u_i"
 latex = "G = \\frac{1}{n}\\sum_{i=1}^{n} \\frac{g_i}{u_i}"
 validation = "none: a description of the observed gustiness; WMO-No. 8 derives the roughness of the terrain from it"
-conventions = ["the pairs as given: the caller takes the strong wind cases, mean speeds above 4 m/s by default (WMO-No. 8, Chapter 5, Annex), with both values", "each pair of equal weight; a gust below its mean speed, which no instrument should give, is kept and lowers the factor"]
+conventions = ["the pairs as given: the caller takes the strong wind cases, mean speeds above 4 m/s by default (WMO-No. 8, Chapter 5, Annex), with both values", "each pair of equal weight; a gust below its mean speed, which no instrument should give, lowers the factor: wind speed leaves such pairs out (gust_statistics)"]
 assumptions = ["the gust and the mean speed of a pair belong to the same interval (10 min or 1 h)"]
 notices = []
 reference_cases = []

@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import Tool
-from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from meteorolog import __version__
 from meteorolog._attribution import Attribution
@@ -48,6 +47,7 @@ TOOL: Final = Tool(
     notices=NOTICES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
+    port=8072,
     guide=GUIDE,
     mcp_instructions=(
         "Meteorolog computes offline on numbers or local CSV/JSON files: a "

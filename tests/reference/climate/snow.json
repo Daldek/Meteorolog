@@ -1,6 +1,6 @@
 {
   "command": "climate snow",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -617,6 +617,50 @@
         ]
       },
       "sha256": "18e70261a601e275ba1cd8a5b4a7543e833b5074feac74cd8a27faad332b0cc3"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "dates": [
+          "2021-01-01",
+          "2021-01-02",
+          "2021-01-03",
+          "2021-01-04",
+          "2021-01-05",
+          "2021-01-06",
+          "2021-01-07",
+          "2021-01-08",
+          "2021-01-09",
+          "2021-01-10"
+        ],
+        "snow_cover_cm": [
+          0.0,
+          3.0,
+          99.0,
+          12.0,
+          99.0,
+          99.0,
+          0.0,
+          0.0,
+          2.0,
+          1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "snow_cover_cm",
+            "reason": "gap_code",
+            "variable": "snow_cover",
+            "value": 99.0,
+            "count": 3,
+            "first_row": 3,
+            "first_date": "2021-01-03"
+          }
+        }
+      },
+      "sha256": "941d0ee670485a2bd68f8ea3b299f52452798076feaba08ca6703115269b8fe3"
     }
   ]
 }

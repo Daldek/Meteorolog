@@ -41,6 +41,10 @@
       "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
     },
     {
+      "name": "TOOL",
+      "signature": "constant: szkarpawa.tool.Tool"
+    },
+    {
       "name": "__version__",
       "signature": "constant: builtins.str"
     },

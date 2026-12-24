@@ -66,6 +66,33 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "zero: their Weibull fit is null",
         ("by", "tables"),
     ),
+    NoticeSpec(
+        "directions_in_tens",
+        "warning",
+        "Every direction of the table(s) {tables} (by {by}) is a multiple of 10 "
+        "degrees, and the {sectors} sectors hold {fewest} to {most} of these "
+        "directions each: the sectors with more of them, and the prevailing "
+        "direction, are favoured. 36 sectors have no such bias",
+        ("by", "tables", "sectors", "most", "fewest"),
+    ),
+    NoticeSpec(
+        "gust_below_mean",
+        "warning",
+        "{count} gust(s) of the table(s) {tables} (by {by}) are below the mean speed "
+        "beside them, which no gust can be (a zero often stands for a gust not "
+        "recorded): these pairs are left out of the gust factor",
+        ("by", "tables", "count"),
+    ),
+    NoticeSpec(
+        "gust_period_unknown",
+        "info",
+        "The gust factor is defined for a gust and a mean speed of the same period "
+        "(WMO-No. 8, Volume I, Chapter 5, Annex), which a series with a step above "
+        "10 minutes does not show: hourly data often hold the largest gust of the "
+        "hour beside a mean of 10 minutes, and their factor is not comparable. Check "
+        "the provider's definitions",
+        ("step_minutes",),
+    ),
 )
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(_SPECS)

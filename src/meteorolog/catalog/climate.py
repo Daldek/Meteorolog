@@ -45,7 +45,8 @@ _INPUT_FILE = replace(
         "`Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, "
         "`fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy "
         "`hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny "
-        "`date` i swojej zmiennej (np. `P`)."
+        "`date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku "
+        "danych (99.9, -999) jest odrzucany (`gap_code`)."
     ),
     description=(
         "CSV or JSON file with the station's daily series, e.g. Obserwator's export "
@@ -53,7 +54,8 @@ _INPUT_FILE = replace(
         "`Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, "
         "`fresh_snow [cm]`, found by the `*_column` options. A daily "
         "`hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the "
-        "columns `date` and its variable (e.g. `P`)."
+        "columns `date` and its variable (e.g. `P`). A missing value is an empty cell; "
+        "a provider's code of a gap (99.9, -999) is refused (`gap_code`)."
     ),
 )
 _DATE_COLUMN = Option(
@@ -283,6 +285,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate precipitation",
         operation_id="meteorolog_climate_precipitation",
+        computation_version=3,
         summary_pl=(
             "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, "
             "natężenie, opady duże, reżim"
@@ -295,14 +298,14 @@ COMMANDS: tuple[Command, ...] = (
             "Jeden wskaźnik `index` na wywołanie: `sums` (miesiące, półrocza, pory "
             "roku, lata, normalne i % normalnej), `maxima` (największe sumy 1 i n dni "
             "z datami), `days` (dni z P ≥ `thresholds_mm`), `intensity` (SDII), "
-            "`heavy` (R95pTOT, R99pTOT), `seasonality` (reżim, PCI, SI). Normalne i "
+            "`heavy` (R95p, R99p), `seasonality` (reżim, PCI, SI). Normalne i "
             "percentyle z okresu odniesienia. Braki wg WMO-No. 1203; wskaźniki ETCCDI."
         ),
         description=(
             "One `index` per call: `sums` (months, half-years, seasons, years, the "
             "normals and % of them), `maxima` (largest 1- and n-day sums with dates), "
             "`days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` "
-            "(R95pTOT, R99pTOT), `seasonality` (regime, PCI, SI). Normals and "
+            "(R95p, R99p), `seasonality` (regime, PCI, SI). Normals and "
             "percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI "
             "indices."
         ),
@@ -364,7 +367,8 @@ COMMANDS: tuple[Command, ...] = (
                     "maxima": "Largest daily and n-day sums of years and months.",
                     "days": "Days with P at or above each of `thresholds_mm`.",
                     "intensity": "Mean annual sum and mean P of a wet day (SDII).",
-                    "heavy": "Sums above percentiles of wet days (R95pTOT).",
+                    "heavy": "Sums above percentiles of wet days: `sums_mm` [mm] is "
+                    "the ETCCDI's R95pTOT, `shares_percent` ClimPACT's.",
                     "seasonality": "Regime of the normals, PCI and SI.",
                 },
                 meanings_pl={
@@ -373,7 +377,8 @@ COMMANDS: tuple[Command, ...] = (
                     "days": "Dni z P co najmniej każdego z `thresholds_mm`.",
                     "intensity": "Średnia suma roczna i wskaźnik intensywności opadu "
                     "(SDII).",
-                    "heavy": "Sumy powyżej percentyli dni mokrych (R95pTOT).",
+                    "heavy": "Sumy powyżej percentyli dni mokrych: `sums_mm` [mm] to "
+                    "R95pTOT ETCCDI, `shares_percent` to wskaźnik ClimPACT.",
                     "seasonality": "Reżim normalnych, PCI i SI.",
                 },
                 required=True,
@@ -434,12 +439,12 @@ COMMANDS: tuple[Command, ...] = (
                 type="number_list",
                 description_pl=(
                     "Tylko dla `index` heavy: percentyle opadu dni mokrych okresu "
-                    "odniesienia [%], w (0, 100); domyślnie 95 i 99 (R95pTOT, R99pTOT)."
+                    "odniesienia [%], w (0, 100); domyślnie 95 i 99 (R95p, R99p)."
                 ),
                 description=(
                     "Only for `index` heavy: percentiles of the precipitation of the "
                     "wet days of the reference period [%], in (0, 100); default 95 and "
-                    "99 (R95pTOT, R99pTOT)."
+                    "99 (R95p, R99p)."
                 ),
                 exclusive_minimum=0,
                 exclusive_maximum=100,
@@ -478,6 +483,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate spells",
         operation_id="meteorolog_climate_spells",
+        computation_version=2,
         summary_pl=(
             "Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i "
             "liczebnościami lat"
@@ -498,7 +504,7 @@ COMMANDS: tuple[Command, ...] = (
             "CDD "
             "and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series "
             "threshold-events`): each spell, per year the longest and the spells of at "
-            "least 10, 15 and 20 days, and the distribution of durations. A day "
+            "least 10, 15 and 20 days, and the duration distribution. A day "
             "without a value ends a spell (open)."
         ),
         result_schema="meteorolog-climate-spells/1",
@@ -577,6 +583,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate spi",
         operation_id="meteorolog_climate_spi",
+        computation_version=2,
         summary_pl=(
             "Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach "
             "i latach"
@@ -605,12 +612,14 @@ COMMANDS: tuple[Command, ...] = (
         cardinality="bounded",
         rules=(
             "A fit needs sums in 80 % of the reference years; 30 or more are advised.",
+            "The SPI is held within ±3.09: rarer sums all read ±3.09.",
         ),
         rules_pl=(
             (
                 "Dopasowanie wymaga sum w 80 % lat okresu odniesienia; zalecane co "
                 "najmniej 30 lat."
             ),
+            "SPI jest ograniczone do ±3,09: rzadsze sumy mają wartość ±3,09.",
         ),
         errors=_ERRORS,
         example_results=(
@@ -668,6 +677,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate temperature",
         operation_id="meteorolog_climate_temperature",
+        computation_version=2,
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
             "charakterystyczne, stopniodni"
@@ -831,6 +841,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate snow",
         operation_id="meteorolog_climate_snow",
+        computation_version=2,
         summary_pl=(
             "Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i "
             "ostatni dzień, śnieg świeży"
@@ -922,6 +933,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate hydrothermal",
         operation_id="meteorolog_climate_hydrothermal",
+        computation_version=2,
         summary_pl=(
             "Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni "
             "IV–IX z Tśr > 10 °C"

@@ -7,7 +7,9 @@ Obserwator's export of a station (``obserwator series export``: ``time`` in UTC,
 export's name; the unit suffix may be left out), or from inline lists with ``times``
 (ISO 8601 instants; ``Z``, an offset, or no zone, which is UTC). The instants must
 increase strictly; a speed or gust is at least 0 and a direction lies from 0 to 360,
-or the call is refused naming the item or the row of the file.
+or the call is refused naming the item or the row of the file. A provider's code of a
+gap in a speed or a gust (999.9) is refused too (``gap_code``,
+:func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
 ``first_year`` and ``last_year`` choose calendar years in UTC (by default the whole
 record); ``by`` makes one table of the period, or one per year, season or calendar
@@ -23,13 +25,17 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Literal, NamedTuple
+from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import (
+    CalculationError,
+    InputDataError,
+    InvalidParameterError,
     Notice,
     OperationOutput,
+    OutputError,
     atomic_output,
     cite,
     conflict_error,
@@ -38,16 +44,15 @@ from szkarpawa import (
     plan_outputs,
     refuse_input_as_output,
 )
-from szkarpawa.exceptions import (
-    CalculationError,
-    InputDataError,
-    InvalidParameterError,
-    OutputError,
-)
 
 from meteorolog import wind as stats
 from meteorolog._rose_svg import RosePanel, rose_svg
-from meteorolog.catalog.inputs import Table, parse_times, read_table
+from meteorolog.catalog.inputs import (
+    Table,
+    parse_times,
+    read_table,
+    refuse_gap_codes,
+)
 from meteorolog.catalog.notices import notice
 from meteorolog.operations._analysis import check_choice, check_years
 from meteorolog.operations._common import (
@@ -85,6 +90,10 @@ class _Variable(NamedTuple):
 _SPEED = _Variable("speed_ms", "speed_column", "wind_speed")
 _DIRECTION = _Variable("direction_deg", "direction_column", "wind_direction")
 _GUST = _Variable("gust_ms", "gust_column", "wind_gust")
+_WIND_LIMITS: Final = (0.0, 113.2)
+"""Up to the highest wind measured at the ground, a gust of 113.2 m/s on Barrow Island
+in 1996 (WMO's archive of weather and climate extremes). Only codes of a gap are
+compared with it."""
 
 
 class _Wind(NamedTuple):
@@ -192,8 +201,9 @@ def _load(
     ------
     InvalidParameterError
         If both or neither source is given, a needed list is missing, a file option
-        is given with inline lists, the lengths differ, the instants do not increase
-        or a value is out of its range.
+        is given with inline lists, the lengths differ, the instants do not increase,
+        a value is out of its range or a speed or gust holds a provider's code of a gap
+        (``gap_code``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column, has
         instants that do not increase or a value out of its range.
@@ -221,6 +231,16 @@ def _load(
             if column is None and not need and not has_column(table, name):
                 continue
             array = table.numbers(name, option=variable.column)
+            if variable is not _DIRECTION:
+                refuse_gap_codes(
+                    array,
+                    variable=variable.default,
+                    limits=_WIND_LIMITS,
+                    option=variable.column,
+                    dates=stamps,
+                    path=table.source,
+                    column=table.resolve_column(name),
+                )
             _check_file_values(table, variable, name, array)
             values[variable.inline] = array
         return _Wind(stamps, values)
@@ -271,6 +291,14 @@ def _load(
                     "times": int(stamps.size),
                     "values": int(array.size),
                 },
+            )
+        if variable is not _DIRECTION:
+            refuse_gap_codes(
+                array,
+                variable=variable.default,
+                limits=_WIND_LIMITS,
+                option=variable.inline,
+                dates=stamps,
             )
         _check_inline_values(variable, array)
         values[variable.inline] = array
@@ -328,6 +356,55 @@ def _left_out(by: str, tables: Sequence[int | str]) -> list[Notice]:
     if not tables:
         return []
     return [notice("groups_left_out", by=by, tables=list(tables))]
+
+
+_GUST_PERIOD_MINUTES: Final = 10.0
+"""A series with a step up to it holds gusts and mean speeds of its own steps."""
+
+
+def _in_tens(wind: _Wind, by: str, sectors: int, calm_ms: float) -> list[Notice]:
+    """Return the notice of directions given in tens of degrees, if a table has them."""
+    found = stats.tens_of_degrees(
+        wind.times,
+        wind.values[_SPEED.inline],
+        wind.values[_DIRECTION.inline],
+        sectors=sectors,
+        calm_ms=calm_ms,
+        by=by,
+    )
+    if found is None:
+        return []
+    return [
+        notice(
+            "directions_in_tens",
+            by=by,
+            tables=found.tables,
+            sectors=sectors,
+            most=found.most,
+            fewest=found.fewest,
+        )
+    ]
+
+
+def _gust_notices(wind: _Wind, result: stats.WindSpeed) -> list[Notice]:
+    """Return the notices of impossible gusts and of a gust period not known."""
+    notices = []
+    below = [table for table in result.tables if table.gust_below_mean]
+    if below:
+        notices.append(
+            notice(
+                "gust_below_mean",
+                by=result.by,
+                tables=[_key(table) for table in below],
+                count=sum(table.gust_below_mean or 0 for table in below),
+            )
+        )
+    step = stats.step_minutes(wind.times)
+    if any(table.gust_factor_pairs for table in result.tables) and (
+        step is None or step > _GUST_PERIOD_MINUTES
+    ):
+        notices.append(notice("gust_period_unknown", step_minutes=step))
+    return notices
 
 
 def _key(table: Any) -> int | str:
@@ -412,7 +489,7 @@ def wind_rose(
     """Count the wind rose of a series per table, and draw it (``wind rose``).
 
     The observations of each table by direction sector and speed class
-    (:func:`meteorolog.wind.wind_rose`, Statystyk's ``statystyk.directions.rose``):
+    (:func:`meteorolog.wind.wind_rose`, Statystyk's ``statystyk.rose``):
     ``sectors`` sectors, sector 0 centred on north; the classes
     ``class_bounds_ms`` (by default the Beaufort scale of WMO-No. 8, Table 5.1) from
     the calm threshold up; a speed below ``calm_ms`` is a calm, counted apart. With
@@ -516,7 +593,10 @@ def wind_rose(
         calm_ms=calm_ms,
         by=by,
     )
-    notices = _left_out(by, result.tables_left_out)
+    notices = [
+        *_left_out(by, result.tables_left_out),
+        *_in_tens(wind, by, sectors, calm_ms),
+    ]
     if target is None:
         return OperationOutput(result, notices)
     _write(_drawing(result), target)
@@ -615,6 +695,7 @@ def wind_speed(
     unfitted = [_key(table) for table in result.tables if table.weibull is None]
     if unfitted:
         notices.append(notice("weibull_not_fitted", by=by, tables=unfitted))
+    notices.extend(_gust_notices(wind, result))
     return OperationOutput(result, notices)
 
 
@@ -640,7 +721,7 @@ def wind_direction(
     ``sectors`` and its share, the speed-weighted resultant wind with its speed,
     the mean speed and the steadiness, and the mean direction of the unit vectors
     (:func:`meteorolog.wind.wind_direction`, Statystyk's
-    ``statystyk.directions.mean_vector``).
+    ``statystyk.mean_vector``).
 
     Parameters
     ----------
@@ -698,4 +779,10 @@ def wind_direction(
         calm_ms=calm_ms,
         by=by,
     )
-    return OperationOutput(result, _left_out(by, result.tables_left_out))
+    return OperationOutput(
+        result,
+        [
+            *_left_out(by, result.tables_left_out),
+            *_in_tens(wind, by, sectors, calm_ms),
+        ],
+    )

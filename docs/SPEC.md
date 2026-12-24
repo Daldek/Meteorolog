@@ -1,14 +1,14 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
+**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-24): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.6.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.3.0` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.4.0` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
@@ -103,7 +103,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-Every command has `computation_version` 1 in this release, a route
+`climate precipitation` has `computation_version` 3, the other commands 2; every command
+has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -130,6 +131,11 @@ An option that belongs to one `index` has no catalog default: its description sa
   `climate hydrothermal` calendar years; `first_year` and `last_year` in years of that
   kind, by default the first and last with a value. A period keeps the days of its
   years only (ADR-0032).
+- **Codes of a gap:** a series that holds a provider's code (99.9, 999, -999, 9999.9) is
+  `validation_error` `gap_code` with the code, its count and first day. A number the
+  variable can have (a day of 99.9 mm) is a code only when the series says so: it repeats
+  more often than the values near it, or is 999 and stands alone
+  ([ADR-003](decisions/003-a-providers-code-of-a-gap.md)).
 - **Missing days** (WMO-No. 1203, section 4.4): a monthly mean or count needs fewer
   than 11 missing days and fewer than 5 in a row, and a count is scaled to the days of
   the month; a monthly sum needs every day (an accumulated total stands for the missing
@@ -161,16 +167,19 @@ An option that belongs to one `index` has no catalog default: its description sa
     means;
   - `intensity`: per year `total_mm`, `wet_days`, `wet_day_total_mm`, `sdii_mm`;
     `period` `mean_total_mm`, `mean_sdii_mm`;
-  - `heavy`: per year `sums_mm`, `shares_percent` and `days` above each percentile of
-    the reference period's wet days; `period` `wet_days`, `thresholds_mm`,
+  - `heavy`: per year `sums_mm` (R95p, which the ETCCDI's list calls R95pTOT),
+    `shares_percent` (those sums in % of the wet days', ClimPACT's R95pTOT) and `days`
+    above each percentile of the reference period's wet days; `period` `wet_days`, `thresholds_mm`,
     `mean_shares_percent`;
   - `seasonality`: per year `pci`, `pci_class`, `si`, `si_class`; `period` the regime of
     the monthly normals (`months[]` with `share_percent` and `coefficient`), the
     period's and the mean PCI and SI with their classes.
 - **Rules:** a window of `maxima` counts in the year of its last day; percentiles of
   `heavy` are Hyndman and Fan's type 8 of at least 100 wet days, otherwise
-  `calculation_error` (`too_few_wet_days`); ETCCDI's definitions for R10mm, R20mm,
-  SDII, R95pTOT and R99pTOT (ADR-0032, ADR-0044).
+  `calculation_error` (`too_few_wet_days`), and a day equal to the percentile is not
+  above it ([ADR-002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md));
+  ETCCDI's definitions for R10mm, R20mm, SDII and the sums R95p and R99p (ADR-0032,
+  ADR-0044).
 - **Notices:** `accumulated_totals`, `normal_not_computed`, `short_reference_period`.
 
 ### 4.3 `climate spells` (Hydrolog's `meteo spells`)
@@ -271,6 +280,10 @@ An option that belongs to one `index` has no catalog default: its description sa
   unchanged) with `time_column` (`time`), `speed_column` (`wind_speed`, finds
   `wind_speed [m/s]`), `direction_column` (`wind_direction`; `wind rose`, `wind
   direction`), `gust_column` (`wind_gust` when the file has it; `wind speed`).
+- **Codes of a gap:** a speed or a gust that holds a provider's code (999.9, -999, 99.9
+  that repeats) is `validation_error` `gap_code`, by the rule of the daily series with the
+  limits 0 to 113.2 m/s ([ADR-003](decisions/003-a-providers-code-of-a-gap.md)), with the
+  code, its count and `first_time`.
 - **Period and tables:** `first_year`, `last_year` (calendar years in UTC); `by`:
   `period` (default, one table), `year`, `season` (DJF, MAM, JJA, SON over all years)
   or `month` (each calendar month over all years).
@@ -295,10 +308,14 @@ An option that belongs to one `index` has no catalog default: its description sa
   the bounds at or below `calm_ms` are dropped and `calm_ms` is the first; a speed
   below `calm_ms` is a calm, whatever its direction; shares are fractions of all
   observations counted, calms included. The
-  counting is Statystyk's `statystyk.directions.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
+  counting is Statystyk's `statystyk.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
+- **Notices:** `directions_in_tens` (tables whose every direction is a multiple of 10°
+  while the sectors hold different numbers of them: 3 or 2 in 16, 5 or 4 in 8; details
+  `by`, `tables`, `sectors`, `most`, `fewest`; the counts are not corrected),
+  `groups_left_out`.
 
 ### 4.10 `wind speed` (new)
 
@@ -308,15 +325,19 @@ An option that belongs to one `index` has no catalog default: its description sa
 - **Result `meteorolog-wind-speed/1`:** per table the count, missing, mean, standard
   deviation, minimum, maximum and its time, the percentiles, the share at or above each
   threshold, the mean power density ½ρ·mean(v³), the Weibull fit (shape k, scale c, its
-  mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k)), and with a gust series the
-  largest gust with its time and the mean gust factor.
+  mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k), the speeds fitted `count` and
+  the zeros left out `zero_count`), and with a gust series the largest gust with its
+  time, the mean gust factor, its pairs and the pairs left out (`gust_below_mean`).
 - **Rules:** the Weibull fit is by maximum likelihood of the positive speeds (Seguro
   and Lambert, 2000, eqs. 4–5; the Global Wind Atlas report, eqs. 5.9–5.10), solved
   iteratively for k; the gust factor is the mean of gust / mean speed over the pairs
   whose mean speed is above `gust_factor_min_speed_ms` (WMO-No. 8 (2024), Vol. I,
-  Chapter 5, Annex).
+  Chapter 5, Annex); a pair whose gust is below its mean speed is impossible and left
+  out ([ADR-002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)).
 - **Notices:** `weibull_not_fitted` (a table without two different speeds above zero;
-  details `by`, `tables`), `groups_left_out`.
+  details `by`, `tables`), `gust_below_mean` (pairs left out; `by`, `tables`, `count`),
+  `gust_period_unknown` (a gust factor from a series with a step above 10 minutes, whose
+  gusts and means may be of different periods; `step_minutes`), `groups_left_out`.
 
 ### 4.11 `wind direction` (new)
 
@@ -326,10 +347,11 @@ An option that belongs to one `index` has no catalog default: its description sa
   resultant (direction, speed, the mean speed and the steadiness, resultant speed /
   mean speed; Berkovic, 2018) and the unit-vector mean direction with its mean
   resultant length.
-- **Rules:** the resultant vector is Statystyk's `statystyk.directions.mean_vector`,
+- **Rules:** the resultant vector is Statystyk's `statystyk.mean_vector`,
   its Tier A formula `resultant_vector` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)); directions are where the wind blows
   from, and so are the resultant's.
-- **Notices:** `groups_left_out`.
+- **Notices:** `directions_in_tens` (as for `wind rose`: the prevailing sector),
+  `groups_left_out`.
 
 ### 4.12 The framework's commands
 
@@ -384,7 +406,7 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
   property tests on each spec (CMP-6.5, CMP-6.9); frozen oracles (the SPI of
   `climate-indices` at Warszawa-Okęcie 1991–2020) are in `tests/oracles/`.
-- **Computation versions.** `computation_version` per command (C1), 1 for each in this
+- **Computation versions.** `computation_version` per command (C1), 1 for each in the first
   release (a moved command keeps its version). It is raised whenever the result or
   error for the same input and options can change: a formula, a default, input
   handling, a dependency's numerics (Statystyk's rose and resultant vector among
@@ -404,10 +426,13 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
 From the command-line option, `METEOROLOG_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
 (`[meteorolog]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory),
 then the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`,
-`state_dir` (the REST server's logs in `<state_dir>/meteorolog/logs`), `request_limit`
-(300), `request_window` (60). Credentials from the environment only: the REST server's
-key `METEOROLOG_API_KEY` or the file in `METEOROLOG_API_KEY_FILE`. `config show` lists
-each with its source; `.env.example` describes them.
+`state_dir` (the REST server's logs in `<state_dir>/meteorolog/logs`), and those of the
+REST server: `port` (8072; only `METEOROLOG_PORT` or `[meteorolog]`), `hosts` (none),
+`request_limit` (300), `request_window` (60), `job_limit` (2). Credentials from key
+files only (DEV-13.1): the server's run key, `keys/meteorolog-api.key` or the file
+`METEOROLOG_API_KEY_FILE` names, and the keys of its clients,
+`keys/meteorolog-front.key` or the file `METEOROLOG_FRONT_KEY_FILE` names. `config show`
+lists each with its source; `.env.example` describes them.
 
 ## 9. Non-functional requirements
 
@@ -425,7 +450,8 @@ each with its source; `.env.example` describes them.
 ## 10. Versions
 
 `0.1.0` is the first release, tagged on 2026-12-08; `0.1.1` (2026-12-08) only
-re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
+re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`; `0.3.0` (2026-12-24) refuses a
+provider's code of a gap. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y.
