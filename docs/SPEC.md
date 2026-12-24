@@ -1,14 +1,14 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
+**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-24): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.6.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.3.0` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.4.0` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
@@ -450,7 +450,8 @@ lists each with its source; `.env.example` describes them.
 ## 10. Versions
 
 `0.1.0` is the first release, tagged on 2026-12-08; `0.1.1` (2026-12-08) only
-re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
+re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`; `0.3.0` (2026-12-24) refuses a
+provider's code of a gap. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y.
