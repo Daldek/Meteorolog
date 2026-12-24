@@ -4,7 +4,7 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-24
 
 ### Added
 
@@ -28,7 +28,7 @@ All notable changes to Meteorolog. The format follows
   `~/.config/nogat/keys/meteorolog-api.key`, mode `0600`, or to the file
   `METEOROLOG_API_KEY_FILE` names, and unset `METEOROLOG_API_KEY`, which now stops the
   server and `config show`; a blank `METEOROLOG_API_KEY_FILE` stops them too.
-- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
   change: it answers `403` for a host that is not `localhost`, a loopback address,
   `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
   `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
@@ -37,7 +37,7 @@ All notable changes to Meteorolog. The format follows
 - The install commands of the README, USAGE and the agent guides name the
   release that runs (they named `v0.1.1`); the contract suite compares them with it.
 - Meteorolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs
-  the release of Szkarpawa after 0.6.0 and Statystyk 0.3.0. A page of `commands schema`
+  Szkarpawa 0.7.0 and Statystyk 0.4.0. A page of `commands schema`
   ends before 20,000 characters.
 - The descriptions of `climate spells` and `wind speed` are within the 600 characters an
   MCP tool has.
@@ -66,6 +66,7 @@ All notable changes to Meteorolog. The format follows
 - The texts name R95p and its share as what they are: `sums_mm` is the ETCCDI's R95pTOT
   in mm, `shares_percent` is ClimPACT's index. USAGE says that the SPI is held within
   ±3.09.
+- Szkarpawa is pinned at its release tag `v0.7.0` and Statystyk at `v0.4.0` (Nogat REL-5.3).
 
 ### Fixed
 
