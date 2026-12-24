@@ -6,6 +6,27 @@ All notable changes to Meteorolog. The format follows
 
 ## [Unreleased]
 
+### The data model: the new names are written (Nogat DAT-4.1, AGI-4.1)
+
+Fields of the results of `climate temperature` and of the three `wind` commands end in
+their units. The numbers are the same; the `computation_version` of these four commands
+rises by one, so a consumer that keeps results by it computes them once more.
+
+| Before | Now |
+|---|---|
+| `…_c`: `tmax_c`, `normal_c`, `frost_tmin_c` … | `…_degc` |
+| `…_ms`: `mean_ms`, `calm_ms`, `scale_c_ms` … | `…_m_per_s` |
+| `air_density_kgm3` | `air_density_kg_per_m3` |
+| `power_density_wm2` | `power_density_w_per_m2` |
+
+- The options replaced by the convention of the command line are gone, with
+  `first_year`, `last_year`, `reference_first_year` and `reference_last_year`: use the
+  names of the table below.
+- The functions of `meteorolog.temperature`, `.wind` and `.weibull` take the same names
+  (`tmax_degc`, `speeds_m_per_s`).
+- The envelope has `provenance.inputs`: the SHA-256 of the input file and what is known of
+  it (DAT-7.1).
+
 ### The data model: both names are read (Nogat DAT)
 
 - A series `hydrolog-series/1` may name its `provider`, `station_code` (or `station`),

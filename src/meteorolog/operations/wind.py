@@ -360,14 +360,14 @@ _GUST_PERIOD_MINUTES: Final = 10.0
 """A series with a step up to it holds gusts and mean speeds of its own steps."""
 
 
-def _in_tens(wind: _Wind, by: str, sectors: int, calm_ms: float) -> list[Notice]:
+def _in_tens(wind: _Wind, by: str, sectors: int, calm_m_per_s: float) -> list[Notice]:
     """Return the notice of directions given in tens of degrees, if a table has them."""
     found = stats.tens_of_degrees(
         wind.times,
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
-        calm_ms=calm_ms,
+        calm_m_per_s=calm_m_per_s,
         by=by,
     )
     if found is None:
@@ -442,7 +442,7 @@ def _drawing(result: stats.WindRose) -> str:
     ]
     return rose_svg(
         panels,
-        class_bounds_ms=result.class_bounds_ms,
+        class_bounds_m_per_s=result.class_bounds_m_per_s,
         title="Wind rose",
         subtitle=f"{first} to {last} UTC, {result.sectors} sectors",
         footer=(*lines.lines, *lines.terms_notice),
@@ -591,8 +591,8 @@ def wind_rose(
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
-        class_bounds_ms=bounds,
-        calm_ms=calm_m_per_s,
+        class_bounds_m_per_s=bounds,
+        calm_m_per_s=calm_m_per_s,
         by=by,
     )
     notices = [
@@ -688,9 +688,9 @@ def wind_speed(
         wind.values[_SPEED.inline],
         wind.values.get(_GUST.inline),
         percentiles=percentiles,
-        thresholds_ms=thresholds_m_per_s,
-        air_density_kgm3=air_density_kg_per_m3,
-        gust_factor_min_speed_ms=gust_factor_min_speed_m_per_s,
+        thresholds_m_per_s=thresholds_m_per_s,
+        air_density_kg_per_m3=air_density_kg_per_m3,
+        gust_factor_min_speed_m_per_s=gust_factor_min_speed_m_per_s,
         by=by,
     )
     notices = _left_out(by, result.tables_left_out)
@@ -778,7 +778,7 @@ def wind_direction(
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
-        calm_ms=calm_m_per_s,
+        calm_m_per_s=calm_m_per_s,
         by=by,
     )
     return OperationOutput(

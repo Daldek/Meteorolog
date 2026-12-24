@@ -44,7 +44,6 @@ _TIMES = Option(
 _SPEED_MS = Option(
     name="speed_m_per_s",
     type="number_list",
-    deprecated_names=("speed_ms",),
     description_pl="Średnia prędkość wiatru każdej obserwacji [m/s] w treści.",
     description="Inline mean wind speed of each observation [m/s].",
     minimum=0,
@@ -68,7 +67,6 @@ _DIRECTION_DEG = Option(
 _GUST_MS = Option(
     name="gust_m_per_s",
     type="number_list",
-    deprecated_names=("gust_ms",),
     description_pl="Największy poryw każdej obserwacji [m/s] w treści.",
     description="Inline largest gust of each observation [m/s].",
     minimum=0,
@@ -177,7 +175,6 @@ _SECTORS = Option(
 _CALM_MS = Option(
     name="calm_m_per_s",
     type="number",
-    deprecated_names=("calm_ms",),
     description_pl=(
         "Cisza: prędkość poniżej tej wartości [m/s], liczona osobno bez względu na "
         "kierunek."
@@ -210,7 +207,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind rose",
         operation_id="meteorolog_wind_rose",
-        computation_version=3,
+        computation_version=4,
         summary_pl=(
             "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach "
             "prędkości; rysunek SVG"
@@ -250,7 +247,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "by": "period",
                 "sectors": 16,
-                "class_bounds_ms": [0.5, 1.6, 3.4],
+                "class_bounds_m_per_s": [0.5, 1.6, 3.4],
                 "tables": [
                     {
                         "total": 4353,
@@ -287,7 +284,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="class_bounds_m_per_s",
                 type="number_list",
-                deprecated_names=("class_bounds_ms",),
                 description_pl=(
                     "Dolne granice klas prędkości [m/s], rosnące, ostatnia klasa "
                     "otwarta; domyślnie skala Beauforta WMO-No. 8 (2024), tom I, "
@@ -344,7 +340,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind speed",
         operation_id="meteorolog_wind_speed",
-        computation_version=3,
+        computation_version=4,
         summary_pl=(
             "Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład "
             "Weibulla, porywy"
@@ -394,26 +390,26 @@ COMMANDS: tuple[Command, ...] = (
                     {
                         "count": 4356,
                         "missing": 12,
-                        "mean_ms": 4.72291,
-                        "max_ms": 15.1,
+                        "mean_m_per_s": 4.72291,
+                        "max_m_per_s": 15.1,
                         "max_time": "2024-04-15T20:00:00Z",
-                        "power_density_wm2": 130.7205,
-                        "weibull": {"shape_k": 1.970804, "scale_c_ms": 5.527750},
+                        "power_density_w_per_m2": 130.7205,
+                        "weibull": {"shape_k": 1.970804, "scale_c_m_per_s": 5.527750},
                     }
                 ],
             },
             {
                 "by": "month",
-                "thresholds_ms": [3.0, 5.0, 10.0],
-                "tables": [{"month": 1, "count": 732, "mean_ms": 4.118033}],
+                "thresholds_m_per_s": [3.0, 5.0, 10.0],
+                "tables": [{"month": 1, "count": 732, "mean_m_per_s": 4.118033}],
             },
             {
                 "by": "period",
-                "gust_factor_min_speed_ms": 4.0,
+                "gust_factor_min_speed_m_per_s": 4.0,
                 "tables": [
                     {
                         "count": 288,
-                        "gust_max_ms": 13.9,
+                        "gust_max_m_per_s": 13.9,
                         "gust_factor": 1.373903,
                         "gust_factor_pairs": 199,
                     }
@@ -424,8 +420,8 @@ COMMANDS: tuple[Command, ...] = (
                 "tables": [
                     {
                         "count": 6,
-                        "mean_ms": 4.533333,
-                        "gust_max_ms": 11.4,
+                        "mean_m_per_s": 4.533333,
+                        "gust_max_m_per_s": 11.4,
                         "gust_factor_pairs": 4,
                     }
                 ],
@@ -459,7 +455,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="thresholds_m_per_s",
                 type="number_list",
-                deprecated_names=("thresholds_ms",),
                 description_pl=(
                     "Progi prędkości [m/s], dodatnie: udział prędkości co najmniej "
                     "każdego; domyślnie 5, 10, 15, 20."
@@ -474,7 +469,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="air_density_kg_per_m3",
                 type="number",
-                deprecated_names=("air_density_kgm3",),
                 description_pl=(
                     "Gęstość powietrza gęstości mocy [kg/m³]; domyślnie 1,225 "
                     "(atmosfera standardowa, Europejski atlas wiatru)."
@@ -490,7 +484,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="gust_factor_min_speed_m_per_s",
                 type="number",
-                deprecated_names=("gust_factor_min_speed_ms",),
                 description_pl=(
                     "Współczynnik porywistości bierze pary ze średnią prędkością "
                     "powyżej tej [m/s]; domyślnie 4 (silny wiatr, WMO-No. 8). Para z "
@@ -527,7 +520,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind direction",
         operation_id="meteorolog_wind_direction",
-        computation_version=3,
+        computation_version=4,
         summary_pl=(
             "Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr "
             "wypadkowy, stałość"
@@ -565,7 +558,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "by": "period",
                 "sectors": 16,
-                "calm_ms": 0.5,
+                "calm_m_per_s": 0.5,
                 "tables": [
                     {
                         "count": 4107,

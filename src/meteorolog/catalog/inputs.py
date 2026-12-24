@@ -93,7 +93,9 @@ from szkarpawa import (
     NotFoundError,
     UnknownField,
     cite,
+    describe_input,
     notify,
+    read_field,
     unknown_fields,
 )
 
@@ -124,7 +126,7 @@ _TIME = re.compile(
     r"(?:Z|[+-]\d{2}:?\d{2})?",
     re.IGNORECASE,
 )
-_UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
+_UNIT_SUFFIX = re.compile(r"\s*\[([^\]]*)\]\s*$")
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
@@ -286,6 +288,21 @@ class Table:
     def n_rows(self) -> int:
         """int: number of data rows."""
         return len(next(iter(self.data.values()), []))
+
+    def describe(self, column: str) -> None:
+        """Say that the running command computes from one variable (DAT-4.2, DAT-7.1).
+
+        Parameters
+        ----------
+        column : str
+            The name of its column in the file, ``P`` or ``P [mm]``.
+        """
+        unit = _UNIT_SUFFIX.search(column)
+        describe_input(
+            self.source,
+            variable=_UNIT_SUFFIX.sub("", column),
+            unit=None if unit is None else unit.group(1),
+        )
 
     def resolve_column(self, name: str, *, option: str | None = None) -> str:
         """Find a column by name.
@@ -576,6 +593,27 @@ def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
     return payload
 
 
+def _origin(document: Mapping[str, Any], payload: object) -> dict[str, str]:
+    """Return what a series and its hand-off say of its origin (DAT-7.1).
+
+    The series itself comes first, then the hand-off's ``provenance``.
+    """
+    provenance = document.get("provenance")
+    said = provenance.get("series") if isinstance(provenance, Mapping) else None
+    known: dict[str, str] = {}
+    for source in (payload, said):
+        if not isinstance(source, Mapping):
+            continue
+        for name in ("provider", "station_code", "dataset", "variable", "unit"):
+            value = read_field(source, name)
+            if isinstance(value, str):
+                known.setdefault(name, value)
+        version = source.get("series_version")
+        if isinstance(version, str):
+            known.setdefault("version", version)
+    return known
+
+
 def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str:
     """Return a text field of a series document, refusing anything else."""
     value = payload[name]
@@ -717,6 +755,7 @@ def _table_from_json(path: Path, document: Any) -> Table:
         attribution = lines_of_document(document)
         payload = _series_payload(document, source)
         if payload is not None:
+            describe_input(path, **_origin(document, payload))
             return _table_from_series(
                 path, payload, attribution, handed_off=payload is not document
             )

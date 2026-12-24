@@ -83,10 +83,10 @@ def test_limits_and_oracles(spec: FormulaSpec, function):
 @given(inputs=strategies(DEGREE_DAYS))
 @example(  # 1 °C added to 3e-165 °C rounds to 1 °C, onto a threshold of 0 °C + 1
     inputs={
-        "tmean_c": np.array([3.15871518e-165]),
-        "growing_base_c": 0.0,
-        "heating_base_c": 18.0,
-        "heating_limit_c": 0.0,
+        "tmean_degc": np.array([3.15871518e-165]),
+        "growing_base_degc": 0.0,
+        "heating_base_degc": 18.0,
+        "heating_limit_degc": 0.0,
     }
 )
 def test_degree_days_properties(inputs):
@@ -101,9 +101,9 @@ def _same_days(inputs: dict[str, object]) -> dict[str, object]:
     Hand-written for what the generator cannot express: drawn independently, the
     lengths differ in most draws, which the precondition the_same_days refuses.
     """
-    tmax, tmin = np.asarray(inputs["tmax_c"]), np.asarray(inputs["tmin_c"])
+    tmax, tmin = np.asarray(inputs["tmax_degc"]), np.asarray(inputs["tmin_degc"])
     days = min(tmax.size, tmin.size)
-    return {**inputs, "tmax_c": tmax[:days], "tmin_c": tmin[:days]}
+    return {**inputs, "tmax_degc": tmax[:days], "tmin_degc": tmin[:days]}
 
 
 @given(inputs=strategies(THRESHOLD_DAYS).map(_same_days))
@@ -120,9 +120,9 @@ def test_a_heating_threshold_above_the_reference_temperature_is_refused():
     with pytest.raises(InvalidParameterError) as caught:
         degree_days(
             days,
-            tmean_c=np.full(days.size, 19.0),
-            heating_base_c=18.0,
-            heating_limit_c=20.0,
+            tmean_degc=np.full(days.size, 19.0),
+            heating_base_degc=18.0,
+            heating_limit_degc=20.0,
         )
 
     assert caught.value.details["reason"] == "precondition_failed"
@@ -135,7 +135,7 @@ def test_the_series_records_the_version_of_its_formula():
         {
             "index": "degree_days",
             "dates": [str(day) for day in DATES[:366]],
-            "tmean_c": TMEAN[:366].tolist(),
+            "tmean_degc": TMEAN[:366].tolist(),
         },
     ).to_dict()
 
@@ -148,8 +148,8 @@ def test_the_days_record_the_version_of_their_formula():
         {
             "index": "days",
             "dates": [str(day) for day in DATES[:366]],
-            "tmax_c": TMAX[:366].tolist(),
-            "tmin_c": TMIN[:366].tolist(),
+            "tmax_degc": TMAX[:366].tolist(),
+            "tmin_degc": TMIN[:366].tolist(),
         },
     ).to_dict()
 

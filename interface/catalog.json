@@ -1364,7 +1364,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "One `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal of a reference period and anomaly, extremes), `days` (frost days FD, freeze-thaw Tmin < 0 < Tmax, ice, summer, hot days, tropical nights), `degree_days` (growing above 5 °C; heating 18 − Tmean when Tmean ≤ 15 °C, Eurostat; whole year), `range` (mean daily range). Missing days by WMO-No. 1203.",
       "effects": {
         "destructive": false,
@@ -1386,8 +1386,8 @@
           "result": {
             "index": "means",
             "period": {
-              "max_c": 34.0,
               "max_date": "2021-07-16",
+              "max_degc": 34.0,
               "normal_years": 4
             }
           }
@@ -1425,7 +1425,7 @@
           "result": {
             "index": "means",
             "period": {
-              "normal_c": 8.2895,
+              "normal_degc": 8.2895,
               "normal_years": 3
             },
             "reference_period_years": 3
@@ -2367,7 +2367,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Per table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
       "effects": {
         "destructive": false,
@@ -2388,7 +2388,7 @@
           "call": "meteorolog wind direction --input-file tests/fixtures/wind_hourly.csv",
           "result": {
             "by": "period",
-            "calm_ms": 0.5,
+            "calm_m_per_s": 0.5,
             "sectors": 16,
             "tables": [
               {
@@ -2692,7 +2692,7 @@
     },
     {
       "check": "wind rose",
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.",
       "effects": {
         "destructive": true,
@@ -2715,7 +2715,7 @@
           "call": "meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
           "result": {
             "by": "period",
-            "class_bounds_ms": [
+            "class_bounds_m_per_s": [
               0.5,
               1.6,
               3.4
@@ -3119,7 +3119,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_m_per_s`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
       "effects": {
         "destructive": false,
@@ -3152,13 +3152,13 @@
             "tables": [
               {
                 "count": 4356,
-                "max_ms": 15.1,
+                "max_m_per_s": 15.1,
                 "max_time": "2024-04-15T20:00:00Z",
-                "mean_ms": 4.72291,
+                "mean_m_per_s": 4.72291,
                 "missing": 12,
-                "power_density_wm2": 130.7205,
+                "power_density_w_per_m2": 130.7205,
                 "weibull": {
-                  "scale_c_ms": 5.52775,
+                  "scale_c_m_per_s": 5.52775,
                   "shape_k": 1.970804
                 }
               }
@@ -3172,11 +3172,11 @@
             "tables": [
               {
                 "count": 732,
-                "mean_ms": 4.118033,
+                "mean_m_per_s": 4.118033,
                 "month": 1
               }
             ],
-            "thresholds_ms": [
+            "thresholds_m_per_s": [
               3.0,
               5.0,
               10.0
@@ -3187,13 +3187,13 @@
           "call": "meteorolog wind speed --input-file tests/fixtures/wind_10min.csv",
           "result": {
             "by": "period",
-            "gust_factor_min_speed_ms": 4.0,
+            "gust_factor_min_speed_m_per_s": 4.0,
             "tables": [
               {
                 "count": 288,
                 "gust_factor": 1.373903,
                 "gust_factor_pairs": 199,
-                "gust_max_ms": 13.9
+                "gust_max_m_per_s": 13.9
               }
             ]
           }
@@ -3206,8 +3206,8 @@
               {
                 "count": 6,
                 "gust_factor_pairs": 4,
-                "gust_max_ms": 11.4,
-                "mean_ms": 4.533333
+                "gust_max_m_per_s": 11.4,
+                "mean_m_per_s": 4.533333
               }
             ]
           }

@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from importlib import resources
 
 import numpy as np
 import pytest
-from jsonschema import Draft202012Validator
 
 from meteorolog._climate import year_of, year_start
 from meteorolog.tool import TOOL
@@ -110,26 +108,6 @@ class TestTimesWithoutAZone:
 
     def test_a_date_of_a_daily_series_has_no_zone_to_miss(self, tmp_path):
         assert "assumed_utc" not in _codes(_precipitation(tmp_path, SERIES))
-
-
-RENAMED = {
-    "calm_ms": "calm_m_per_s",
-    "class_bounds_ms": "class_bounds_m_per_s",
-}
-
-
-def test_the_schema_of_the_rose_takes_both_forms():
-    name = "meteorolog-wind-rose-1.schema.json"
-    text = (resources.files("meteorolog") / "schemas" / name).read_text("utf-8")
-    validator = Draft202012Validator(json.loads(text))
-    written = TOOL.run_command("wind rose", WIND).to_dict()["result"]
-
-    assert set(RENAMED) <= set(written)
-    validator.validate(written)
-    present = {RENAMED.get(name, name): value for name, value in written.items()}
-    validator.validate(present)
-    del present["calm_m_per_s"]
-    assert not validator.is_valid(present)
 
 
 def test_the_hydrological_year_is_statystyks():

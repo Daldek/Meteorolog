@@ -21,8 +21,8 @@ scalings = []
 symmetries = []
 
 [properties.monotonic]
-tmin_c = -1
-frost_tmin_c = 1
+tmin_degc = -1
+frost_tmin_degc = 1
 
 [[properties.limits]]
 name = "counting_oracle"
@@ -54,7 +54,7 @@ locator = "product PRZYMROZKI, „Liczba dni przymrozkowych (TMAX>0 & TMIN<0)”
 url = "https://klimat.imgw.pl"
 
 [[variables]]
-name = "tmax_c"
+name = "tmax_degc"
 symbol = "T_x"
 unit = "°C"
 kind = "real_array"
@@ -82,7 +82,7 @@ access = "open"
 locator = "the daily maximum temperature: -16.7 to 37.0 °C"
 
 [[variables]]
-name = "tmin_c"
+name = "tmin_degc"
 symbol = "T_n"
 unit = "°C"
 kind = "real_array"
@@ -110,7 +110,7 @@ access = "open"
 locator = "the daily minimum temperature: -27.1 to 22.8 °C"
 
 [[variables]]
-name = "frost_tmin_c"
+name = "frost_tmin_degc"
 symbol = "T_f"
 unit = "°C"
 kind = "real"
@@ -136,7 +136,7 @@ locator = "FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 2
 url = "https://etccdi.pacificclimate.org/list_27_indices.shtml"
 
 [[variables]]
-name = "ice_tmax_c"
+name = "ice_tmax_degc"
 symbol = "T_i"
 unit = "°C"
 kind = "real"
@@ -162,7 +162,7 @@ locator = "FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 2
 url = "https://etccdi.pacificclimate.org/list_27_indices.shtml"
 
 [[variables]]
-name = "summer_tmax_c"
+name = "summer_tmax_degc"
 symbol = "T_s"
 unit = "°C"
 kind = "real"
@@ -188,7 +188,7 @@ locator = "FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 2
 url = "https://etccdi.pacificclimate.org/list_27_indices.shtml"
 
 [[variables]]
-name = "hot_tmax_c"
+name = "hot_tmax_degc"
 symbol = "T_h"
 unit = "°C"
 kind = "real"
@@ -213,7 +213,7 @@ access = "open"
 locator = "p. 14, after the Słownik meteorologiczny (2003): a hot day („upalny”) has tmax > 30 °C, a freeze-thaw day („przymrozkowy”) tmin < 0 °C and tmax > 0 °C"
 
 [[variables]]
-name = "tropical_tmin_c"
+name = "tropical_tmin_degc"
 symbol = "T_t"
 unit = "°C"
 kind = "real"
@@ -241,7 +241,7 @@ url = "https://etccdi.pacificclimate.org/list_27_indices.shtml"
 [[constraints]]
 name = "the_same_days"
 class = "precondition"
-text = "tmax_c and tmin_c hold the same days, one value of each a day"
+text = "tmax_degc and tmin_degc hold the same days, one value of each a day"
 
 [constraints.source]
 citation = "ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices"
@@ -255,7 +255,7 @@ unit = "-"
 kind = "real_array"
 description = "1 on a frost day."
 gaps_allowed = true
-gaps_from = "tmin_c"
+gaps_from = "tmin_degc"
 
 [outputs.physical]
 low = 0.0
@@ -282,7 +282,7 @@ unit = "-"
 kind = "real_array"
 description = "1 on an ice day."
 gaps_allowed = true
-gaps_from = "tmax_c"
+gaps_from = "tmax_degc"
 
 [outputs.physical]
 low = 0.0
@@ -296,7 +296,7 @@ unit = "-"
 kind = "real_array"
 description = "1 on a summer day."
 gaps_allowed = true
-gaps_from = "tmax_c"
+gaps_from = "tmax_degc"
 
 [outputs.physical]
 low = 0.0
@@ -310,7 +310,7 @@ unit = "-"
 kind = "real_array"
 description = "1 on a hot day."
 gaps_allowed = true
-gaps_from = "tmax_c"
+gaps_from = "tmax_degc"
 
 [outputs.physical]
 low = 0.0
@@ -324,7 +324,7 @@ unit = "-"
 kind = "real_array"
 description = "1 on a tropical night."
 gaps_allowed = true
-gaps_from = "tmin_c"
+gaps_from = "tmin_degc"
 
 [outputs.physical]
 low = 0.0
@@ -340,7 +340,7 @@ test = "reference cases etccdi-*-boundary: each threshold and 0.1 °C beyond it"
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases tmax_c-nan_element and tmin_c-nan_element: a missing temperature leaves only its own flags missing"
+test = "type cases tmax_degc-nan_element and tmin_degc-nan_element: a missing temperature leaves only its own flags missing"
 
 [[oracles]]
 kind = "algorithm"
