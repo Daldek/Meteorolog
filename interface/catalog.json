@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "k = P/(0.1 Σt) of each month April–September (Σt the monthly mean temperature times its days; Skowera and Puła, 2004) and of the season: the days of April–September with Tmean > 10 °C of each year (Miś, 2026, eq. 4), with the nine classes of Skowera and Puła. Needs daily P [mm] and Tmean [°C].",
       "effects": {
         "destructive": false,
@@ -98,13 +98,13 @@
           "unit": "°C"
         },
         {
-          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
           "examples": [
             "tests/fixtures/meteo_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku danych (99.9, -999) jest odrzucany (`gap_code`)."
             }
           },
           "name": "input_file",
@@ -210,7 +210,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "One `index` per call: `sums` (months, half-years, seasons, years, the normals and % of them), `maxima` (largest 1- and n-day sums with dates), `days` (days with P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95p, R99p), `seasonality` (regime, PCI, SI). Normals and percentiles of a reference period. Missing days by WMO-No. 1203; ETCCDI indices.",
       "effects": {
         "destructive": false,
@@ -413,13 +413,13 @@
           "unit": "mm"
         },
         {
-          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
           "examples": [
             "tests/fixtures/meteo_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku danych (99.9, -999) jest odrzucany (`gap_code`)."
             }
           },
           "name": "input_file",
@@ -643,7 +643,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Each winter is a season August–July named after the hydrological year it ends in: days with snow cover ≥ 1 cm (scaled per month by WMO-No. 1203), the largest depth with its day, the first and the last day with cover and the sum of fresh snow. A winter needs enough days in October–May; `short_months` names the months without.",
       "effects": {
         "destructive": false,
@@ -761,13 +761,13 @@
           "unit": "cm"
         },
         {
-          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
           "examples": [
             "tests/fixtures/meteo_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku danych (99.9, -999) jest odrzucany (`gap_code`)."
             }
           },
           "name": "input_file",
@@ -862,7 +862,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs of days with P below `threshold_mm` (`dry`) or at least it (`wet`; CDD and CWD of the ETCCDI for 1 mm) by Statystyk's run logic (`series threshold-events`): each spell, per year the longest and the spells of at least 10, 15 and 20 days, and the duration distribution. A day without a value ends a spell (open).",
       "effects": {
         "destructive": false,
@@ -1023,13 +1023,13 @@
           "unit": "mm"
         },
         {
-          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
           "examples": [
             "tests/fixtures/meteo_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku danych (99.9, -999) jest odrzucany (`gap_code`)."
             }
           },
           "name": "input_file",
@@ -1152,7 +1152,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "The SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.",
       "effects": {
         "destructive": false,
@@ -1295,13 +1295,13 @@
           "unit": "mm"
         },
         {
-          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
           "examples": [
             "tests/fixtures/meteo_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku danych (99.9, -999) jest odrzucany (`gap_code`)."
             }
           },
           "name": "input_file",
@@ -1456,7 +1456,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "One `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal of a reference period and anomaly, extremes), `days` (frost days FD, freeze-thaw Tmin < 0 < Tmax, ice, summer, hot days, tropical nights), `degree_days` (growing above 5 °C; heating 18 − Tmean when Tmean ≤ 15 °C, Eurostat; whole year), `range` (mean daily range). Missing days by WMO-No. 1203.",
       "effects": {
         "destructive": false,
@@ -1641,13 +1641,13 @@
           "unit": "°C"
         },
         {
-          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`).",
+          "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
           "examples": [
             "tests/fixtures/meteo_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`)."
+              "description": "Plik CSV albo JSON z szeregiem dobowym stacji, np. eksport Obserwatora (`obserwator series export`): kolumny `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy `hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny `date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku danych (99.9, -999) jest odrzucany (`gap_code`)."
             }
           },
           "name": "input_file",

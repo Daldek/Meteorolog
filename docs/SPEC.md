@@ -103,8 +103,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` and the three `wind` commands have `computation_version` 2, the
-others 1; every command has a route
+`climate precipitation` has `computation_version` 3, the other commands 2; every command
+has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -131,6 +131,11 @@ An option that belongs to one `index` has no catalog default: its description sa
   `climate hydrothermal` calendar years; `first_year` and `last_year` in years of that
   kind, by default the first and last with a value. A period keeps the days of its
   years only (ADR-0032).
+- **Codes of a gap:** a series that holds a provider's code (99.9, 999, -999, 9999.9) is
+  `validation_error` `gap_code` with the code, its count and first day. A number the
+  variable can have (a day of 99.9 mm) is a code only when the series says so: it repeats
+  more often than the values near it, or is 999 and stands alone
+  ([ADR-003](decisions/003-a-providers-code-of-a-gap.md)).
 - **Missing days** (WMO-No. 1203, section 4.4): a monthly mean or count needs fewer
   than 11 missing days and fewer than 5 in a row, and a count is scaled to the days of
   the month; a monthly sum needs every day (an accumulated total stands for the missing

@@ -9,7 +9,9 @@ work with:
   :meth:`Table.times` read a column as numbers, ISO dates or UTC instants;
 * :func:`parse_dates` -- a list of inline ISO dates, not necessarily increasing;
 * :func:`parse_times` -- a list of inline ISO 8601 instants (the ``time`` of a
-  sub-daily series), not necessarily increasing.
+  sub-daily series), not necessarily increasing;
+* :func:`refuse_gap_codes` -- the check of a daily series for a provider's code of a
+  gap (99.9, -999), which is a number and no value.
 
 Files
 -----
@@ -91,6 +93,7 @@ from meteorolog._attribution import (
 )
 
 __all__ = [
+    "GAP_CODES",
     "HANDOFF_SCHEMA",
     "SERIES_SCHEMA",
     "SeriesColumns",
@@ -98,6 +101,7 @@ __all__ = [
     "parse_dates",
     "parse_times",
     "read_table",
+    "refuse_gap_codes",
 ]
 
 _NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
@@ -750,6 +754,131 @@ def read_table(path: str | os.PathLike[str]) -> Table:
         table = _table_from_csv(resolved, text)
     cite(table.attribution)
     return table
+
+
+# --- codes of a gap -------------------------------------------------------------------
+
+GAP_CODES: Final[tuple[float, ...]] = tuple(
+    float("9" * digits + ("." + "9" * decimals if decimals else ""))
+    for digits in range(2, 6)
+    for decimals in range(4)
+)
+"""The numbers providers write where they have no value: two to five nines, with up to
+three more behind the point (99.9, 999, 9999.9, 99999.999), and the same below zero
+(-999). NOAA's Global Surface Summary of the Day says so of its files: "All 9's in a
+field (e.g., 99.99 for PRCP) indicates no report or insufficient data"
+(https://www.ncei.noaa.gov/data/global-summary-of-the-day/doc/readme.txt). A value is a
+code only when it equals the number, never when it is near it."""
+
+_REPEATS: Final = 3
+"""The times a code occurs before its frequency tells it from a value."""
+_ALONE: Final = 999.0
+"""From this code on one occurrence is enough when no other value is half as large: a
+day of 999 mm, or a depth of 999 cm, does not come alone in a record of small ones."""
+
+
+def _mostly_beside(code: NDArray[np.bool_], large: NDArray[np.bool_]) -> bool:
+    """Tell whether half the runs of a code or more follow or precede a large value.
+
+    A snow cover of 99 cm that lasts comes from 90 and goes to 95; a gap does not.
+    """
+    edges = np.diff(code.astype(np.int8), prepend=0, append=0)
+    around = np.concatenate(([False], large, [False]))
+    beside = around[np.flatnonzero(edges > 0)] | around[np.flatnonzero(edges < 0) + 1]
+    return 2 * int(np.count_nonzero(beside)) >= beside.size
+
+
+def refuse_gap_codes(
+    values: NDArray[np.float64],
+    *,
+    variable: str,
+    limits: tuple[float, float],
+    option: str,
+    dates: NDArray[np.datetime64],
+    path: Path | None = None,
+    column: str | None = None,
+) -> None:
+    """Refuse a series that holds a provider's code of a gap (:data:`GAP_CODES`).
+
+    A gap of a series is an empty cell or an absent date, which every command knows how
+    to treat; a code is a number, which would be computed with. Two questions decide
+    (ADR-003):
+
+    * Can the variable have the value? A code outside ``limits``, the extremes ever
+      measured, is refused.
+    * Does the series hold values like it? A code inside them (a day of 99.9 mm, a snow
+      cover of 99 cm) is refused when it occurs three times or more and more often than
+      the other values within a tenth of it together; from 999 on also when it occurs
+      once and no other value is half as large. It is kept when half its runs or more
+      stand beside a value at least half as large, the missing days between left aside.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        The values, ``NaN`` where missing.
+    variable : str
+        The variable, for the error (``"Tmax"``).
+    limits : tuple of float
+        The lowest and the highest value the variable can have.
+    option : str
+        The option that gave the values, for the error.
+    dates : numpy.ndarray
+        The day of each value.
+    path : pathlib.Path, optional
+        The file the values come from, with their ``column``.
+    column : str, optional
+        The column of ``path``.
+
+    Raises
+    ------
+    InvalidParameterError
+        ``details.reason`` ``gap_code`` with ``variable``, ``value`` (the code),
+        ``count``, ``first_row`` (from 1) and ``first_date``.
+
+    Examples
+    --------
+    >>> days = np.arange("2024-07-01", "2024-07-05", dtype="datetime64[D]")
+    >>> rain = {"variable": "P", "limits": (0.0, 1825.0), "option": "precipitation_mm"}
+    >>> refuse_gap_codes(np.array([0.0, 99.9, 12.0, 0.0]), dates=days, **rain)
+    >>> try:
+    ...     refuse_gap_codes(np.array([99.9, 99.9, 12.0, 99.9]), dates=days, **rain)
+    ... except InvalidParameterError as error:
+    ...     print(error.details["reason"], error.details["value"])
+    gap_code 99.9
+    """
+    coded = np.isin(np.abs(values), GAP_CODES)
+    if not coded.any():
+        return
+    low, high = limits
+    known = ~np.isnan(values)
+    for code in np.unique(values[coded]).tolist():
+        same = values == code
+        rows = np.flatnonzero(same)
+        if low <= code <= high:
+            half = ~coded & (values >= code / 2.0)
+            near = half & (np.abs(values - code) <= code / 10.0)
+            alone = code >= _ALONE and not half.any()
+            repeats = rows.size >= _REPEATS and rows.size > np.count_nonzero(near)
+            if not (alone or repeats) or _mostly_beside(same[known], half[known]):
+                continue
+        first = int(rows[0])
+        origin = f"Option {option!r}" if path is None else f"{path}, column {column!r}"
+        placed = {} if path is None else {"path": str(path), "column": column}
+        raise InvalidParameterError(
+            f"{origin}: {rows.size} value(s) of {variable} equal {code:.10g}, a code "
+            f"of a gap and no measurement, the first on {dates[first]}",
+            details={
+                "option": option,
+                "reason": "gap_code",
+                "variable": variable,
+                "value": code,
+                "count": int(rows.size),
+                "first_row": first + 1,
+                "first_date": str(dates[first]),
+                **placed,
+            },
+            hint="Where there is no value, leave the cell empty or the day out.",
+        )
 
 
 # --- cell conversion ------------------------------------------------------------------

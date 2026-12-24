@@ -66,6 +66,26 @@ obserwator series export --dataset pl.imgw.meteo_climate_daily --station CODE --
 meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --json
 ```
 
+A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's
+code of a gap is a number and is refused: `validation_error` with `details.reason`
+`gap_code`, `variable`, `value` (the code), `count`, `first_row` and `first_date`. The
+codes are the nines providers write, two to five with up to three more behind the point,
+of either sign (99.9, 999, -999, 9999.9, 99999.999). What decides
+([ADR-003](decisions/003-a-providers-code-of-a-gap.md)):
+
+| Value | Refused |
+|---|---|
+| any code in a temperature (outside -89.2 to 56.7 °C) | always |
+| a code below 0, or above 1825 mm or 1182 cm | always |
+| 99 to 999.999 mm or cm | when it occurs three times or more, and more often than all the other values within a tenth of it |
+| 999 to 999.999 mm or cm | also when it occurs once and no other value is half as large |
+
+A code of the last two rows is kept as a value when half its runs or more stand beside a
+value at least half as large: a deep snow cover comes from a depth like it. So a day of
+99.9 mm is computed, and so is a month of 99 cm of snow. One or two codes of 99.9 in a
+precipitation cannot be told from such days: look at the largest values of a file whose
+codes you do not know. Obserwator's exports hold no codes.
+
 A JSON file whose `schema` is `hydrolog-series/1` (Archiwista's series of a station),
 alone or inside Archiwista's hand-off `nogat-handoff/1`, is read as the columns `date`
 and its variable (`P`), with the hand-off's `attribution` and `terms_notice` as the
@@ -451,8 +471,8 @@ subclass.
 framework adds others
 (`meteorolog commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 2 for `climate
-precipitation` and the `wind` commands, 1 for the others. It is raised whenever the
+`computation_version` is an integer per command (Nogat CMP-2.9): 3 for `climate
+precipitation`, 2 for the others. It is raised whenever the
 command's result or error for the same input and options can change: store it with a
 result and compute again when it differs. The reference corpus
 `tests/reference/<group>/<verb>.json` guards it.
@@ -638,7 +658,7 @@ in a problem document. The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | missing, unknown or out-of-range option |
+| `validation_error` | 2 | missing, unknown or out-of-range option; a provider's code of a gap in a daily series (`gap_code`) |
 | `not_found` | 3 | unknown command or missing input file |
 | `conflict` | 4 | the SVG of `wind rose` or the output of `commands guide` or `commands batch` exists |
 | `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |

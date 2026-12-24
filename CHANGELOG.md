@@ -45,6 +45,15 @@ All notable changes to Meteorolog. The format follows
 - `wind speed` gives the speeds of zero left out of the Weibull fit
   (`weibull.zero_count`) and the notice `gust_period_unknown` for a gust factor from a
   series with a step above 10 minutes. `computation_version` 2.
+- **A provider's code of a gap in a daily series is refused** by the six `climate`
+  commands ([ADR-003](docs/decisions/003-a-providers-code-of-a-gap.md)):
+  `validation_error`, `details.reason` `gap_code`, with the code, its count and its first
+  day. Before, a temperature of 99.9 °C or a precipitation of 999.9 mm was computed with.
+  A day of 99.9 mm or a snow cover of 99 cm that can be true is still a value. A code
+  below 0 in the precipitation or snow of a file (-999) has this reason too, where it was
+  a `data_error` `negative_value`. To do: empty the cells of the codes. Obserwator's
+  exports hold none. `computation_version` 3 for `climate precipitation`, 2 for the other
+  five; results do not change.
 - The texts name R95p and its share as what they are: `sums_mm` is the ETCCDI's R95pTOT
   in mm, `shares_percent` is ClimPACT's index. USAGE says that the SPI is held within
   ±3.09.
