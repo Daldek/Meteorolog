@@ -4520,7 +4520,7 @@
             "type": "string"
           },
           "times": {
-            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -5011,7 +5011,7 @@
             "type": "string"
           },
           "times": {
-            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -5485,7 +5485,7 @@
             "type": "string"
           },
           "times": {
-            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
+            "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file. Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "items": {
               "minLength": 1,
               "type": "string"

@@ -289,9 +289,9 @@ MCP: the tool `meteorolog_climate_temperature` with `{"index": "days",
 "input_file": "/data/meteorolog/meteo_daily.csv"}`.
 
 `means` and `degree_days` need Tmean, `days` Tmin and Tmax, `range` Tmax and Tmin. Read
-`years[]` and `period` with their `months[]`: `tmean_c`, `anomaly_c`, `normal_c`
+`years[]` and `period` with their `months[]`: `tmean_degc`, `anomaly_degc`, `normal_degc`
 (`means`); `frost_days`, `freeze_thaw_days`, `ice_days`, `summer_days`, `hot_days`,
-`tropical_nights` (`days`); `growing_degree_days`, `heating_degree_days`; `dtr_c`.
+`tropical_nights` (`days`); `growing_degree_days`, `heating_degree_days`; `dtr_degc`.
 
 ### Snow cover: `climate snow`
 

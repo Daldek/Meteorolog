@@ -186,9 +186,9 @@ class _Record(NamedTuple):
         placed = {name: grid.place(days, values) for name, values in series.items()}
         return _Series(
             grid,
-            placed.get("tmean_c"),
-            placed.get("tmax_c"),
-            placed.get("tmin_c"),
+            placed.get("tmean_degc"),
+            placed.get("tmax_degc"),
+            placed.get("tmin_degc"),
             years_with_values(grid, grid.place_flags(days, known)),
         )
 
@@ -257,24 +257,24 @@ class TemperatureMeansMonth(JsonResultMixin):
     ----------
     month : int
         Calendar month.
-    tmean_c, tmax_c, tmin_c : float or None
+    tmean_degc, tmax_degc, tmin_degc : float or None
         Monthly means of Tmean, Tmax and Tmin [°C] (WMO-No. 1203, 4.4.1 a).
-    anomaly_c : float or None
-        ``tmean_c`` minus the normal of the month (of the reference period) [°C].
-    max_c, min_c : float or None
+    anomaly_degc : float or None
+        ``tmean_degc`` minus the normal of the month (of the reference period) [°C].
+    max_degc, min_degc : float or None
         The highest Tmax and the lowest Tmin of the month [°C] (any days).
     max_date, min_date : str or None
         Their (first) days.
     """
 
     month: int
-    tmean_c: float | None
-    anomaly_c: float | None
-    tmax_c: float | None
-    tmin_c: float | None
-    max_c: float | None
+    tmean_degc: float | None
+    anomaly_degc: float | None
+    tmax_degc: float | None
+    tmin_degc: float | None
+    max_degc: float | None
     max_date: str | None
-    min_c: float | None
+    min_degc: float | None
     min_date: str | None
 
 
@@ -286,11 +286,11 @@ class TemperatureMeansYear(JsonResultMixin):
     ----------
     year : int
         The year.
-    tmean_c, tmax_c, tmin_c : float or None
+    tmean_degc, tmax_degc, tmin_degc : float or None
         Annual means: the mean of the twelve monthly means [°C].
-    anomaly_c : float or None
-        ``tmean_c`` minus the annual normal (of the reference period) [°C].
-    max_c, min_c : float or None
+    anomaly_degc : float or None
+        ``tmean_degc`` minus the annual normal (of the reference period) [°C].
+    max_degc, min_degc : float or None
         The highest Tmax and the lowest Tmin of the year [°C].
     max_date, min_date : str or None
         Their (first) days.
@@ -299,13 +299,13 @@ class TemperatureMeansYear(JsonResultMixin):
     """
 
     year: int
-    tmean_c: float | None
-    anomaly_c: float | None
-    tmax_c: float | None
-    tmin_c: float | None
-    max_c: float | None
+    tmean_degc: float | None
+    anomaly_degc: float | None
+    tmax_degc: float | None
+    tmin_degc: float | None
+    max_degc: float | None
     max_date: str | None
-    min_c: float | None
+    min_degc: float | None
     min_date: str | None
     months: list[TemperatureMeansMonth]
 
@@ -318,28 +318,28 @@ class TemperatureMonthSummary(JsonResultMixin):
     ----------
     month : int
         Calendar month.
-    normal_c : float or None
+    normal_degc : float or None
         Normal of Tmean of the reference period (at least 80 % of its years,
         WMO-No. 1203, 4.4.2) [°C].
     n_years : int
         Analysed years with a monthly mean of Tmean.
-    tmean_c, tmax_c, tmin_c : float or None
+    tmean_degc, tmax_degc, tmin_degc : float or None
         Means of the monthly means of the analysed years [°C].
-    max_c, min_c : float or None
+    max_degc, min_degc : float or None
         The highest Tmax and the lowest Tmin of the month in the period [°C].
     max_date, min_date : str or None
         Their (first) days.
     """
 
     month: int
-    normal_c: float | None
+    normal_degc: float | None
     n_years: int
-    tmean_c: float | None
-    tmax_c: float | None
-    tmin_c: float | None
-    max_c: float | None
+    tmean_degc: float | None
+    tmax_degc: float | None
+    tmin_degc: float | None
+    max_degc: float | None
     max_date: str | None
-    min_c: float | None
+    min_degc: float | None
     min_date: str | None
 
 
@@ -349,15 +349,15 @@ class TemperatureMeansPeriod(JsonResultMixin):
 
     Attributes
     ----------
-    normal_c : float or None
+    normal_degc : float or None
         Annual normal of Tmean of the reference period: the mean of the twelve
         monthly normals, ``None`` when one is missing (WMO-No. 1203, 4.3.3) [°C].
     normal_years : int
         The fewest years of the reference period with a monthly mean of Tmean among
         the twelve months; every monthly normal needs 80 % of its years (4.4.2).
-    tmean_c, tmax_c, tmin_c : float or None
+    tmean_degc, tmax_degc, tmin_degc : float or None
         Means of the annual means of the analysed years [°C].
-    max_c, min_c : float or None
+    max_degc, min_degc : float or None
         The highest Tmax and the lowest Tmin of the period [°C].
     max_date, min_date : str or None
         Their (first) days.
@@ -365,14 +365,14 @@ class TemperatureMeansPeriod(JsonResultMixin):
         The twelve months in the order of the year.
     """
 
-    normal_c: float | None
+    normal_degc: float | None
     normal_years: int
-    tmean_c: float | None
-    tmax_c: float | None
-    tmin_c: float | None
-    max_c: float | None
+    tmean_degc: float | None
+    tmax_degc: float | None
+    tmin_degc: float | None
+    max_degc: float | None
     max_date: str | None
-    min_c: float | None
+    min_degc: float | None
     min_date: str | None
     months: list[TemperatureMonthSummary]
 
@@ -415,9 +415,9 @@ class TemperatureMeans(JsonResultMixin):
 def temperature_means(
     dates: NDArray[np.datetime64] | Sequence[object],
     *,
-    tmean_c: NDArray[np.float64] | Sequence[float],
-    tmax_c: NDArray[np.float64] | Sequence[float] | None = None,
-    tmin_c: NDArray[np.float64] | Sequence[float] | None = None,
+    tmean_degc: NDArray[np.float64] | Sequence[float],
+    tmax_degc: NDArray[np.float64] | Sequence[float] | None = None,
+    tmin_degc: NDArray[np.float64] | Sequence[float] | None = None,
     year_type: str = "calendar",
     first_year: int | None = None,
     last_year: int | None = None,
@@ -435,9 +435,9 @@ def temperature_means(
     ----------
     dates : array_like of datetime64
         The days, strictly increasing (days may be absent).
-    tmean_c : array_like of float
+    tmean_degc : array_like of float
         Daily mean temperature [°C]; ``NaN`` on a missing day.
-    tmax_c, tmin_c : array_like of float, optional
+    tmax_degc, tmin_degc : array_like of float, optional
         Daily maximum and minimum temperature [°C]: their means and the extremes.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year.
@@ -461,7 +461,13 @@ def temperature_means(
     CalculationError
         If a period has no value (``details.reason`` ``no_values_in_period``).
     """
-    record = _record(dates, year_type, tmean_c=tmean_c, tmax_c=tmax_c, tmin_c=tmin_c)
+    record = _record(
+        dates,
+        year_type,
+        tmean_degc=tmean_degc,
+        tmax_degc=tmax_degc,
+        tmin_degc=tmin_degc,
+    )
     data = record.on_grid(
         period_days(record.days, record.known, year_type, first_year, last_year)
     )
@@ -475,7 +481,7 @@ def temperature_means(
     )
     base = data if reference.is_period_of(data.grid) else record.on_grid(reference.keep)
     grid = data.grid
-    tmean = _require(data.tmean, "tmean_c")
+    tmean = _require(data.tmean, "tmean_degc")
     shape = (grid.n_years, 12)
     empty = np.full(shape, np.nan)
     no_position = np.full(shape, -1, dtype=np.int64)
@@ -487,10 +493,10 @@ def temperature_means(
     base_means = (
         means["tmean"]
         if base is data
-        else monthly_means(base.grid, _require(base.tmean, "tmean_c"))
+        else monthly_means(base.grid, _require(base.tmean, "tmean_degc"))
     )
     month_normals, normal_years = monthly_normals(base_means, reference.n_years)
-    normal_c = multimonth_normal(month_normals, mean=True)
+    normal_degc = multimonth_normal(month_normals, mean=True)
     starts = grid.month_starts()
     if data.tmax is not None:
         high, high_at = block_extreme(data.tmax, starts, largest=True)
@@ -518,26 +524,26 @@ def temperature_means(
         rows.append(
             TemperatureMeansYear(
                 year=grid.first_year + row,
-                tmean_c=finite(annual["tmean"][row]),
-                anomaly_c=anomaly(annual["tmean"][row], normal_c),
-                tmax_c=finite(annual["tmax"][row]),
-                tmin_c=finite(annual["tmin"][row]),
-                max_c=top,
+                tmean_degc=finite(annual["tmean"][row]),
+                anomaly_degc=anomaly(annual["tmean"][row], normal_degc),
+                tmax_degc=finite(annual["tmax"][row]),
+                tmin_degc=finite(annual["tmin"][row]),
+                max_degc=top,
                 max_date=grid.iso(top_at),
-                min_c=bottom,
+                min_degc=bottom,
                 min_date=grid.iso(bottom_at),
                 months=[
                     TemperatureMeansMonth(
                         month=month,
-                        tmean_c=finite(means["tmean"][row, slot]),
-                        anomaly_c=anomaly(
+                        tmean_degc=finite(means["tmean"][row, slot]),
+                        anomaly_degc=anomaly(
                             means["tmean"][row, slot], month_normals[slot]
                         ),
-                        tmax_c=finite(means["tmax"][row, slot]),
-                        tmin_c=finite(means["tmin"][row, slot]),
-                        max_c=finite(high[row, slot]),
+                        tmax_degc=finite(means["tmax"][row, slot]),
+                        tmin_degc=finite(means["tmin"][row, slot]),
+                        max_degc=finite(high[row, slot]),
                         max_date=grid.iso(int(high_at[row, slot])),
-                        min_c=finite(low[row, slot]),
+                        min_degc=finite(low[row, slot]),
                         min_date=grid.iso(int(low_at[row, slot])),
                     )
                     for slot, month in enumerate(months)
@@ -551,14 +557,14 @@ def temperature_means(
         summaries.append(
             TemperatureMonthSummary(
                 month=month,
-                normal_c=month_normals[slot],
+                normal_degc=month_normals[slot],
                 n_years=int(np.isfinite(means["tmean"][:, slot]).sum()),
-                tmean_c=mean_of(means["tmean"][:, slot]),
-                tmax_c=mean_of(means["tmax"][:, slot]),
-                tmin_c=mean_of(means["tmin"][:, slot]),
-                max_c=top,
+                tmean_degc=mean_of(means["tmean"][:, slot]),
+                tmax_degc=mean_of(means["tmax"][:, slot]),
+                tmin_degc=mean_of(means["tmin"][:, slot]),
+                max_degc=top,
                 max_date=grid.iso(top_at),
-                min_c=bottom,
+                min_degc=bottom,
                 min_date=grid.iso(bottom_at),
             )
         )
@@ -579,14 +585,14 @@ def temperature_means(
         reference_period_years=int(base.present.sum()),
         years=rows,
         period=TemperatureMeansPeriod(
-            normal_c=normal_c,
+            normal_degc=normal_degc,
             normal_years=normal_years,
-            tmean_c=mean_of(annual["tmean"]),
-            tmax_c=mean_of(annual["tmax"]),
-            tmin_c=mean_of(annual["tmin"]),
-            max_c=record_high,
+            tmean_degc=mean_of(annual["tmean"]),
+            tmax_degc=mean_of(annual["tmax"]),
+            tmin_degc=mean_of(annual["tmin"]),
+            max_degc=record_high,
             max_date=grid.iso(record_high_at),
-            min_c=record_low,
+            min_degc=record_low,
             min_date=grid.iso(record_low_at),
             months=summaries,
         ),
@@ -605,13 +611,13 @@ class TemperatureDaysMonth(JsonResultMixin):
     month : int
         Calendar month.
     frost_days, ice_days, summer_days, hot_days, tropical_nights : float or None
-        Days with Tmin < ``frost_tmin_c``, Tmax < ``ice_tmax_c``, Tmax >
-        ``summer_tmax_c``, Tmax > ``hot_tmax_c`` and Tmin > ``tropical_tmin_c``,
-        scaled to the days of the month when some are missing (WMO-No. 1203,
-        4.4.1 d); ``None`` without enough days or without the series. In
+        Days with Tmin < ``frost_tmin_degc``, Tmax < ``ice_tmax_degc``, Tmax >
+        ``summer_tmax_degc``, Tmax > ``hot_tmax_degc`` and Tmin >
+        ``tropical_tmin_degc``, scaled to the days of the month when some are missing
+        (WMO-No. 1203, 4.4.1 d); ``None`` without enough days or without the series. In
         ``period.months`` the means over the years.
     freeze_thaw_days : float or None
-        Days with Tmin < ``frost_tmin_c`` and Tmax > ``ice_tmax_c`` (both on the
+        Days with Tmin < ``frost_tmin_degc`` and Tmax > ``ice_tmax_degc`` (both on the
         day), scaled likewise; ``None`` without both series.
     """
 
@@ -684,7 +690,9 @@ class TemperatureDays(JsonResultMixin):
         ``"calendar"`` or ``"hydrological"``.
     first_year, last_year, period_years : int
         The period.
-    frost_tmin_c, ice_tmax_c, summer_tmax_c, hot_tmax_c, tropical_tmin_c : float
+    frost_tmin_degc, ice_tmax_degc, summer_tmax_degc : float
+        The thresholds [°C].
+    hot_tmax_degc, tropical_tmin_degc : float
         The thresholds [°C].
     years : list of TemperatureDaysYear
         Every year with a value.
@@ -697,11 +705,11 @@ class TemperatureDays(JsonResultMixin):
     first_year: int
     last_year: int
     period_years: int
-    frost_tmin_c: float
-    ice_tmax_c: float
-    summer_tmax_c: float
-    hot_tmax_c: float
-    tropical_tmin_c: float
+    frost_tmin_degc: float
+    ice_tmax_degc: float
+    summer_tmax_degc: float
+    hot_tmax_degc: float
+    tropical_tmin_degc: float
     years: list[TemperatureDaysYear]
     period: TemperatureDaysPeriod
 
@@ -719,13 +727,13 @@ _DAY_KINDS = (
 def temperature_days(
     dates: NDArray[np.datetime64] | Sequence[object],
     *,
-    tmax_c: NDArray[np.float64] | Sequence[float] | None = None,
-    tmin_c: NDArray[np.float64] | Sequence[float] | None = None,
-    frost_tmin_c: float = 0.0,
-    ice_tmax_c: float = 0.0,
-    summer_tmax_c: float = 25.0,
-    hot_tmax_c: float = 30.0,
-    tropical_tmin_c: float = 20.0,
+    tmax_degc: NDArray[np.float64] | Sequence[float] | None = None,
+    tmin_degc: NDArray[np.float64] | Sequence[float] | None = None,
+    frost_tmin_degc: float = 0.0,
+    ice_tmax_degc: float = 0.0,
+    summer_tmax_degc: float = 25.0,
+    hot_tmax_degc: float = 30.0,
+    tropical_tmin_degc: float = 20.0,
     year_type: str = "calendar",
 ) -> TemperatureDays:
     """Count the frost, freeze-thaw, ice, summer and hot days and the tropical nights.
@@ -733,7 +741,7 @@ def temperature_days(
     A frost day has Tmin < 0 °C (FD of the ETCCDI), an ice day Tmax < 0 °C (ID), a
     summer day Tmax > 25 °C (SU), a hot day Tmax > 30 °C and a tropical night Tmin >
     20 °C (TR), with the thresholds as defaults (Zhang et al., 2011). A freeze-thaw
-    day has Tmin below ``frost_tmin_c`` and Tmax above ``ice_tmax_c``, by default
+    day has Tmin below ``frost_tmin_degc`` and Tmax above ``ice_tmax_degc``, by default
     Tmin < 0 °C and Tmax > 0 °C: the "dzień przymrozkowy" of the Słownik
     meteorologiczny (2003, after Kossowska-Cezak, 2014, p. 14), of IMGW-PIB's normals
     1991-2020 (PRZYMROZKI) and of IMGW-PIB Agrometeo. Polish usage is not uniform: the
@@ -746,9 +754,11 @@ def temperature_days(
     ----------
     dates : array_like of datetime64
         The days, strictly increasing.
-    tmax_c, tmin_c : array_like of float, optional
+    tmax_degc, tmin_degc : array_like of float, optional
         Daily maximum and minimum temperature [°C]; at least one is needed.
-    frost_tmin_c, ice_tmax_c, summer_tmax_c, hot_tmax_c, tropical_tmin_c : float
+    frost_tmin_degc, ice_tmax_degc, summer_tmax_degc : float
+        The thresholds [°C], by default 0, 0, 25, 30 and 20.
+    hot_tmax_degc, tropical_tmin_degc : float
         The thresholds [°C], by default 0, 0, 25, 30 and 20.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year.
@@ -764,25 +774,25 @@ def temperature_days(
         If neither series is given, the arrays are invalid, a threshold is not finite
         or ``year_type`` is unknown.
     """
-    data = _series(dates, year_type, tmax_c=tmax_c, tmin_c=tmin_c)
+    data = _series(dates, year_type, tmax_degc=tmax_degc, tmin_degc=tmin_degc)
     grid = data.grid
-    known = data.tmax if data.tmax is not None else _require(data.tmin, "tmin_c")
+    known = data.tmax if data.tmax is not None else _require(data.tmin, "tmin_degc")
     missing = np.full(known.size, np.nan)
     days = threshold_days(
         data.tmax if data.tmax is not None else missing,
         data.tmin if data.tmin is not None else missing,
-        frost_tmin_c,
-        ice_tmax_c,
-        summer_tmax_c,
-        hot_tmax_c,
-        tropical_tmin_c,
+        frost_tmin_degc,
+        ice_tmax_degc,
+        summer_tmax_degc,
+        hot_tmax_degc,
+        tropical_tmin_degc,
     )
     limits = {
-        "frost_tmin_c": float(frost_tmin_c),
-        "ice_tmax_c": float(ice_tmax_c),
-        "summer_tmax_c": float(summer_tmax_c),
-        "hot_tmax_c": float(hot_tmax_c),
-        "tropical_tmin_c": float(tropical_tmin_c),
+        "frost_tmin_degc": float(frost_tmin_degc),
+        "ice_tmax_degc": float(ice_tmax_degc),
+        "summer_tmax_degc": float(summer_tmax_degc),
+        "hot_tmax_degc": float(hot_tmax_degc),
+        "tropical_tmin_degc": float(tropical_tmin_degc),
     }
     tables = {
         name: monthly_counts(grid, flags, flags == 1.0)
@@ -844,10 +854,10 @@ class DegreeDaysMonth(JsonResultMixin):
     month : int
         Calendar month.
     growing_degree_days : float or None
-        Σ max(Tmean - ``growing_base_c``, 0) [°C·d]; ``None`` when a day is missing.
+        Σ max(Tmean - ``growing_base_degc``, 0) [°C·d]; ``None`` when a day is missing.
     heating_degree_days : float or None
-        Σ (``heating_base_c`` - Tmean) over the days with Tmean <= ``heating_limit_c``
-        [°C·d]. In ``period.months`` the means over the years.
+        Σ (``heating_base_degc`` - Tmean) over the days with Tmean <=
+        ``heating_limit_degc`` [°C·d]. In ``period.months`` the means over the years.
     """
 
     month: int
@@ -907,7 +917,7 @@ class DegreeDays(JsonResultMixin):
         ``"calendar"`` or ``"hydrological"``.
     first_year, last_year, period_years : int
         The period.
-    growing_base_c, heating_base_c, heating_limit_c : float
+    growing_base_degc, heating_base_degc, heating_limit_degc : float
         The base of the growing degree days, the reference temperature and the
         heating threshold of the heating degree days [°C].
     years : list of DegreeDaysYear
@@ -921,9 +931,9 @@ class DegreeDays(JsonResultMixin):
     first_year: int
     last_year: int
     period_years: int
-    growing_base_c: float
-    heating_base_c: float
-    heating_limit_c: float
+    growing_base_degc: float
+    heating_base_degc: float
+    heating_limit_degc: float
     years: list[DegreeDaysYear]
     period: DegreeDaysPeriod
 
@@ -980,17 +990,17 @@ class DailyDegreeDays(NamedTuple):
 
 
 def _degree_days(x: Values) -> dict[str, NDArray[np.float64]]:
-    tmean = x.array("tmean_c")
+    tmean = x.array("tmean_degc")
     known = ~np.isnan(tmean)
     with np.errstate(invalid="ignore"):
         growing = np.where(
-            known, np.maximum(tmean - x.real("growing_base_c"), 0.0), np.nan
+            known, np.maximum(tmean - x.real("growing_base_degc"), 0.0), np.nan
         )
         heating = np.where(
             known,
             np.where(
-                tmean <= x.real("heating_limit_c"),
-                x.real("heating_base_c") - tmean,
+                tmean <= x.real("heating_limit_degc"),
+                x.real("heating_base_degc") - tmean,
                 0.0,
             ),
             np.nan,
@@ -1032,7 +1042,7 @@ DEGREE_DAYS: Final = FormulaSpec(
     ),
     variables=(
         Variable(
-            name="tmean_c",
+            name="tmean_degc",
             symbol="T_m",
             unit="°C",
             kind="real_array",
@@ -1043,20 +1053,20 @@ DEGREE_DAYS: Final = FormulaSpec(
             gaps_allowed=True,
         ),
         _air(
-            "growing_base_c",
+            "growing_base_degc",
             "T_b",
             "Base of the growing degree days.",
             Range(low=0.0, high=10.0, source=_WYPYCH),
         ),
         _air(
-            "heating_base_c",
+            "heating_base_degc",
             "T_r",
             "Reference temperature of the heating degree days (Polish „temperatura "
             "bazowa”).",
             Range(low=18.0, high=18.0, source=_EUROSTAT),
         ),
         _air(
-            "heating_limit_c",
+            "heating_limit_degc",
             "T_l",
             "Heating threshold: a day heats when Tm is at most this (Eurostat's "
             "English base temperature, Polish „temperatura graniczna”).",
@@ -1072,7 +1082,7 @@ DEGREE_DAYS: Final = FormulaSpec(
             description="Growing degree days of each day.",
             physical=Range(low=0.0),
             gaps_allowed=True,
-            gaps_from="tmean_c",
+            gaps_from="tmean_degc",
         ),
         Output(
             name="heating_degree_days",
@@ -1082,7 +1092,7 @@ DEGREE_DAYS: Final = FormulaSpec(
             description="Heating degree days of each day.",
             physical=Range(low=0.0),
             gaps_allowed=True,
-            gaps_from="tmean_c",
+            gaps_from="tmean_degc",
         ),
     ),
     sources=(_EUROSTAT, _WYPYCH),
@@ -1090,18 +1100,19 @@ DEGREE_DAYS: Final = FormulaSpec(
         Constraint(
             name="heating_limit_not_above_base",
             cls="precondition",
-            check=lambda x: x.real("heating_limit_c") <= x.real("heating_base_c"),
-            text="heating_limit_c <= heating_base_c: a heating day lies below the "
+            check=lambda x: x.real("heating_limit_degc") <= x.real("heating_base_degc"),
+            text="heating_limit_degc <= heating_base_degc: a heating day lies below "
+            "the "
             "reference temperature, so its degree days are not negative",
             source=_EUROSTAT,
-            satisfied={"heating_base_c": 18.0, "heating_limit_c": 15.0},
-            violated={"heating_base_c": 18.0, "heating_limit_c": 18.5},
-            boundary={"heating_base_c": 18.0, "heating_limit_c": 18.0},
+            satisfied={"heating_base_degc": 18.0, "heating_limit_degc": 15.0},
+            violated={"heating_base_degc": 18.0, "heating_limit_degc": 18.5},
+            boundary={"heating_base_degc": 18.0, "heating_limit_degc": 18.0},
         ),
     ),
     properties=Properties(
         units="unit_specific",
-        monotonic={"tmean_c": 1, "growing_base_c": -1},
+        monotonic={"tmean_degc": 1, "growing_base_degc": -1},
         symmetries=(
             Symmetry(
                 name="shifted_temperatures",
@@ -1131,7 +1142,8 @@ DEGREE_DAYS: Final = FormulaSpec(
         "of the year: no growing or heating season is cut out",
     ),
     traps={
-        "gap_propagation": "type case tmean_c-nan_element: a missing day gives missing "
+        "gap_propagation": "type case tmean_degc-nan_element: a missing day gives "
+        "missing "
         "degree days and no other",
         "difference_denominator": "none divides; precondition "
         "heating_limit_not_above_base keeps Tr - Tm of a heating day >= 0",
@@ -1141,18 +1153,18 @@ DEGREE_DAYS: Final = FormulaSpec(
 
 
 def daily_degree_days(
-    tmean_c: NDArray[np.float64] | Sequence[float],
-    growing_base_c: float,
-    heating_base_c: float,
-    heating_limit_c: float,
+    tmean_degc: NDArray[np.float64] | Sequence[float],
+    growing_base_degc: float,
+    heating_base_degc: float,
+    heating_limit_degc: float,
 ) -> DailyDegreeDays:
     """Return the growing and heating degree days of each day, spec degree_days.
 
     Parameters
     ----------
-    tmean_c : array_like of float
+    tmean_degc : array_like of float
         Daily mean temperature [°C]; ``NaN`` on a missing day.
-    growing_base_c, heating_base_c, heating_limit_c : float
+    growing_base_degc, heating_base_degc, heating_limit_degc : float
         The base of the growing degree days, the reference temperature and the
         heating threshold of the heating degree days [°C].
 
@@ -1169,10 +1181,10 @@ def daily_degree_days(
     """
     x = checked_inputs(
         DEGREE_DAYS,
-        tmean_c=tmean_c,
-        growing_base_c=growing_base_c,
-        heating_base_c=heating_base_c,
-        heating_limit_c=heating_limit_c,
+        tmean_degc=tmean_degc,
+        growing_base_degc=growing_base_degc,
+        heating_base_degc=heating_base_degc,
+        heating_limit_degc=heating_limit_degc,
     )
     out = checked_outputs(DEGREE_DAYS, _degree_days(x), inputs=x)
     return DailyDegreeDays(
@@ -1183,10 +1195,10 @@ def daily_degree_days(
 def degree_days(
     dates: NDArray[np.datetime64] | Sequence[object],
     *,
-    tmean_c: NDArray[np.float64] | Sequence[float],
-    growing_base_c: float = 5.0,
-    heating_base_c: float = 18.0,
-    heating_limit_c: float = 15.0,
+    tmean_degc: NDArray[np.float64] | Sequence[float],
+    growing_base_degc: float = 5.0,
+    heating_base_degc: float = 18.0,
+    heating_limit_degc: float = 15.0,
     year_type: str = "calendar",
 ) -> DegreeDays:
     """Growing degree days and heating degree days by Eurostat's rule.
@@ -1201,20 +1213,20 @@ def degree_days(
     (Tmin + Tmax) / 2 (the Directive), whereas this function takes the daily mean
     given: with IMGW-PIB's daily mean, which is about 0.1 °C lower, HDD at
     Warszawa-Okęcie 1991-2020 is 1.3 % above the value of (Tmin + Tmax) / 2; pass that
-    mean as ``tmean_c`` to reproduce Eurostat's definition.
+    mean as ``tmean_degc`` to reproduce Eurostat's definition.
 
     Parameters
     ----------
     dates : array_like of datetime64
         The days, strictly increasing.
-    tmean_c : array_like of float
+    tmean_degc : array_like of float
         Daily mean temperature [°C]; ``NaN`` on a missing day.
-    growing_base_c : float, optional
+    growing_base_degc : float, optional
         Base of the growing degree days [°C], by default 5.
-    heating_base_c : float, optional
+    heating_base_degc : float, optional
         Reference temperature of the heating degree days, from which Tmean is
         subtracted [°C], by default 18 (Polish „temperatura bazowa”, Dopke 2010).
-    heating_limit_c : float, optional
+    heating_limit_degc : float, optional
         Heating threshold: a day counts in the heating degree days when Tmean <= this
         [°C], by default 15 (Eurostat's English "base temperature", Polish
         „temperatura graniczna”).
@@ -1233,15 +1245,18 @@ def degree_days(
         or the heating threshold lies above the reference temperature (the spec
         ``degree_days``, ``precondition_failed``).
     """
-    data = _series(dates, year_type, tmean_c=tmean_c)
+    data = _series(dates, year_type, tmean_degc=tmean_degc)
     grid = data.grid
     days = daily_degree_days(
-        _require(data.tmean, "tmean_c"), growing_base_c, heating_base_c, heating_limit_c
+        _require(data.tmean, "tmean_degc"),
+        growing_base_degc,
+        heating_base_degc,
+        heating_limit_degc,
     )
     bases = {
-        "growing_base_c": float(growing_base_c),
-        "heating_base_c": float(heating_base_c),
-        "heating_limit_c": float(heating_limit_c),
+        "growing_base_degc": float(growing_base_degc),
+        "heating_base_degc": float(heating_base_degc),
+        "heating_limit_degc": float(heating_limit_degc),
     }
     growing, heating = days.growing_degree_days, days.heating_degree_days
     tables = {
@@ -1341,26 +1356,26 @@ def _flags(values: NDArray[np.float64], hit: NDArray[np.bool_]) -> NDArray[np.fl
 
 
 def _threshold_days(x: Values) -> dict[str, NDArray[np.float64]]:
-    tmax, tmin = x.array("tmax_c"), x.array("tmin_c")
+    tmax, tmin = x.array("tmax_degc"), x.array("tmin_degc")
     with np.errstate(invalid="ignore"):
-        frost = tmin < x.real("frost_tmin_c")
-        thaw = tmax > x.real("ice_tmax_c")
+        frost = tmin < x.real("frost_tmin_degc")
+        thaw = tmax > x.real("ice_tmax_degc")
         return {
             "frost": _flags(tmin, frost),
             "freeze_thaw": _flags(tmin + tmax, frost & thaw),
-            "ice": _flags(tmax, tmax < x.real("ice_tmax_c")),
-            "summer": _flags(tmax, tmax > x.real("summer_tmax_c")),
-            "hot": _flags(tmax, tmax > x.real("hot_tmax_c")),
-            "tropical": _flags(tmin, tmin > x.real("tropical_tmin_c")),
+            "ice": _flags(tmax, tmax < x.real("ice_tmax_degc")),
+            "summer": _flags(tmax, tmax > x.real("summer_tmax_degc")),
+            "hot": _flags(tmax, tmax > x.real("hot_tmax_degc")),
+            "tropical": _flags(tmin, tmin > x.real("tropical_tmin_degc")),
         }
 
 
 _LIMITS = {
-    "frost_tmin_c": 0.0,
-    "ice_tmax_c": 0.0,
-    "summer_tmax_c": 25.0,
-    "hot_tmax_c": 30.0,
-    "tropical_tmin_c": 20.0,
+    "frost_tmin_degc": 0.0,
+    "ice_tmax_degc": 0.0,
+    "summer_tmax_degc": 25.0,
+    "hot_tmax_degc": 30.0,
+    "tropical_tmin_degc": 20.0,
 }
 
 
@@ -1372,7 +1387,7 @@ def _counted_days(run: Callable[..., Values]) -> None:
     tmin[rng.random(400) < 0.05] = np.nan
     tmax[:8] = [0.0, -0.1, 25.0, 25.1, 30.0, 30.1, 0.1, 0.0]
     tmin[:8] = [0.0, -0.1, 20.0, 20.1, -0.1, -0.1, -0.1, -0.1]
-    out = run(tmax_c=tmax.tolist(), tmin_c=tmin.tolist(), **_LIMITS)
+    out = run(tmax_degc=tmax.tolist(), tmin_degc=tmin.tolist(), **_LIMITS)
     expected: dict[str, list[float]] = {name: [] for name in ThresholdDays._fields}
     for high, low in zip(tmax.tolist(), tmin.tolist(), strict=True):
         no_high, no_low = math.isnan(high), math.isnan(low)
@@ -1413,7 +1428,7 @@ THRESHOLD_DAYS: Final = FormulaSpec(
     ),
     variables=(
         Variable(
-            name="tmax_c",
+            name="tmax_degc",
             symbol="T_x",
             unit="°C",
             kind="real_array",
@@ -1424,7 +1439,7 @@ THRESHOLD_DAYS: Final = FormulaSpec(
             gaps_allowed=True,
         ),
         Variable(
-            name="tmin_c",
+            name="tmin_degc",
             symbol="T_n",
             unit="°C",
             kind="real_array",
@@ -1436,31 +1451,31 @@ THRESHOLD_DAYS: Final = FormulaSpec(
             gaps_allowed=True,
         ),
         _air(
-            "frost_tmin_c",
+            "frost_tmin_degc",
             "T_f",
             "A frost day has Tmin below this.",
             Range(low=0.0, high=0.0, source=_ETCCDI_T),
         ),
         _air(
-            "ice_tmax_c",
+            "ice_tmax_degc",
             "T_i",
             "An ice day has Tmax below this, a freeze-thaw day above it.",
             Range(low=0.0, high=0.0, source=_ETCCDI_T),
         ),
         _air(
-            "summer_tmax_c",
+            "summer_tmax_degc",
             "T_s",
             "A summer day has Tmax above this.",
             Range(low=25.0, high=25.0, source=_ETCCDI_T),
         ),
         _air(
-            "hot_tmax_c",
+            "hot_tmax_degc",
             "T_h",
             "A hot day has Tmax above this.",
             Range(low=30.0, high=30.0, source=_KOSSOWSKA),
         ),
         _air(
-            "tropical_tmin_c",
+            "tropical_tmin_degc",
             "T_t",
             "A tropical night has Tmin above this.",
             Range(low=20.0, high=20.0, source=_ETCCDI_T),
@@ -1477,12 +1492,12 @@ THRESHOLD_DAYS: Final = FormulaSpec(
             gaps_from=source,
         )
         for name, description, source in (
-            ("frost", "1 on a frost day.", "tmin_c"),
+            ("frost", "1 on a frost day.", "tmin_degc"),
             ("freeze_thaw", "1 on a freeze-thaw day; NaN without both.", None),
-            ("ice", "1 on an ice day.", "tmax_c"),
-            ("summer", "1 on a summer day.", "tmax_c"),
-            ("hot", "1 on a hot day.", "tmax_c"),
-            ("tropical", "1 on a tropical night.", "tmin_c"),
+            ("ice", "1 on an ice day.", "tmax_degc"),
+            ("summer", "1 on a summer day.", "tmax_degc"),
+            ("hot", "1 on a hot day.", "tmax_degc"),
+            ("tropical", "1 on a tropical night.", "tmin_degc"),
         )
     ),
     sources=(_ETCCDI_T, _KOSSOWSKA, _IMGW_NORMALS),
@@ -1490,16 +1505,16 @@ THRESHOLD_DAYS: Final = FormulaSpec(
         Constraint(
             name="the_same_days",
             cls="precondition",
-            check=lambda x: x.array("tmax_c").shape == x.array("tmin_c").shape,
-            text="tmax_c and tmin_c hold the same days, one value of each a day",
+            check=lambda x: x.array("tmax_degc").shape == x.array("tmin_degc").shape,
+            text="tmax_degc and tmin_degc hold the same days, one value of each a day",
             source=_ETCCDI_T,
-            satisfied={"tmax_c": [5.0, 6.0], "tmin_c": [-1.0, 0.5]},
-            violated={"tmax_c": [5.0, 6.0], "tmin_c": [-1.0]},
+            satisfied={"tmax_degc": [5.0, 6.0], "tmin_degc": [-1.0, 0.5]},
+            violated={"tmax_degc": [5.0, 6.0], "tmin_degc": [-1.0]},
         ),
     ),
     properties=Properties(
         units="unit_specific",
-        monotonic={"tmin_c": -1, "frost_tmin_c": 1},
+        monotonic={"tmin_degc": -1, "frost_tmin_degc": 1},
         conservation=(
             Conservation(
                 name="a_freeze_thaw_day_is_a_frost_day",
@@ -1531,7 +1546,8 @@ THRESHOLD_DAYS: Final = FormulaSpec(
     traps={
         "class_limit": "reference cases etccdi-*-boundary: each threshold and 0.1 °C "
         "beyond it",
-        "gap_propagation": "type cases tmax_c-nan_element and tmin_c-nan_element: a "
+        "gap_propagation": "type cases tmax_degc-nan_element and "
+        "tmin_degc-nan_element: a "
         "missing temperature leaves only its own flags missing",
     },
     reference_cases=("tests/fixtures/formulas/meteo-indices-cases.json",),
@@ -1547,22 +1563,24 @@ THRESHOLD_DAYS: Final = FormulaSpec(
 
 
 def threshold_days(
-    tmax_c: NDArray[np.float64] | Sequence[float],
-    tmin_c: NDArray[np.float64] | Sequence[float],
-    frost_tmin_c: float,
-    ice_tmax_c: float,
-    summer_tmax_c: float,
-    hot_tmax_c: float,
-    tropical_tmin_c: float,
+    tmax_degc: NDArray[np.float64] | Sequence[float],
+    tmin_degc: NDArray[np.float64] | Sequence[float],
+    frost_tmin_degc: float,
+    ice_tmax_degc: float,
+    summer_tmax_degc: float,
+    hot_tmax_degc: float,
+    tropical_tmin_degc: float,
 ) -> ThresholdDays:
     """Mark the characteristic days of each day, spec threshold_days.
 
     Parameters
     ----------
-    tmax_c, tmin_c : array_like of float
+    tmax_degc, tmin_degc : array_like of float
         Daily maximum and minimum temperature of the same days [°C]; ``NaN`` on a
         missing day.
-    frost_tmin_c, ice_tmax_c, summer_tmax_c, hot_tmax_c, tropical_tmin_c : float
+    frost_tmin_degc, ice_tmax_degc, summer_tmax_degc : float
+        The thresholds [°C].
+    hot_tmax_degc, tropical_tmin_degc : float
         The thresholds [°C].
 
     Returns
@@ -1578,13 +1596,13 @@ def threshold_days(
     """
     x = checked_inputs(
         THRESHOLD_DAYS,
-        tmax_c=tmax_c,
-        tmin_c=tmin_c,
-        frost_tmin_c=frost_tmin_c,
-        ice_tmax_c=ice_tmax_c,
-        summer_tmax_c=summer_tmax_c,
-        hot_tmax_c=hot_tmax_c,
-        tropical_tmin_c=tropical_tmin_c,
+        tmax_degc=tmax_degc,
+        tmin_degc=tmin_degc,
+        frost_tmin_degc=frost_tmin_degc,
+        ice_tmax_degc=ice_tmax_degc,
+        summer_tmax_degc=summer_tmax_degc,
+        hot_tmax_degc=hot_tmax_degc,
+        tropical_tmin_degc=tropical_tmin_degc,
     )
     out = checked_outputs(THRESHOLD_DAYS, _threshold_days(x), inputs=x)
     return ThresholdDays(*(out.array(name) for name in ThresholdDays._fields))
@@ -1688,13 +1706,13 @@ class TemperatureRangeMonth(JsonResultMixin):
     ----------
     month : int
         Calendar month.
-    dtr_c : float or None
+    dtr_degc : float or None
         Mean of Tmax - Tmin over the days with both (WMO-No. 1203, 4.4.1 a) [°C]; in
         ``period.months`` the mean over the years.
     """
 
     month: int
-    dtr_c: float | None
+    dtr_degc: float | None
 
 
 @dataclass
@@ -1705,14 +1723,14 @@ class TemperatureRangeYear(JsonResultMixin):
     ----------
     year : int
         The year.
-    dtr_c : float or None
+    dtr_degc : float or None
         The mean of the twelve monthly ranges (DTR of the ETCCDI) [°C].
     months : list of TemperatureRangeMonth
         The twelve months in the order of the year.
     """
 
     year: int
-    dtr_c: float | None
+    dtr_degc: float | None
     months: list[TemperatureRangeMonth]
 
 
@@ -1724,14 +1742,14 @@ class TemperatureRangePeriod(JsonResultMixin):
     ----------
     n_years : int
         Years with an annual range.
-    dtr_c : float or None
+    dtr_degc : float or None
         Mean of the annual ranges [°C].
     months : list of TemperatureRangeMonth
         Mean monthly ranges, in the order of the year.
     """
 
     n_years: int
-    dtr_c: float | None
+    dtr_degc: float | None
     months: list[TemperatureRangeMonth]
 
 
@@ -1765,8 +1783,8 @@ class TemperatureRange(JsonResultMixin):
 def temperature_range(
     dates: NDArray[np.datetime64] | Sequence[object],
     *,
-    tmax_c: NDArray[np.float64] | Sequence[float],
-    tmin_c: NDArray[np.float64] | Sequence[float],
+    tmax_degc: NDArray[np.float64] | Sequence[float],
+    tmin_degc: NDArray[np.float64] | Sequence[float],
     year_type: str = "calendar",
 ) -> TemperatureRange:
     """Compute the mean daily temperature range Tmax - Tmin (DTR of the ETCCDI).
@@ -1775,7 +1793,7 @@ def temperature_range(
     ----------
     dates : array_like of datetime64
         The days, strictly increasing.
-    tmax_c, tmin_c : array_like of float
+    tmax_degc, tmin_degc : array_like of float
         Daily maximum and minimum temperature [°C]; ``NaN`` on a missing day.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year.
@@ -1790,9 +1808,9 @@ def temperature_range(
     InvalidParameterError
         If the arrays are invalid or ``year_type`` is unknown.
     """
-    data = _series(dates, year_type, tmax_c=tmax_c, tmin_c=tmin_c)
+    data = _series(dates, year_type, tmax_degc=tmax_degc, tmin_degc=tmin_degc)
     grid = data.grid
-    daily = _require(data.tmax, "tmax_c") - _require(data.tmin, "tmin_c")
+    daily = _require(data.tmax, "tmax_degc") - _require(data.tmin, "tmin_degc")
     table = monthly_means(grid, daily)
     annual = _annual_mean(table)
     months = grid.months
@@ -1816,7 +1834,7 @@ def temperature_range(
         years=rows,
         period=TemperatureRangePeriod(
             n_years=int(np.isfinite(annual).sum()),
-            dtr_c=mean_of(annual),
+            dtr_degc=mean_of(annual),
             months=[
                 TemperatureRangeMonth(month, mean_of(table[:, slot]))
                 for slot, month in enumerate(months)

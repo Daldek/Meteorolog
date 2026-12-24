@@ -100,7 +100,7 @@ def test_the_series_records_the_versions_of_its_formulas():
         {
             "dates": [str(day) for day in DATES[:731]],
             "precipitation_mm": P[:731].tolist(),
-            "tmean_c": TMEAN[:731].tolist(),
+            "tmean_degc": TMEAN[:731].tolist(),
         },
     ).to_dict()
 

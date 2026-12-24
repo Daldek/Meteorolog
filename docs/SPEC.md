@@ -228,15 +228,15 @@ An option that belongs to one `index` has no catalog default: its description sa
   (`degree_days`).
 - **Result `meteorolog-climate-temperature/1`:** `index`, `year_type`, the period, the
   options of the index, `years[]` and `period`, each with `months[]`:
-  - `means`: `tmean_c`, `anomaly_c`, `tmax_c`, `tmin_c`, `max_c` and `min_c` with their
-    dates; `period` `normal_c`, `normal_years`;
+  - `means`: `tmean_degc`, `anomaly_degc`, `tmax_degc`, `tmin_degc`, `max_degc` and `min_degc` with their
+    dates; `period` `normal_degc`, `normal_years`;
   - `days`: `frost_days` (Tmin < `frost_tmin_degc`), `freeze_thaw_days` (Tmin <
     `frost_tmin_degc` and Tmax > `ice_tmax_degc`), `ice_days`, `summer_days`, `hot_days`,
     `tropical_nights`;
   - `degree_days`: `growing_degree_days` (above `growing_base_degc`) and
     `heating_degree_days` (`heating_base_degc` − Tmean on the days with Tmean at most
     `heating_limit_degc`, Eurostat), over every day of the year;
-  - `range`: `dtr_c`, the mean daily range.
+  - `range`: `dtr_degc`, the mean daily range.
 - **Rules:** `means` and `degree_days` need Tmean, `days` Tmin and Tmax, `range` Tmax
   and Tmin (ADR-0032, ADR-0044).
 - **Notices:** `normal_not_computed`, `short_reference_period`.

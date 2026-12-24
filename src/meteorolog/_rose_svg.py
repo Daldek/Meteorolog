@@ -19,7 +19,7 @@ Examples
 --------
 >>> panel = RosePanel("Period", (0.0, 90.0, 180.0, 270.0), 90.0,
 ...                   ((0.25, 0.25), (0.1, 0.0), (0.2, 0.1), (0.1, 0.0)), 0.0, 100)
->>> svg = rose_svg((panel,), class_bounds_ms=(0.5, 5.0), title="Wind rose")
+>>> svg = rose_svg((panel,), class_bounds_m_per_s=(0.5, 5.0), title="Wind rose")
 >>> svg.startswith("<svg") and svg.count("<path") - MARK_PATHS
 6
 """
@@ -423,7 +423,7 @@ def _footer(lines: Sequence[str], width: float, top: float) -> tuple[list[str], 
 def rose_svg(
     panels: Sequence[RosePanel],
     *,
-    class_bounds_ms: Sequence[float],
+    class_bounds_m_per_s: Sequence[float],
     title: str,
     subtitle: str = "",
     footer: Sequence[str] = (),
@@ -434,7 +434,7 @@ def rose_svg(
     ----------
     panels : sequence of RosePanel
         The roses, in reading order (rows of up to four).
-    class_bounds_ms : sequence of float
+    class_bounds_m_per_s : sequence of float
         The lower bound of each speed class [m/s], the first the calm threshold; the
         last class is open.
     title : str
@@ -458,7 +458,7 @@ def rose_svg(
     """
     if not panels:
         raise ValueError("a rose drawing needs at least one panel")
-    bounds = tuple(class_bounds_ms)
+    bounds = tuple(class_bounds_m_per_s)
     if any(len(shares) != len(bounds) for p in panels for shares in p.shares):
         raise ValueError("every sector of a rose needs one share per speed class")
     colours = class_colours(len(bounds))

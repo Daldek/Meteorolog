@@ -233,6 +233,7 @@ def _load(
         days = _file_dates(table, date_column)
         accumulated: NDArray[np.bool_] | None = None
         used_flags: str | None = None
+        read: list[str] = []
         for item in wanted:
             name = item.column if item.column is not None else item.variable.default
             if (
@@ -253,8 +254,11 @@ def _load(
                 column=resolved,
             )
             values[item.variable.inline] = array
+            read.append(resolved)
             if item.variable is _P:
                 accumulated, used_flags = _accumulated(table, resolved, flag_column)
+        if len(read) == 1:
+            table.describe(read[0])
         return _Station(days, values, accumulated, used_flags)
     for option, given in (
         ("date_column", date_column),
@@ -925,7 +929,9 @@ precipitation_flag_column
 
 def _library(temperatures: Mapping[str, float | None]) -> dict[str, float]:
     """Return the temperatures that were given, by the names of the library [°C]."""
-    return {f"{k}_c": value for k, value in temperatures.items() if value is not None}
+    return {
+        f"{k}_degc": value for k, value in temperatures.items() if value is not None
+    }
 
 
 _TEMPERATURE_VARIANTS: dict[str, tuple[str, ...]] = {
@@ -1079,16 +1085,16 @@ def climate_temperature(
         # the whole record: the reference period may lie outside the analysed years
         result = temperature_means(
             station.dates,
-            tmean_c=station.values[_TMEAN.inline],
-            tmax_c=station.values.get(_TMAX.inline),
-            tmin_c=station.values.get(_TMIN.inline),
+            tmean_degc=station.values[_TMEAN.inline],
+            tmax_degc=station.values.get(_TMAX.inline),
+            tmin_degc=station.values.get(_TMIN.inline),
             year_type=year_type,
             first_year=first_year,
             last_year=last_year,
             **reference,
         )
         notices = _normal_notices(
-            result.period.normal_c,
+            result.period.normal_degc,
             result.period.normal_years,
             result.reference_first_year,
             result.reference_last_year,
@@ -1098,23 +1104,23 @@ def climate_temperature(
     if index == "days":
         result = temperature_days(
             selected.dates,
-            tmax_c=series.get(_TMAX.inline),
-            tmin_c=series.get(_TMIN.inline),
+            tmax_degc=series.get(_TMAX.inline),
+            tmin_degc=series.get(_TMIN.inline),
             year_type=year_type,
             **_library(thresholds),
         )
     elif index == "degree_days":
         result = degree_days(
             selected.dates,
-            tmean_c=series[_TMEAN.inline],
+            tmean_degc=series[_TMEAN.inline],
             year_type=year_type,
             **_library(bases),
         )
     else:
         result = temperature_range(
             selected.dates,
-            tmax_c=series[_TMAX.inline],
-            tmin_c=series[_TMIN.inline],
+            tmax_degc=series[_TMAX.inline],
+            tmin_degc=series[_TMIN.inline],
             year_type=year_type,
         )
     return OperationOutput(result, _period_notices(result))
@@ -1269,7 +1275,7 @@ def climate_hydrothermal(
     result = hydrothermal_coefficient(
         station.dates,
         precipitation_mm=station.values[_P.inline],
-        tmean_c=station.values[_TMEAN.inline],
+        tmean_degc=station.values[_TMEAN.inline],
         accumulated=station.accumulated,
     )
     return OperationOutput(

@@ -31,7 +31,7 @@ Examples
 The Rayleigh distribution is the Weibull distribution of shape 2:
 
 >>> moments = weibull_moments(2.0, 2.0, 1.0)
->>> round(moments.mean_ms, 9), round(moments.power_density_wm2, 9)
+>>> round(moments.mean_m_per_s, 9), round(moments.power_density_w_per_m2, 9)
 (1.772453851, 5.317361553)
 """
 
@@ -140,14 +140,14 @@ class WeibullFit(JsonResultMixin):
     ----------
     shape_k : float
         The shape parameter.
-    scale_c_ms : float
+    scale_c_m_per_s : float
         The scale parameter [m/s].
     count : int
         The speeds above zero it was fitted to.
     """
 
     shape_k: float
-    scale_c_ms: float
+    scale_c_m_per_s: float
     count: int
 
 
@@ -157,14 +157,14 @@ class WeibullMoments(JsonResultMixin):
 
     Attributes
     ----------
-    mean_ms : float
+    mean_m_per_s : float
         The mean speed [m/s].
-    power_density_wm2 : float
+    power_density_w_per_m2 : float
         The mean power density [W/m²].
     """
 
-    mean_ms: float
-    power_density_wm2: float
+    mean_m_per_s: float
+    power_density_w_per_m2: float
 
 
 # --- the maximum likelihood fit -----------------------------------------------------
@@ -214,7 +214,7 @@ def _bracket(logs: NDArray[np.float64]) -> tuple[float, float]:
 
 
 def _fit(x: Values) -> dict[str, float]:
-    speeds = x.array("speeds_ms")
+    speeds = x.array("speeds_m_per_s")
     logs, log_largest = _logs(speeds)
     low, high = _bracket(logs)
     shape = float(
@@ -231,11 +231,11 @@ def _fit(x: Values) -> dict[str, float]:
     # eq. (5) on the logarithms: ln c = ln v_max + ln(mean exp(k L)) / k
     log_mean = math.log(float(np.mean(np.exp(shape * logs))))
     scale = math.exp(log_largest + log_mean / shape)
-    return {"shape_k": shape, "scale_c_ms": scale}
+    return {"shape_k": shape, "scale_c_m_per_s": scale}
 
 
 def _speeds_differ(x: Values) -> bool:
-    speeds = x.array("speeds_ms")
+    speeds = x.array("speeds_m_per_s")
     return bool(np.max(speeds) > np.min(speeds))
 
 
@@ -287,7 +287,7 @@ def _likelihood_oracle(run: Callable[..., Values]) -> None:
         ),
     ]
     for speeds in samples:
-        out = run(speeds_ms=speeds)
+        out = run(speeds_m_per_s=speeds)
         k, c = _decimal_fit(speeds)
         assert_within(
             out.real("shape_k"),
@@ -297,7 +297,7 @@ def _likelihood_oracle(run: Callable[..., Values]) -> None:
             "the logarithms of the speeds round to 1.1e-16 each",
         )
         assert_within(
-            out.real("scale_c_ms"),
+            out.real("scale_c_m_per_s"),
             c,
             rel=1e-9,
             reason="c from k by eq. (5), whose exponent 1/k carries k's error",
@@ -305,7 +305,7 @@ def _likelihood_oracle(run: Callable[..., Values]) -> None:
 
 
 def _reversed_speeds(x: Values) -> dict[str, object]:
-    return {"speeds_ms": x.array("speeds_ms")[::-1].copy()}
+    return {"speeds_m_per_s": x.array("speeds_m_per_s")[::-1].copy()}
 
 
 WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
@@ -319,7 +319,7 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
     r"\sum_i \ln v_i = 0,\quad c = \left(\frac{1}{n}\sum_i v_i^k\right)^{1/k}",
     variables=(
         Variable(
-            name="speeds_ms",
+            name="speeds_m_per_s",
             symbol="v_i",
             unit="m/s",
             kind="real_array",
@@ -344,7 +344,7 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
             physical=Range(low=0.0, low_inclusive=False),
         ),
         Output(
-            name="scale_c_ms",
+            name="scale_c_m_per_s",
             unit="m/s",
             symbol="c",
             description="The scale parameter.",
@@ -359,8 +359,8 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
             check=_speeds_differ,
             text="the speeds are not all equal: equal speeds have no finite shape",
             source=_SEGURO_LAMBERT,
-            satisfied={"speeds_ms": [3.0, 5.0]},
-            violated={"speeds_ms": [4.0, 4.0]},
+            satisfied={"speeds_m_per_s": [3.0, 5.0]},
+            violated={"speeds_m_per_s": [4.0, 4.0]},
         ),
     ),
     properties=Properties(
@@ -368,8 +368,8 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
         scalings=(
             Scaling(
                 name="speeds_in_another_unit",
-                inputs={"speeds_ms": 1.0},
-                outputs={"scale_c_ms": 1.0},
+                inputs={"speeds_m_per_s": 1.0},
+                outputs={"scale_c_m_per_s": 1.0},
                 tolerance=Tolerance(
                     rel=1e-12,
                     reason="doubling every speed leaves each ratio to the largest "
@@ -385,7 +385,7 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
                 inputs=_reversed_speeds,
                 outputs=lambda out: {
                     "shape_k": out.real("shape_k"),
-                    "scale_c_ms": out.real("scale_c_ms"),
+                    "scale_c_m_per_s": out.real("scale_c_m_per_s"),
                 },
                 tolerance=Tolerance(
                     rel=1e-9,
@@ -406,8 +406,8 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
                 name="seguro_lambert_sample",
                 text="the 72 hourly speeds of Seguro and Lambert's Table 3 give k = "
                 "2.93 and c = 5.75 m/s",
-                inputs={"speeds_ms": list(_SAMPLE)},
-                expected={"shape_k": 2.93, "scale_c_ms": 5.75},
+                inputs={"speeds_m_per_s": list(_SAMPLE)},
+                expected={"shape_k": 2.93, "scale_c_m_per_s": 5.75},
                 tolerance=Tolerance(abs=0.005, reason="printed to two decimals"),
                 source=_SEGURO_LAMBERT_SAMPLE,
             ),
@@ -456,13 +456,13 @@ WEIBULL_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
 
 
 def weibull_maximum_likelihood(
-    speeds_ms: NDArray[np.float64] | Sequence[float],
+    speeds_m_per_s: NDArray[np.float64] | Sequence[float],
 ) -> WeibullFit:
     """Fit the Weibull distribution to wind speeds, spec weibull_maximum_likelihood.
 
     Parameters
     ----------
-    speeds_ms : array_like of float
+    speeds_m_per_s : array_like of float
         Wind speeds above zero [m/s], in any order.
 
     Returns
@@ -476,12 +476,12 @@ def weibull_maximum_likelihood(
         If the speeds are refused by the spec: fewer than two, a speed that is not
         above zero or not finite, or every speed equal (``precondition_failed``).
     """
-    x = checked_inputs(WEIBULL_MAXIMUM_LIKELIHOOD, speeds_ms=speeds_ms)
+    x = checked_inputs(WEIBULL_MAXIMUM_LIKELIHOOD, speeds_m_per_s=speeds_m_per_s)
     out = checked_outputs(WEIBULL_MAXIMUM_LIKELIHOOD, _fit(x))
     return WeibullFit(
         shape_k=out.real("shape_k"),
-        scale_c_ms=out.real("scale_c_ms"),
-        count=int(x.array("speeds_ms").size),
+        scale_c_m_per_s=out.real("scale_c_m_per_s"),
+        count=int(x.array("speeds_m_per_s").size),
     )
 
 
@@ -492,11 +492,14 @@ _HALF: Final = 0.5
 
 def _moments(x: Values) -> dict[str, float]:
     shape = x.real("shape_k")
-    scale = x.real("scale_c_ms")
-    density = x.real("air_density_kgm3")
+    scale = x.real("scale_c_m_per_s")
+    density = x.real("air_density_kg_per_m3")
     return {
-        "mean_ms": scale * math.gamma(1.0 + 1.0 / shape),
-        "power_density_wm2": _HALF * density * scale**3 * math.gamma(1.0 + 3.0 / shape),
+        "mean_m_per_s": scale * math.gamma(1.0 + 1.0 / shape),
+        "power_density_w_per_m2": _HALF
+        * density
+        * scale**3
+        * math.gamma(1.0 + 3.0 / shape),
     }
 
 
@@ -519,19 +522,19 @@ def _moments_oracle(run: Callable[..., Values]) -> None:
         (8.5, 12.0, 1.1),
     ]
     for shape, scale, density in cases:
-        out = run(shape_k=shape, scale_c_ms=scale, air_density_kgm3=density)
+        out = run(shape_k=shape, scale_c_m_per_s=scale, air_density_kg_per_m3=density)
         with mpmath.workdps(50):
             k, c, rho = mpmath.mpf(shape), mpmath.mpf(scale), mpmath.mpf(density)
             mean = float(c * mpmath.gamma(1 + 1 / k))
             power = float(rho * c**3 * mpmath.gamma(1 + 3 / k) / 2)
         assert_within(
-            out.real("mean_ms"),
+            out.real("mean_m_per_s"),
             mean,
             rel=1e-14,
             reason="math.gamma (a Lanczos sum) to a few ulp, times c",
         )
         assert_within(
-            out.real("power_density_wm2"),
+            out.real("power_density_w_per_m2"),
             power,
             rel=1e-14,
             reason="math.gamma to a few ulp, times rho c^3 / 2",
@@ -563,7 +566,7 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
             typical=Range(low=2.0, high=3.0, source=_GWA),
         ),
         Variable(
-            name="scale_c_ms",
+            name="scale_c_m_per_s",
             symbol="c",
             unit="m/s",
             description="The scale parameter.",
@@ -577,7 +580,7 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
             typical=Range(low=2.0, high=10.4, source=_SEGURO_LAMBERT_SAMPLE),
         ),
         Variable(
-            name="air_density_kgm3",
+            name="air_density_kg_per_m3",
             symbol=r"\rho",
             unit="kg/m³",
             description="The mean density of the air.",
@@ -594,14 +597,14 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
     ),
     outputs=(
         Output(
-            name="mean_ms",
+            name="mean_m_per_s",
             unit="m/s",
             symbol="U",
             description="The mean speed.",
             physical=Range(low=0.0, low_inclusive=False),
         ),
         Output(
-            name="power_density_wm2",
+            name="power_density_w_per_m2",
             unit="W/m²",
             symbol="E",
             description="The mean power density.",
@@ -622,18 +625,18 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"scale_c_ms": 1, "air_density_kgm3": 1},
+        monotonic={"scale_c_m_per_s": 1, "air_density_kg_per_m3": 1},
         scalings=(
             Scaling(
                 name="speeds_in_another_unit",
-                inputs={"scale_c_ms": 1.0},
-                outputs={"mean_ms": 1.0, "power_density_wm2": 3.0},
+                inputs={"scale_c_m_per_s": 1.0},
+                outputs={"mean_m_per_s": 1.0, "power_density_w_per_m2": 3.0},
                 tolerance=_EXACT_IN_BINARY,
             ),
             Scaling(
                 name="density_in_another_unit",
-                inputs={"air_density_kgm3": 1.0},
-                outputs={"power_density_wm2": 1.0},
+                inputs={"air_density_kg_per_m3": 1.0},
+                outputs={"power_density_w_per_m2": 1.0},
                 tolerance=_EXACT_IN_BINARY,
             ),
         ),
@@ -647,8 +650,12 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
             Limit(
                 name="exponential_distribution",
                 text="k = 1 is the exponential distribution: U = c and E = 3 rho c^3",
-                inputs={"shape_k": 1.0, "scale_c_ms": 2.0, "air_density_kgm3": 1.0},
-                expected={"mean_ms": 2.0, "power_density_wm2": 24.0},
+                inputs={
+                    "shape_k": 1.0,
+                    "scale_c_m_per_s": 2.0,
+                    "air_density_kg_per_m3": 1.0,
+                },
+                expected={"mean_m_per_s": 2.0, "power_density_w_per_m2": 24.0},
                 tolerance=Tolerance(
                     rel=1e-15, reason="Gamma(2) and Gamma(4) to an ulp each"
                 ),
@@ -657,10 +664,14 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
                 name="rayleigh_distribution",
                 text="k = 2 is the Rayleigh distribution: U = c sqrt(pi) / 2 and E = "
                 "3 sqrt(pi) rho c^3 / 8",
-                inputs={"shape_k": 2.0, "scale_c_ms": 2.0, "air_density_kgm3": 1.0},
+                inputs={
+                    "shape_k": 2.0,
+                    "scale_c_m_per_s": 2.0,
+                    "air_density_kg_per_m3": 1.0,
+                },
                 expected={
-                    "mean_ms": math.sqrt(math.pi),
-                    "power_density_wm2": 3.0 * math.sqrt(math.pi),
+                    "mean_m_per_s": math.sqrt(math.pi),
+                    "power_density_w_per_m2": 3.0 * math.sqrt(math.pi),
                 },
                 tolerance=Tolerance(
                     rel=1e-15, reason="Gamma(3/2) and Gamma(5/2) to an ulp each"
@@ -691,7 +702,7 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
 
 
 def weibull_moments(
-    shape_k: float, scale_c_ms: float, air_density_kgm3: float
+    shape_k: float, scale_c_m_per_s: float, air_density_kg_per_m3: float
 ) -> WeibullMoments:
     """Return the mean speed and power density of a distribution, spec weibull_moments.
 
@@ -703,7 +714,7 @@ def weibull_moments(
     ----------
     shape_k : float
         The shape parameter.
-    scale_c_ms : float
+    scale_c_m_per_s : float
         The scale parameter [m/s].
 
     Returns
@@ -720,12 +731,13 @@ def weibull_moments(
     x = checked_inputs(
         WEIBULL_MOMENTS,
         shape_k=shape_k,
-        scale_c_ms=scale_c_ms,
-        air_density_kgm3=air_density_kgm3,
+        scale_c_m_per_s=scale_c_m_per_s,
+        air_density_kg_per_m3=air_density_kg_per_m3,
     )
     out = checked_outputs(WEIBULL_MOMENTS, _moments(x))
     return WeibullMoments(
-        mean_ms=out.real("mean_ms"), power_density_wm2=out.real("power_density_wm2")
+        mean_m_per_s=out.real("mean_m_per_s"),
+        power_density_w_per_m2=out.real("power_density_w_per_m2"),
     )
 
 

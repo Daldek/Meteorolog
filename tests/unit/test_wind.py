@@ -95,8 +95,8 @@ def test_the_rose_counts_sectors_classes_and_calms_as_by_hand():
 def test_the_classes_start_at_the_calm_threshold():
     result = _rose(input_file=COUNTED)["result"]
 
-    assert result["calm_ms"] == 0.5
-    assert result["class_bounds_ms"] == [
+    assert result["calm_m_per_s"] == 0.5
+    assert result["class_bounds_m_per_s"] == [
         0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7,
     ]  # fmt: skip
     assert speed_classes([1.0, 2.0], 0.5) == [0.5, 1.0, 2.0]
@@ -193,8 +193,8 @@ def test_opposed_winds_of_equal_speed_have_no_steadiness():
     ).to_dict()["result"]["tables"][0]
 
     assert table["steadiness"] == pytest.approx(0.0, abs=1e-15)
-    assert table["resultant_speed_ms"] == pytest.approx(0.0, abs=1e-14)
-    assert table["mean_speed_ms"] == 5.0
+    assert table["resultant_speed_m_per_s"] == pytest.approx(0.0, abs=1e-14)
+    assert table["mean_speed_m_per_s"] == 5.0
 
 
 def test_a_table_of_calms_only_has_no_direction():
@@ -223,10 +223,12 @@ def test_the_weibull_fit_leaves_the_calms_out():
     fit = plain["result"]["tables"][0]["weibull"]
     with_calms = calmer["result"]["tables"][0]["weibull"]
     assert with_calms["shape_k"] == pytest.approx(fit["shape_k"], rel=1e-12)
-    assert with_calms["scale_c_ms"] == pytest.approx(fit["scale_c_ms"], rel=1e-12)
+    assert with_calms["scale_c_m_per_s"] == pytest.approx(
+        fit["scale_c_m_per_s"], rel=1e-12
+    )
     assert with_calms["count"] == fit["count"] == 3000
     assert fit["shape_k"] == pytest.approx(2.0, rel=0.05)
-    assert fit["scale_c_ms"] == pytest.approx(6.0, rel=0.05)
+    assert fit["scale_c_m_per_s"] == pytest.approx(6.0, rel=0.05)
 
 
 def test_a_table_without_two_different_speeds_has_no_weibull_fit():
@@ -252,16 +254,16 @@ def test_the_speed_statistics_of_a_table():
     ).to_dict()["result"]["tables"][0]
 
     assert (table["count"], table["missing"]) == (5, 0)
-    assert table["mean_ms"] == pytest.approx(4.6, rel=1e-15)
-    assert table["std_ms"] == pytest.approx(math.sqrt(5.8), rel=1e-14)
-    assert (table["max_ms"], table["max_time"]) == (8.0, "2024-07-01T03:00:00Z")
-    assert table["percentiles_ms"] == [4.0, 8.0]
+    assert table["mean_m_per_s"] == pytest.approx(4.6, rel=1e-15)
+    assert table["std_m_per_s"] == pytest.approx(math.sqrt(5.8), rel=1e-14)
+    assert (table["max_m_per_s"], table["max_time"]) == (8.0, "2024-07-01T03:00:00Z")
+    assert table["percentiles_m_per_s"] == [4.0, 8.0]
     assert table["threshold_shares"] == [0.6, 0.0]
     # 0.5 * 1.0 * (8 + 64 + 216 + 512 + 27) / 5 = 82.7 W/m²
-    assert table["power_density_wm2"] == pytest.approx(82.7, rel=1e-14)
+    assert table["power_density_w_per_m2"] == pytest.approx(82.7, rel=1e-14)
     # The highest gust is beside 3 m/s; the factor takes only the mean speeds above
     # 4 m/s, 9/6 and 16/8, not 6/4.
-    assert (table["gust_max_ms"], table["gust_max_time"]) == (
+    assert (table["gust_max_m_per_s"], table["gust_max_time"]) == (
         20.0,
         "2024-07-01T04:00:00Z",
     )
@@ -285,7 +287,7 @@ def test_a_gust_below_its_mean_speed_is_left_out_and_counted():
     # 7.5 / 5 and 5 / 5; 3 m/s is no strong wind, so its gust of 0 is not counted.
     assert table["gust_factor"] == pytest.approx(1.25, rel=1e-15)
     assert (table["gust_factor_pairs"], table["gust_below_mean"]) == (2, 2)
-    assert (table["gust_count"], table["gust_max_ms"]) == (5, 7.9)
+    assert (table["gust_count"], table["gust_max_m_per_s"]) == (5, 7.9)
     found = {item["code"]: item["details"] for item in envelope["notices"]}
     assert found == {
         "gust_below_mean": {"by": "period", "tables": ["period"], "count": 2},
@@ -361,7 +363,7 @@ def test_a_speed_a_storm_can_have_is_a_code_only_when_it_repeats():
     """99.9 m/s is below the highest gust measured, 113.2 m/s."""
     storm = [60.0, 75.0, 99.9, 88.0, 99.9, 99.9, 80.0, 61.0]
     table = run_command("wind speed", times=_hours(8), speed_m_per_s=storm).to_dict()
-    assert table["result"]["tables"][0]["max_ms"] == 99.9
+    assert table["result"]["tables"][0]["max_m_per_s"] == 99.9
 
     gusts = [9.0, 99.9, 12.0, 99.9, 11.0, 8.0, 99.9, 10.0]
     with pytest.raises(InvalidParameterError) as caught:

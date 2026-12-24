@@ -358,19 +358,19 @@ Plain text: `frost: Tmin < Tf; freeze-thaw: Tmin < Tf and Tmax > Ti; ice: Tmax <
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `tmax_c` | $T_x$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-16.7, 37.0]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily maximum temperature: -16.7 to 37.0 °C |
-| `tmin_c` | $T_n$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-27.1, 22.8]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily minimum temperature: -27.1 to 22.8 °C |
-| `frost_tmin_c` | $T_f$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `ice_tmax_c` | $T_i$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `summer_tmax_c` | $T_s$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [25.0, 25.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `hot_tmax_c` | $T_h$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [30.0, 30.0]: Kossowska-Cezak, U. (2014). Zmiany wieloletnie liczby termicznych dni charakterystycznych w Warszawie (1951-2010). Prace Geograficzne 136, 9-30, p. 14, after the Słownik meteorologiczny (2003): a hot day („upalny”) has tmax > 30 °C, a freeze-thaw day („przymrozkowy”) tmin < 0 °C and tmax > 0 °C |
-| `tropical_tmin_c` | $T_t$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [20.0, 20.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `tmax_degc` | $T_x$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-16.7, 37.0]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily maximum temperature: -16.7 to 37.0 °C |
+| `tmin_degc` | $T_n$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-27.1, 22.8]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily minimum temperature: -27.1 to 22.8 °C |
+| `frost_tmin_degc` | $T_f$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `ice_tmax_degc` | $T_i$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `summer_tmax_degc` | $T_s$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [25.0, 25.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `hot_tmax_degc` | $T_h$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [30.0, 30.0]: Kossowska-Cezak, U. (2014). Zmiany wieloletnie liczby termicznych dni charakterystycznych w Warszawie (1951-2010). Prace Geograficzne 136, 9-30, p. 14, after the Słownik meteorologiczny (2003): a hot day („upalny”) has tmax > 30 °C, a freeze-thaw day („przymrozkowy”) tmin < 0 °C and tmax > 0 °C |
+| `tropical_tmin_degc` | $T_t$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [20.0, 20.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
 
 **Constraints**
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `the_same_days` | precondition | tmax_c and tmin_c hold the same days, one value of each a day | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `the_same_days` | precondition | tmax_degc and tmin_degc hold the same days, one value of each a day | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
 
 **Outputs**
 
@@ -400,12 +400,12 @@ None stated.
 **Numerical traps (CMP-6.6)**
 
 - `class_limit`: reference cases etccdi-*-boundary: each threshold and 0.1 °C beyond it
-- `gap_propagation`: type cases tmax_c-nan_element and tmin_c-nan_element: a missing temperature leaves only its own flags missing
+- `gap_propagation`: type cases tmax_degc-nan_element and tmin_degc-nan_element: a missing temperature leaves only its own flags missing
 
 **Properties (CMP-6.5)**
 
 - units: unit_specific
-- monotonic: `tmin_c` decreasing, `frost_tmin_c` increasing
+- monotonic: `tmin_degc` decreasing, `frost_tmin_degc` increasing
 - limit `counting_oracle`: every flag equals the comparison made day by day in a loop, at the ETCCDI's thresholds and beside them, with gaps
 - conservation `a_freeze_thaw_day_is_a_frost_day`: no freeze-thaw day without a frost day
 
@@ -439,16 +439,16 @@ Plain text: `GDD = max(Tm - Tb, 0); HDD = Tr - Tm if Tm <= Tl, else 0 (Eurostat:
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `tmean_c` | $T_m$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-22.2, 29.3]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily mean temperature: -22.2 to 29.3 °C |
-| `growing_base_c` | $T_b$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 10.0]: Wypych, A., Sulikowska, A., Ustrnul, Z. and Czekierda, D. (2017). Variability of growing degree days in Poland in response to ongoing climate changes in Europe. International Journal of Biometeorology 61, 49-59, eq. 1, p. 50: GDD = sum of (T - Tbase) over the days with T > Tbase; the bases 0, 5 and 10 °C |
-| `heating_base_c` | $T_r$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [18.0, 18.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
-| `heating_limit_c` | $T_l$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [15.0, 15.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
+| `tmean_degc` | $T_m$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-22.2, 29.3]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily mean temperature: -22.2 to 29.3 °C |
+| `growing_base_degc` | $T_b$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 10.0]: Wypych, A., Sulikowska, A., Ustrnul, Z. and Czekierda, D. (2017). Variability of growing degree days in Poland in response to ongoing climate changes in Europe. International Journal of Biometeorology 61, 49-59, eq. 1, p. 50: GDD = sum of (T - Tbase) over the days with T > Tbase; the bases 0, 5 and 10 °C |
+| `heating_base_degc` | $T_r$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [18.0, 18.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
+| `heating_limit_degc` | $T_l$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [15.0, 15.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
 
 **Constraints**
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `heating_limit_not_above_base` | precondition | heating_limit_c <= heating_base_c: a heating day lies below the reference temperature, so its degree days are not negative | Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
+| `heating_limit_not_above_base` | precondition | heating_limit_degc <= heating_base_degc: a heating day lies below the reference temperature, so its degree days are not negative | Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
 
 **Outputs**
 
@@ -473,13 +473,13 @@ None stated.
 
 **Numerical traps (CMP-6.6)**
 
-- `gap_propagation`: type case tmean_c-nan_element: a missing day gives missing degree days and no other
+- `gap_propagation`: type case tmean_degc-nan_element: a missing day gives missing degree days and no other
 - `difference_denominator`: none divides; precondition heating_limit_not_above_base keeps Tr - Tm of a heating day >= 0
 
 **Properties (CMP-6.5)**
 
 - units: unit_specific
-- monotonic: `tmean_c` increasing, `growing_base_c` decreasing
+- monotonic: `tmean_degc` increasing, `growing_base_degc` decreasing
 - symmetry `shifted_temperatures`: the temperature and the three thresholds shifted by 1 °C, where the shift is exact in binary, give the same degree days
 
 **Reference cases (CMP-6.1)**
@@ -1232,7 +1232,7 @@ Plain text: `k solves sum v_i^k ln v_i / sum v_i^k - 1/k - (1/n) sum ln v_i = 0,
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `speeds_ms` | $v_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
+| `speeds_m_per_s` | $v_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
 
 **Constraints**
 
@@ -1245,7 +1245,7 @@ Plain text: `k solves sum v_i^k ln v_i / sum v_i^k - 1/k - (1/n) sum ln v_i = 0,
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
 | `shape_k` | - | real | (0.0, inf) | 4 ulp of the bound |
-| `scale_c_ms` | m/s | real | (0.0, inf) | 4 ulp of the bound |
+| `scale_c_m_per_s` | m/s | real | (0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1270,7 +1270,7 @@ None stated.
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_ms` e = 1.0) give outputs times 2^e (`scale_c_ms` e = 1.0)
+- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_m_per_s` e = 1.0) give outputs times 2^e (`scale_c_m_per_s` e = 1.0)
 - limit `likelihood_oracle`: k and c equal the root of eq. (4) found by bisection at 50 digits and eq. (5), on Seguro and Lambert's sample, two speeds, nearly equal speeds and seeded Weibull samples
 - limit `seguro_lambert_sample`: the 72 hourly speeds of Seguro and Lambert's Table 3 give k = 2.93 and c = 5.75 m/s
 - symmetry `speeds_in_another_order`: the speeds in reverse order give the same distribution
@@ -1308,8 +1308,8 @@ Plain text: `U = c Gamma(1 + 1/k); E = (1/2) rho c^3 Gamma(1 + 3/k)`
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
 | `shape_k` | $k$ | - | real | (0.0, inf), test bound high 1000.0 (a shape of 1000 is a spread of about 0.1 % of the speeds, far narrower than any wind) | unstated | [2.0, 3.0]: Badger, J., Hahmann, A., Larsén, X. G., Badger, M., Kelly, M., Olsen, B. T. and Mortensen, N. G. (2015). The Global Wind Atlas: an EUDP project carried out by DTU Wind Energy. Final report, DTU Wind Energy, section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho A^3 Gamma(1 + 3/k), rho the mean density of the air |
-| `scale_c_ms` | $c$ | m/s | real | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
-| `air_density_kgm3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eqs. (5.3) E = (1/2) rho <u^3> and (5.4), the mean power density in terms of the Weibull parameters; section 6.1: the standard density 1.225 kg m^-3 of standard sea level pressure and 15 °C |
+| `scale_c_m_per_s` | $c$ | m/s | real | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
+| `air_density_kg_per_m3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eqs. (5.3) E = (1/2) rho <u^3> and (5.4), the mean power density in terms of the Weibull parameters; section 6.1: the standard density 1.225 kg m^-3 of standard sea level pressure and 15 °C |
 
 **Constraints**
 
@@ -1321,8 +1321,8 @@ Plain text: `U = c Gamma(1 + 1/k); E = (1/2) rho c^3 Gamma(1 + 3/k)`
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `mean_ms` | m/s | real | (0.0, inf) | 4 ulp of the bound |
-| `power_density_wm2` | W/m² | real | (0.0, inf) | 4 ulp of the bound |
+| `mean_m_per_s` | m/s | real | (0.0, inf) | 4 ulp of the bound |
+| `power_density_w_per_m2` | W/m² | real | (0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1344,9 +1344,9 @@ None stated.
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `scale_c_ms` increasing, `air_density_kgm3` increasing
-- scaling `speeds_in_another_unit`: inputs times 2^e (`scale_c_ms` e = 1.0) give outputs times 2^e (`mean_ms` e = 1.0, `power_density_wm2` e = 3.0)
-- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kgm3` e = 1.0) give outputs times 2^e (`power_density_wm2` e = 1.0)
+- monotonic: `scale_c_m_per_s` increasing, `air_density_kg_per_m3` increasing
+- scaling `speeds_in_another_unit`: inputs times 2^e (`scale_c_m_per_s` e = 1.0) give outputs times 2^e (`mean_m_per_s` e = 1.0, `power_density_w_per_m2` e = 3.0)
+- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kg_per_m3` e = 1.0) give outputs times 2^e (`power_density_w_per_m2` e = 1.0)
 - limit `gamma_oracle`: U and E equal the equations with the gamma function at 50 digits (mpmath)
 - limit `exponential_distribution`: k = 1 is the exponential distribution: U = c and E = 3 rho c^3
 - limit `rayleigh_distribution`: k = 2 is the Rayleigh distribution: U = c sqrt(pi) / 2 and E = 3 sqrt(pi) rho c^3 / 8
@@ -1380,14 +1380,14 @@ Plain text: `E = (1/2) rho (1/n) sum v_i^3`
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `speeds_ms` | $v_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
-| `air_density_kgm3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eq. (5.3) E = (1/2) rho <u^3>, the mean power density of the wind; section 6.1: the standard density 1.225 kg m^-3 |
+| `speeds_m_per_s` | $v_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
+| `air_density_kg_per_m3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eq. (5.3) E = (1/2) rho <u^3>, the mean power density of the wind; section 6.1: the standard density 1.225 kg m^-3 |
 
 **Outputs**
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `power_density_wm2` | W/m² | real | [0.0, inf) | 4 ulp of the bound |
+| `power_density_w_per_m2` | W/m² | real | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1404,15 +1404,15 @@ Plain text: `E = (1/2) rho (1/n) sum v_i^3`
 
 **Numerical traps (CMP-6.6)**
 
-- `gap_propagation`: type case speeds_ms-nan: a gap is refused, the caller leaves missing speeds out
+- `gap_propagation`: type case speeds_m_per_s-nan: a gap is refused, the caller leaves missing speeds out
 - `many_small_terms`: limit exact_sums: 10,000 cubes against their exact sum in fractions
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `air_density_kgm3` increasing
-- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_ms` e = 1.0) give outputs times 2^e (`power_density_wm2` e = 3.0)
-- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kgm3` e = 1.0) give outputs times 2^e (`power_density_wm2` e = 1.0)
+- monotonic: `air_density_kg_per_m3` increasing
+- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_m_per_s` e = 1.0) give outputs times 2^e (`power_density_w_per_m2` e = 3.0)
+- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kg_per_m3` e = 1.0) give outputs times 2^e (`power_density_w_per_m2` e = 1.0)
 - limit `steady_wind`: a steady wind of 10 m/s in air of 1.225 kg/m³ carries (1/2) 1.225 1000 = 612.5 W/m²
 - limit `calm`: calm air carries no power
 - limit `exact_sums`: E equals eq. (5.3) with the cubes summed exactly in fractions, on the typical speeds, calms, the record gust and seeded samples of up to 10,000 speeds
@@ -1447,8 +1447,8 @@ Plain text: `G = (1/n) sum g_i / u_i`
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `speeds_ms` | $u_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors |
-| `gusts_ms` | $g_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
+| `speeds_m_per_s` | $u_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors |
+| `gusts_m_per_s` | $g_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
 
 **Constraints**
 
@@ -1478,15 +1478,15 @@ Plain text: `G = (1/n) sum g_i / u_i`
 
 **Numerical traps (CMP-6.6)**
 
-- `singular_at_bound`: range cases of speeds_ms at 0: a mean speed of 0 is refused, its ratio has no value
-- `gap_propagation`: type case speeds_ms-nan: a gap is refused, the caller leaves incomplete pairs out
+- `singular_at_bound`: range cases of speeds_m_per_s at 0: a mean speed of 0 is refused, its ratio has no value
+- `gap_propagation`: type case speeds_m_per_s-nan: a gap is refused, the caller leaves incomplete pairs out
 - `many_small_terms`: limit exact_sums: 10,000 ratios against their exact sum in fractions
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_ms` e = 1.0, `gusts_ms` e = 1.0) give outputs times 2^e (`gust_factor` e = 0.0)
-- scaling `gusts_doubled`: inputs times 2^e (`gusts_ms` e = 1.0) give outputs times 2^e (`gust_factor` e = 1.0)
+- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_m_per_s` e = 1.0, `gusts_m_per_s` e = 1.0) give outputs times 2^e (`gust_factor` e = 0.0)
+- scaling `gusts_doubled`: inputs times 2^e (`gusts_m_per_s` e = 1.0) give outputs times 2^e (`gust_factor` e = 1.0)
 - limit `steady_wind`: gusts equal to the mean speeds give a gust factor of 1
 - limit `exact_sums`: G equals the mean of the ratios summed exactly in fractions, on the typical pairs, a single pair, a gust of 0 and seeded samples of up to 10,000 pairs
 - symmetry `pairs_in_another_order`: the pairs in reverse order give the same gust factor

@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from szkarpawa import Command, MergedOptions, Option, year_range
+from szkarpawa import Command, Option
 
 from meteorolog.catalog._attribution import ATTRIBUTION
-from meteorolog.catalog._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR, YEARS
+from meteorolog.catalog._series import DATES, INPUT_FILE, YEARS
 
 _METEO_DAILY = "tests/fixtures/meteo_daily.csv"
 
@@ -153,7 +153,6 @@ _PRECIPITATION_FLAG_COLUMN = Option(
 _TMEAN_C = Option(
     name="tmean_degc",
     type="number_list",
-    deprecated_names=("tmean_c",),
     description_pl="Średnia dobowa temperatura [°C] w treści, po jednej na datę.",
     description="Inline daily mean air temperature [°C], one per date.",
     unit="degC",
@@ -161,7 +160,6 @@ _TMEAN_C = Option(
 _TMAX_C = Option(
     name="tmax_degc",
     type="number_list",
-    deprecated_names=("tmax_c",),
     description_pl="Maksymalna dobowa temperatura powietrza [°C] w treści.",
     description="Inline daily maximum air temperature [°C], one per date.",
     unit="degC",
@@ -169,7 +167,6 @@ _TMAX_C = Option(
 _TMIN_C = Option(
     name="tmin_degc",
     type="number_list",
-    deprecated_names=("tmin_c",),
     description_pl="Minimalna dobowa temperatura powietrza [°C] w treści.",
     description="Inline daily minimum air temperature [°C], one per date.",
     unit="degC",
@@ -214,7 +211,6 @@ def _celsius(name: str, text: str, text_pl: str) -> Option:
     return Option(
         name=f"{name}_degc",
         type="number",
-        deprecated_names=(f"{name}_c",),
         description_pl=text_pl,
         description=text,
         unit="degC",
@@ -246,13 +242,6 @@ def _reference_years(
             "e.g. `1991-2020`; by default, also for an end left out as in `1991-`, "
             "the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves "
             "climate change. At least 30 years are recommended."
-        ),
-        merges=MergedOptions(
-            (
-                replace(FIRST_YEAR, name="reference_first_year"),
-                replace(LAST_YEAR, name="reference_last_year"),
-            ),
-            year_range,
         ),
     )
 
@@ -650,7 +639,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate temperature",
         operation_id="meteorolog_climate_temperature",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
             "charakterystyczne, stopniodni"
@@ -687,7 +676,11 @@ COMMANDS: tuple[Command, ...] = (
         example_results=(
             {
                 "index": "means",
-                "period": {"normal_years": 4, "max_c": 34.0, "max_date": "2021-07-16"},
+                "period": {
+                    "normal_years": 4,
+                    "max_degc": 34.0,
+                    "max_date": "2021-07-16",
+                },
             },
             {"index": "days", "period": {"hot_days": 1.75, "tropical_nights": 1.75}},
             {"index": "degree_days", "year_type": "hydrological", "first_year": 2020},
@@ -695,7 +688,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "index": "means",
                 "reference_period_years": 3,
-                "period": {"normal_c": 8.2895, "normal_years": 3},
+                "period": {"normal_degc": 8.2895, "normal_years": 3},
             },
         ),
         function="meteorolog.operations.climate_temperature",

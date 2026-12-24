@@ -25,8 +25,8 @@ conservation = []
 name = "speeds_in_another_unit"
 
 [properties.scalings.inputs]
-speeds_ms = 1.0
-gusts_ms = 1.0
+speeds_m_per_s = 1.0
+gusts_m_per_s = 1.0
 
 [properties.scalings.outputs]
 gust_factor = 0.0
@@ -39,7 +39,7 @@ abs = 1e-300
 name = "gusts_doubled"
 
 [properties.scalings.inputs]
-gusts_ms = 1.0
+gusts_m_per_s = 1.0
 
 [properties.scalings.outputs]
 gust_factor = 1.0
@@ -72,7 +72,7 @@ locator = "Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratio
 url = "https://library.wmo.int/idurl/4/68695"
 
 [[variables]]
-name = "speeds_ms"
+name = "speeds_m_per_s"
 symbol = "u_i"
 unit = "m/s"
 kind = "real_array"
@@ -101,7 +101,7 @@ locator = "Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratio
 url = "https://library.wmo.int/idurl/4/68695"
 
 [[variables]]
-name = "gusts_ms"
+name = "gusts_m_per_s"
 symbol = "g_i"
 unit = "m/s"
 kind = "real_array"
@@ -165,12 +165,12 @@ low_inclusive = true
 [[traps]]
 name = "singular_at_bound"
 description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
-test = "range cases of speeds_ms at 0: a mean speed of 0 is refused, its ratio has no value"
+test = "range cases of speeds_m_per_s at 0: a mean speed of 0 is refused, its ratio has no value"
 
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type case speeds_ms-nan: a gap is refused, the caller leaves incomplete pairs out"
+test = "type case speeds_m_per_s-nan: a gap is refused, the caller leaves incomplete pairs out"
 
 [[traps]]
 name = "many_small_terms"

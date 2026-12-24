@@ -1,6 +1,6 @@
 {
   "command": "wind rose",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -102,8 +102,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -650,7 +650,7 @@
         },
         "notices": []
       },
-      "sha256": "63de831dd0384d59130f1d7c2c666a6327cad5a3a9d383bd77705d39e6707098"
+      "sha256": "233af763dae71a000190b9ef55563bdee89fc0b67a4c73c121058cbd98a4c611"
     },
     {
       "name": "example-2",
@@ -715,8 +715,8 @@
               337.5
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -1605,7 +1605,7 @@
         },
         "notices": []
       },
-      "sha256": "aad9faade66b09f6a9f0e9b9e5dee77d3c8db1d79d693367382c1fe4e7847f8b"
+      "sha256": "d5ab70bf33873e569ed89c087158e35556c6b79d42610ea6aa925dae6e6fadaa"
     },
     {
       "name": "example-3",
@@ -1762,8 +1762,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -2310,7 +2310,7 @@
         },
         "notices": []
       },
-      "sha256": "bb8d2f26070ce773511ec49d6f2d9e79707aaa05c3cda125ad9d1d1f6a99f550"
+      "sha256": "aa12051974786d59f4ca77765d94c1993637b7aa43c0455461548e31202751d3"
     },
     {
       "name": "by-year",
@@ -2413,8 +2413,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -3488,7 +3488,7 @@
         },
         "notices": []
       },
-      "sha256": "de0ec2992d9a17abc82a9f763279c125e1c8c4d4acd3059669a10dbc45b51fbe"
+      "sha256": "e473045978750081c8a9136ca987bb7524ef8c318974802ae6f1adea19a1e4fb"
     },
     {
       "name": "by-month-36",
@@ -3692,8 +3692,8 @@
               355.0
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -10475,7 +10475,7 @@
         },
         "notices": []
       },
-      "sha256": "16475c3c3701b15a814a2eda5e3c37abbe50f528229d6238de9766ebd0fb3350"
+      "sha256": "89d96f4769afc9520016810c10fd7f890ed6479bc5fae36ee8e71e7c502c4255"
     },
     {
       "name": "years-calm",
@@ -10585,8 +10585,8 @@
               348.75
             ]
           ],
-          "calm_ms": 1.0,
-          "class_bounds_ms": [
+          "calm_m_per_s": 1.0,
+          "class_bounds_m_per_s": [
             1.0,
             3.0,
             6.0
@@ -10818,7 +10818,7 @@
         },
         "notices": []
       },
-      "sha256": "688bfc35bdfa75605dc6f4567624eb11310bf90e833bf3e789e3a11befe17776"
+      "sha256": "ec364288c492aa3acff4da3208f8a90ebe6a98c9d75dd54b1d3d5a63b5c7c7a7"
     },
     {
       "name": "ten-minutes-write",
@@ -10882,8 +10882,8 @@
               337.5
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -11198,7 +11198,7 @@
         },
         "notices": []
       },
-      "sha256": "dfb6caa1194364c8cbdb542435ab36df219c55565330f1d1166b69116f4876f9"
+      "sha256": "108f8ee31859f247940a8cd8a24a2ee90e529876b5db7a128d47890c1b0ad307"
     },
     {
       "name": "inline-edges",
@@ -11330,8 +11330,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -11878,7 +11878,7 @@
         },
         "notices": []
       },
-      "sha256": "cd156f6052ce598e747910bebba3e0254ed00c7458113f54eca957e376ae7b3c"
+      "sha256": "ced3a42e7c7312315064986e2018abfedfaef18f5f8439b0f4c3eaa03b0db15a"
     },
     {
       "name": "hand-counted",
@@ -11980,8 +11980,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -12528,7 +12528,7 @@
         },
         "notices": []
       },
-      "sha256": "7eb042d1ebd0f2598e22bcf36e1b23e69c86008323c909910c66894e63ee3750"
+      "sha256": "76d9a08db0d7fe47e036edc62f41153ae7ada5ccd814a349398a2cddb6791ebd"
     },
     {
       "name": "left-out-year",
@@ -12631,8 +12631,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -13192,7 +13192,7 @@
           }
         ]
       },
-      "sha256": "4f630f847df00f23535ed59120409b0488276b9e454d7341dc6dd134010184ba"
+      "sha256": "030161eada506a8424f24b73de4c4225b3376e3a3252029cee9acbb12c9759d9"
     },
     {
       "name": "inline-calms",
@@ -13311,8 +13311,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -13859,7 +13859,7 @@
         },
         "notices": []
       },
-      "sha256": "f994c7cbca48c1e093d4d4a823a861375e7d060958999076121d9effcb05b714"
+      "sha256": "9afa9427ef82e8ecb125df985c025526259e781ba6ce0aa9a41706f2b38784a7"
     },
     {
       "name": "error-times",
@@ -14076,8 +14076,8 @@
               348.75
             ]
           ],
-          "calm_ms": 0.5,
-          "class_bounds_ms": [
+          "calm_m_per_s": 0.5,
+          "class_bounds_m_per_s": [
             0.5,
             1.6,
             3.4,
@@ -14638,7 +14638,7 @@
           }
         ]
       },
-      "sha256": "c1aca7b9def4cd4a12983aaa25d5e9b3eb0b0b822669ca35b2c6f7a42bddebc0"
+      "sha256": "e0832ab7849cf46b3c82c4e0b351da5fa7a49ca2c163919d44dd2711bdca09b0"
     },
     {
       "name": "error-gap-code",
