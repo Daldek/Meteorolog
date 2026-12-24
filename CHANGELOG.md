@@ -14,7 +14,8 @@ All notable changes to Meteorolog. The format follows
   `files`, `source` and `hidden`.
 - Szkarpawa's contract suite runs on Meteorolog (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
-  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
 
 ### Changed
 
@@ -40,11 +41,11 @@ All notable changes to Meteorolog. The format follows
   MCP tool has.
 - `wind rose` and `wind direction` give the notice `directions_in_tens` when directions
   given in tens of degrees fill the sectors unevenly
-  ([ADR-002](docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)).
-  `computation_version` 2; the counts are the same.
+  ([ADR-002](docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)). The
+  counts are the same.
 - `wind speed` gives the speeds of zero left out of the Weibull fit
   (`weibull.zero_count`) and the notice `gust_period_unknown` for a gust factor from a
-  series with a step above 10 minutes. `computation_version` 2.
+  series with a step above 10 minutes.
 - **A provider's code of a gap in a daily series is refused** by the six `climate`
   commands ([ADR-003](docs/decisions/003-a-providers-code-of-a-gap.md)):
   `validation_error`, `details.reason` `gap_code`, with the code, its count and its first
@@ -54,6 +55,12 @@ All notable changes to Meteorolog. The format follows
   a `data_error` `negative_value`. To do: empty the cells of the codes. Obserwator's
   exports hold none. `computation_version` 3 for `climate precipitation`, 2 for the other
   five; results do not change.
+- **A provider's code of a gap in a wind speed or a gust is refused** by `wind rose`, `wind
+  speed` and `wind direction`, by the same rule: 999, 999.9 or -999 always, 99.9 when it
+  repeats more often than the values near it. The error gives the code, its count and
+  `first_time`. Before, such speeds were computed with: a mean of 55.7 m/s from hours of 4
+  to 8 m/s. To do: empty the cells of the codes. `computation_version` 3 for the three;
+  results do not change.
 - The texts name R95p and its share as what they are: `sums_mm` is the ETCCDI's R95pTOT
   in mm, `shares_percent` is ClimPACT's index. USAGE says that the SPI is held within
   ±3.09.

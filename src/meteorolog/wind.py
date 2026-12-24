@@ -60,7 +60,7 @@ from typing import Any, Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk import check_bounds, mean_vector, rose
+from statystyk import check_bounds, mean_vector, rose, tens_in_sectors
 from szkarpawa import (
     CalculationError,
     InvalidParameterError,
@@ -736,7 +736,8 @@ def tens_of_degrees(
 
     Such directions fill sectors whose width is no multiple of ten degrees unevenly:
     of 16 sectors those on north, east, south and west hold three of them, the others
-    two (Droppo and Napier, 2008). No count is corrected for it.
+    two (Droppo and Napier, 2008; Statystyk's :func:`statystyk.tens_in_sectors`). No
+    count is corrected for it.
 
     Parameters
     ----------
@@ -754,18 +755,14 @@ def tens_of_degrees(
     TensOfDegrees or None
         The tables, ``None`` without one or when each sector holds as many tens.
     """
-    tens = np.arange(10.0, 361.0, 10.0)
-    held = rose(tens, np.ones(tens.size), sectors=sectors, bounds=[0.0]).sector_counts
-    if max(held) == min(held):
-        return None
-    known = (speeds_ms >= calm_ms) & ~np.isnan(directions_deg)
-    tables = [
-        _key_value(key)
-        for key, rows in table_groups(times, by)
-        if (counted := directions_deg[rows[known[rows]]]).size
-        and not bool(np.any(counted % 10.0))
-    ]
-    return TensOfDegrees(tables, max(held), min(held)) if tables else None
+    counted = speeds_ms >= calm_ms
+    tables: list[int | str] = []
+    for key, rows in table_groups(times, by):
+        held = tens_in_sectors(directions_deg[rows[counted[rows]]], sectors)
+        if held is not None:
+            tables.append(_key_value(key))
+            most, fewest = held
+    return TensOfDegrees(tables, most, fewest) if tables else None
 
 
 # --- the power density and the gust factor (Tier A) ----------------------------------

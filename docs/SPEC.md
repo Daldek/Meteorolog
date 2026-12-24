@@ -280,6 +280,10 @@ An option that belongs to one `index` has no catalog default: its description sa
   unchanged) with `time_column` (`time`), `speed_column` (`wind_speed`, finds
   `wind_speed [m/s]`), `direction_column` (`wind_direction`; `wind rose`, `wind
   direction`), `gust_column` (`wind_gust` when the file has it; `wind speed`).
+- **Codes of a gap:** a speed or a gust that holds a provider's code (999.9, -999, 99.9
+  that repeats) is `validation_error` `gap_code`, by the rule of the daily series with the
+  limits 0 to 113.2 m/s ([ADR-003](decisions/003-a-providers-code-of-a-gap.md)), with the
+  code, its count and `first_time`.
 - **Period and tables:** `first_year`, `last_year` (calendar years in UTC); `by`:
   `period` (default, one table), `year`, `season` (DJF, MAM, JJA, SON over all years)
   or `month` (each calendar month over all years).

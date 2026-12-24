@@ -37,6 +37,13 @@ have: a day of 99.9 mm and a snow cover of 99 cm happen.
    below 0.
 6. `computation_version` rises by one for the six commands: each can refuse a code. No
    result changes.
+7. **The speeds and gusts of the three `wind` commands follow the same rule**, with the
+   limits 0 to 113.2 m/s, the highest gust measured (Barrow Island, 1996;
+   [WMO's archive](https://wmo.int/asu-map?map=Wind_028)), and `first_time` in the place of
+   `first_date`. A mean speed has the limit of a gust: WMO's archive has no record of a mean.
+   Before, twelve codes of 999.9 in 240 hours of 4 to 8 m/s made a mean of 55.7 m/s and a
+   power density of 31 million W/m². A direction outside 0 to 360 was refused already
+   (`out_of_range`). `computation_version` rises by one for the three.
 
 ## The rule on real series
 
@@ -63,7 +70,7 @@ The last column counts the series with at least three missing days for 99 and 99
 
 ## Consequences
 
-- One or two codes of 99.9 in a precipitation, and few codes of 99 in the snow of a place
+- One or two codes of 99.9 in a precipitation or a wind speed, and few codes of 99 in the snow of a place
   where a metre is common, are computed with. The usage guide says so.
 - A true day of 999.9 mm in a series without another of 500 mm would be refused.
 

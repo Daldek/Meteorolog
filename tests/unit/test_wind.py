@@ -315,6 +315,58 @@ def test_the_weibull_fit_counts_the_zeros_it_leaves_out():
     assert (fit["count"], fit["zero_count"]) == (3, 2)
 
 
+_SPEEDS = [4.0, 5.5, 8.0, 6.2, 7.1, 4.4, 5.0, 6.6]
+
+
+@pytest.mark.parametrize("code", [999.9, 999.0, 99999.999])
+@pytest.mark.parametrize("command", ["wind rose", "wind speed", "wind direction"])
+def test_one_code_of_a_gap_in_the_speeds_is_refused(command, code):
+    options = {"times": _hours(8), "speed_ms": [*_SPEEDS[:3], code, *_SPEEDS[4:]]}
+    if command != "wind speed":
+        options["direction_deg"] = [200.0] * 8
+
+    with pytest.raises(InvalidParameterError) as caught:
+        run_command(command, **options)
+
+    assert caught.value.details == {
+        "option": "speed_ms",
+        "reason": "gap_code",
+        "variable": "wind_speed",
+        "value": code,
+        "count": 1,
+        "first_row": 4,
+        "first_time": "2024-07-01T03:00:00Z",
+    }
+
+
+def test_a_code_of_a_gap_in_a_file_names_its_column(tmp_path):
+    path = tmp_path / "wind.csv"
+    rows = [f"{t},{v},-999" for t, v in zip(_hours(8), _SPEEDS, strict=True)]
+    path.write_text("\n".join(["time,wind_speed [m/s],wind_gust [m/s]", *rows]))
+
+    with pytest.raises(InvalidParameterError) as caught:
+        run_command("wind speed", input_file=str(path))
+
+    details = caught.value.details
+    assert (details["reason"], details["column"]) == ("gap_code", "wind_gust [m/s]")
+    assert (details["value"], details["count"]) == (-999.0, 8)
+
+
+def test_a_speed_a_storm_can_have_is_a_code_only_when_it_repeats():
+    """99.9 m/s is below the highest gust measured, 113.2 m/s."""
+    storm = [60.0, 75.0, 99.9, 88.0, 99.9, 99.9, 80.0, 61.0]
+    table = run_command("wind speed", times=_hours(8), speed_ms=storm).to_dict()
+    assert table["result"]["tables"][0]["max_ms"] == 99.9
+
+    gusts = [9.0, 99.9, 12.0, 99.9, 11.0, 8.0, 99.9, 10.0]
+    with pytest.raises(InvalidParameterError) as caught:
+        run_command("wind speed", times=_hours(8), speed_ms=_SPEEDS, gust_ms=gusts)
+    assert (caught.value.details["option"], caught.value.details["count"]) == (
+        "gust_ms",
+        3,
+    )
+
+
 @pytest.mark.parametrize("command", ["wind rose", "wind direction"])
 def test_directions_in_tens_are_named_per_table(command):
     """July in tens of degrees but for a calm, August with a direction of 45."""

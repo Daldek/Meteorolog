@@ -139,6 +139,13 @@ observations counted, which for a regular series is a share of time; hourly and
 10-minute series are read alike. A speed below `calm_ms` (0.5 m/s by default) is a
 calm, counted apart whatever its direction.
 
+A missing value is an empty cell (`null` in a JSON file). A provider's code of a gap in a
+speed or a gust is refused as in a daily series (above), with `first_time` instead of
+`first_date`: any code below 0 or above 113.2 m/s, the highest gust measured (999, 999.9,
+-999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
+other values within a tenth of it, unless it stands beside values at least half as large.
+A direction outside 0 to 360 (999) is refused as `out_of_range`.
+
 ### The providers' lines
 
 The lines that a data provider's terms require (IMGW-PIB, ČHMÚ, Gdańskie Wody) come
@@ -658,7 +665,7 @@ in a problem document. The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | missing, unknown or out-of-range option; a provider's code of a gap in a daily series (`gap_code`) |
+| `validation_error` | 2 | missing, unknown or out-of-range option; a provider's code of a gap in a daily series, a wind speed or a gust (`gap_code`) |
 | `not_found` | 3 | unknown command or missing input file |
 | `conflict` | 4 | the SVG of `wind rose` or the output of `commands guide` or `commands batch` exists |
 | `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
