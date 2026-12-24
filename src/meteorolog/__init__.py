@@ -14,8 +14,9 @@ registry, the five functions that drive any command of the catalog (AGI-2.1) --
 :func:`list_commands`, :func:`command_schema`, :func:`validate_command`,
 :func:`check_command` and :func:`run_command` -- and the two that write and read its
 command lines, :func:`format_command` and :func:`parse_command`. The catalog is
-declared once in :data:`meteorolog.tool.TOOL`, from which Szkarpawa makes the command
-line, the MCP and REST servers and the agent guides. The statistics live in their
+declared once in :data:`TOOL`, from which Szkarpawa makes the command line, the MCP and
+REST servers and the agent guides; a program that reads the specs of the formulas, as
+Hydrolog's handbook does, reads them from it. The statistics live in their
 modules (:mod:`meteorolog.precipitation`, :mod:`meteorolog.spi`,
 :mod:`meteorolog.wind`...) and the operation of each command in
 :mod:`meteorolog.operations`.
@@ -45,6 +46,8 @@ from szkarpawa import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
+    from meteorolog.tool import TOOL
+
 __version__ = "0.2.0"
 __author__ = "Piotr de Bever"
 
@@ -59,6 +62,7 @@ __all__ = [
     "NotFoundError",
     "OutputError",
     "SzkarpawaError",
+    "TOOL",
     "__version__",
     "check_command",
     "command_schema",
@@ -68,6 +72,21 @@ __all__ = [
     "run_command",
     "validate_command",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """Import the catalog when :data:`TOOL` is first used."""
+    if name != "TOOL":
+        raise AttributeError(f"module 'meteorolog' has no attribute {name!r}")
+    from meteorolog.tool import TOOL
+
+    globals()["TOOL"] = TOOL
+    return TOOL
+
+
+def __dir__() -> list[str]:
+    """List the public names, :data:`TOOL` among them."""
+    return sorted(set(globals()) | set(__all__))
 
 
 def list_commands(*, limit: int | None = None, cursor: str | None = None) -> Document:

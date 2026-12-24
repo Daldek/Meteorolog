@@ -486,7 +486,9 @@ result and compute again when it differs. The reference corpus
 
 ## 6. Python modules
 
-`meteorolog.run_command` and the other catalog functions are the stable entry points;
+`meteorolog.run_command` and the other catalog functions are the stable entry points, with
+`meteorolog.TOOL`, the catalog as Szkarpawa's `Tool`, whose `formula_specs()` are the specs of
+the formulas;
 `meteorolog.operations` has one typed function per command (`climate_precipitation`,
 ..., `climate_hydrothermal`, `wind_rose`, `wind_speed`, `wind_direction`). The
 computations behind them:

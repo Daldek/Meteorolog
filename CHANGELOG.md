@@ -8,6 +8,8 @@ All notable changes to Meteorolog. The format follows
 
 ### Added
 
+- `meteorolog.TOOL`, the catalog with the specs of its formulas, is public (Nogat AGI-7.1),
+  as Statystyk's is: Hydrolog's handbook reads it.
 - The settings `port`, `hosts` and `job_limit` of `meteorolog server`, and the keys of its
   clients (Nogat AGI-6.13): `keys/meteorolog-front.key` or the file
   `METEOROLOG_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
