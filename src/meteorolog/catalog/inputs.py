@@ -566,7 +566,7 @@ def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str
         source.fail(
             f"the series' {name!r} must be a{' non-empty' if name == 'name' else ''} "
             "text",
-            reason="type",
+            reason="wrong_type",
             field=name,
         )
     if name == "variable" and not _VARIABLE.fullmatch(value):
@@ -587,13 +587,15 @@ def _series_list(
     cells = payload[name]
     if not isinstance(cells, list) or not cells:
         source.fail(
-            f"the series' {name!r} must be a non-empty list", reason="type", field=name
+            f"the series' {name!r} must be a non-empty list",
+            reason="wrong_type",
+            field=name,
         )
     for index, cell in enumerate(cells):
         if isinstance(cell, bool) or not isinstance(cell, item):
             source.fail(
                 f"the series' {name!r}: item {index} is {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 index=index,
                 value=_shown(cell),
@@ -1018,7 +1020,7 @@ def parse_dates(
     """
     source = _Source(option=option)
     if isinstance(dates, str) or not isinstance(dates, Sequence | np.ndarray):
-        source.fail("must be a list of ISO dates", reason="type")
+        source.fail("must be a list of ISO dates", reason="wrong_type")
     cells = dates.tolist() if isinstance(dates, np.ndarray) else list(dates)
     return _to_dates(cells, source, None)
 
@@ -1048,6 +1050,6 @@ def parse_times(
     """
     source = _Source(option=option)
     if isinstance(times, str) or not isinstance(times, Sequence | np.ndarray):
-        source.fail("must be a list of ISO 8601 instants", reason="type")
+        source.fail("must be a list of ISO 8601 instants", reason="wrong_type")
     cells = times.tolist() if isinstance(times, np.ndarray) else list(times)
     return _to_times(cells, source, None)
