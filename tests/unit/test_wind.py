@@ -116,7 +116,7 @@ def test_a_season_pools_its_months_over_the_years():
     times += ["2024-03-01T00:00Z", "2024-12-01T00:00Z"]
     result = _rose(
         times=times,
-        speed_ms=[2.0, 3.0, 4.0, 5.0, 6.0],
+        speed_m_per_s=[2.0, 3.0, 4.0, 5.0, 6.0],
         direction_deg=[90.0, 90.0, 90.0, 90.0, 90.0],
         by="season",
     )["result"]
@@ -144,7 +144,7 @@ def test_the_tables_of_years_and_months_follow_the_calendar_in_utc():
 def test_an_offset_is_read_as_its_utc_instant():
     result = _rose(
         times=["2024-01-01T00:30+01:00", "2024-01-01T01:00+01:00"],
-        speed_ms=[3.0, 4.0],
+        speed_m_per_s=[3.0, 4.0],
         direction_deg=[10.0, 20.0],
         by="year",
     )["result"]
@@ -188,7 +188,7 @@ def test_opposed_winds_of_equal_speed_have_no_steadiness():
     table = run_command(
         "wind direction",
         times=_hours(2),
-        speed_ms=[5.0, 5.0],
+        speed_m_per_s=[5.0, 5.0],
         direction_deg=[90.0, 270.0],
     ).to_dict()["result"]["tables"][0]
 
@@ -199,7 +199,10 @@ def test_opposed_winds_of_equal_speed_have_no_steadiness():
 
 def test_a_table_of_calms_only_has_no_direction():
     table = run_command(
-        "wind direction", times=_hours(2), speed_ms=[0.2, 0.0], direction_deg=[0, 90]
+        "wind direction",
+        times=_hours(2),
+        speed_m_per_s=[0.2, 0.0],
+        direction_deg=[0, 90],
     ).to_dict()["result"]["tables"][0]
 
     assert (table["count"], table["calm_count"], table["calm_share"]) == (0, 2, 1.0)
@@ -210,9 +213,11 @@ def test_a_table_of_calms_only_has_no_direction():
 def test_the_weibull_fit_leaves_the_calms_out():
     rng = np.random.default_rng(20261207)
     speeds = np.round(rng.weibull(2.0, 3000) * 6.0, 2).clip(0.01).tolist()
-    plain = run_command("wind speed", times=_hours(3000), speed_ms=speeds).to_dict()
+    plain = run_command(
+        "wind speed", times=_hours(3000), speed_m_per_s=speeds
+    ).to_dict()
     calmer = run_command(
-        "wind speed", times=_hours(3100), speed_ms=[*speeds, *([0.0] * 100)]
+        "wind speed", times=_hours(3100), speed_m_per_s=[*speeds, *([0.0] * 100)]
     ).to_dict()
 
     fit = plain["result"]["tables"][0]["weibull"]
@@ -226,7 +231,7 @@ def test_the_weibull_fit_leaves_the_calms_out():
 
 def test_a_table_without_two_different_speeds_has_no_weibull_fit():
     envelope = run_command(
-        "wind speed", times=_hours(3), speed_ms=[4.0, 4.0, 0.0], by="month"
+        "wind speed", times=_hours(3), speed_m_per_s=[4.0, 4.0, 0.0], by="month"
     ).to_dict()
 
     assert envelope["result"]["tables"][0]["weibull"] is None
@@ -239,11 +244,11 @@ def test_the_speed_statistics_of_a_table():
     table = run_command(
         "wind speed",
         times=_hours(5),
-        speed_ms=[2.0, 4.0, 6.0, 8.0, 3.0],
-        gust_ms=[3.0, 6.0, 9.0, 16.0, 20.0],
-        thresholds_ms=[4.0, 8.5],
+        speed_m_per_s=[2.0, 4.0, 6.0, 8.0, 3.0],
+        gust_m_per_s=[3.0, 6.0, 9.0, 16.0, 20.0],
+        thresholds_m_per_s=[4.0, 8.5],
         percentiles=[50.0, 100.0],
-        air_density_kgm3=1.0,
+        air_density_kg_per_m3=1.0,
     ).to_dict()["result"]["tables"][0]
 
     assert (table["count"], table["missing"]) == (5, 0)
@@ -272,8 +277,8 @@ def test_a_gust_below_its_mean_speed_is_left_out_and_counted():
     envelope = run_command(
         "wind speed",
         times=_hours(5),
-        speed_ms=[5.0, 6.0, 8.0, 3.0, 5.0],
-        gust_ms=[7.5, 0.0, 7.9, 0.0, 5.0],
+        speed_m_per_s=[5.0, 6.0, 8.0, 3.0, 5.0],
+        gust_m_per_s=[7.5, 0.0, 7.9, 0.0, 5.0],
     ).to_dict()
     table = envelope["result"]["tables"][0]
 
@@ -290,7 +295,7 @@ def test_a_gust_below_its_mean_speed_is_left_out_and_counted():
 
 def test_only_impossible_gusts_leave_no_gust_factor():
     envelope = run_command(
-        "wind speed", times=_hours(2), speed_ms=[5.0, 6.0], gust_ms=[0.0, 0.0]
+        "wind speed", times=_hours(2), speed_m_per_s=[5.0, 6.0], gust_m_per_s=[0.0, 0.0]
     ).to_dict()
     table = envelope["result"]["tables"][0]
 
@@ -301,7 +306,7 @@ def test_only_impossible_gusts_leave_no_gust_factor():
 def test_a_ten_minute_series_with_a_gap_has_known_gust_periods():
     times = [f"2024-07-01T{hour:02d}:{m}0Z" for hour in (0, 5) for m in range(6)]
     envelope = run_command(
-        "wind speed", times=times, speed_ms=[5.0] * 12, gust_ms=[7.0] * 12
+        "wind speed", times=times, speed_m_per_s=[5.0] * 12, gust_m_per_s=[7.0] * 12
     ).to_dict()
 
     assert "gust_period_unknown" not in _codes(envelope)
@@ -309,7 +314,7 @@ def test_a_ten_minute_series_with_a_gap_has_known_gust_periods():
 
 def test_the_weibull_fit_counts_the_zeros_it_leaves_out():
     fit = run_command(
-        "wind speed", times=_hours(5), speed_ms=[0.0, 2.0, 0.0, 4.0, 3.0]
+        "wind speed", times=_hours(5), speed_m_per_s=[0.0, 2.0, 0.0, 4.0, 3.0]
     ).to_dict()["result"]["tables"][0]["weibull"]
 
     assert (fit["count"], fit["zero_count"]) == (3, 2)
@@ -321,7 +326,7 @@ _SPEEDS = [4.0, 5.5, 8.0, 6.2, 7.1, 4.4, 5.0, 6.6]
 @pytest.mark.parametrize("code", [999.9, 999.0, 99999.999])
 @pytest.mark.parametrize("command", ["wind rose", "wind speed", "wind direction"])
 def test_one_code_of_a_gap_in_the_speeds_is_refused(command, code):
-    options = {"times": _hours(8), "speed_ms": [*_SPEEDS[:3], code, *_SPEEDS[4:]]}
+    options = {"times": _hours(8), "speed_m_per_s": [*_SPEEDS[:3], code, *_SPEEDS[4:]]}
     if command != "wind speed":
         options["direction_deg"] = [200.0] * 8
 
@@ -329,7 +334,7 @@ def test_one_code_of_a_gap_in_the_speeds_is_refused(command, code):
         run_command(command, **options)
 
     assert caught.value.details == {
-        "option": "speed_ms",
+        "option": "speed_m_per_s",
         "reason": "gap_code",
         "variable": "wind_speed",
         "value": code,
@@ -355,14 +360,16 @@ def test_a_code_of_a_gap_in_a_file_names_its_column(tmp_path):
 def test_a_speed_a_storm_can_have_is_a_code_only_when_it_repeats():
     """99.9 m/s is below the highest gust measured, 113.2 m/s."""
     storm = [60.0, 75.0, 99.9, 88.0, 99.9, 99.9, 80.0, 61.0]
-    table = run_command("wind speed", times=_hours(8), speed_ms=storm).to_dict()
+    table = run_command("wind speed", times=_hours(8), speed_m_per_s=storm).to_dict()
     assert table["result"]["tables"][0]["max_ms"] == 99.9
 
     gusts = [9.0, 99.9, 12.0, 99.9, 11.0, 8.0, 99.9, 10.0]
     with pytest.raises(InvalidParameterError) as caught:
-        run_command("wind speed", times=_hours(8), speed_ms=_SPEEDS, gust_ms=gusts)
+        run_command(
+            "wind speed", times=_hours(8), speed_m_per_s=_SPEEDS, gust_m_per_s=gusts
+        )
     assert (caught.value.details["option"], caught.value.details["count"]) == (
-        "gust_ms",
+        "gust_m_per_s",
         3,
     )
 
@@ -376,7 +383,7 @@ def test_directions_in_tens_are_named_per_table(command):
             "2024-08-01T00:00Z",
             "2024-08-01T01:00Z",
         ],
-        "speed_ms": [3.0, 4.0, 5.0, 0.1, 3.0, 4.0],
+        "speed_m_per_s": [3.0, 4.0, 5.0, 0.1, 3.0, 4.0],
         "direction_deg": [350.0, 10.0, 360.0, 33.0, 45.0, 90.0],
         "by": "month",
     }
@@ -476,12 +483,16 @@ def test_the_drawing_must_not_replace_the_input(tmp_path: Path):
             "times",
             "times_not_increasing",
         ),
-        ({"speed_ms": [3.0, -0.1]}, "speed_ms", "minimum"),
-        ({"direction_deg": [10.0, 360.5]}, "direction_deg", "maximum"),
-        ({"speed_ms": [3.0]}, "speed_ms", "length_mismatch"),
-        ({"sectors": 12}, "sectors", "choice"),
+        ({"speed_m_per_s": [3.0, -0.1]}, "speed_m_per_s", "out_of_range"),
+        ({"direction_deg": [10.0, 360.5]}, "direction_deg", "out_of_range"),
+        ({"speed_m_per_s": [3.0]}, "speed_m_per_s", "length_mismatch"),
+        ({"sectors": 12}, "sectors", "not_allowed"),
         ({"speed_column": "wind_speed"}, "speed_column", "conflict"),
-        ({"class_bounds_ms": [0.0, 3.0, 2.0]}, "class_bounds_ms", "not_increasing"),
+        (
+            {"class_bounds_m_per_s": [0.0, 3.0, 2.0]},
+            "class_bounds_m_per_s",
+            "not_increasing",
+        ),
     ],
     ids=[
         "times",
@@ -496,7 +507,7 @@ def test_the_drawing_must_not_replace_the_input(tmp_path: Path):
 def test_a_wrong_inline_option_is_named(options, option, reason):
     given = {
         "times": ["2024-01-01T00:00Z", "2024-01-01T01:00Z"],
-        "speed_ms": [3.0, 4.0],
+        "speed_m_per_s": [3.0, 4.0],
         "direction_deg": [10.0, 20.0],
         **options,
     }
@@ -529,7 +540,7 @@ def test_a_wrong_value_of_a_file_names_its_row_and_column(tmp_path: Path):
 
 def test_a_period_without_a_speed_is_a_calculation_error():
     with pytest.raises(CalculationError) as caught:
-        _rose(input_file=COUNTED, first_year=2025)
+        _rose(input_file=COUNTED, years="2025-")
 
     assert caught.value.details["reason"] == "no_values_in_period"
     assert caught.value.details["available"] == [2024, 2024]

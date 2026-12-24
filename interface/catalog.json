@@ -47,7 +47,7 @@
         [
           "dates",
           "precipitation_mm",
-          "tmean_c"
+          "tmean_degc"
         ],
         [
           "input_file"
@@ -91,11 +91,11 @@
             }
           },
           "items": "number",
-          "name": "tmean_c",
+          "name": "tmean_degc",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
@@ -158,34 +158,22 @@
           "type": "string"
         },
         {
-          "description": "First calendar year of the period; by default the first year with a value. At least 30 years are recommended.",
+          "description": "The calendar years of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok kalendarzowy okresu; domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata kalendarzowe okresu: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. Zalecane co najmniej 30."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last calendar year of the period; by default the last with a value.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Ostatni rok kalendarzowy okresu; domyślnie ostatni z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
-          "i18n": {
-            "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -270,7 +258,7 @@
           }
         },
         {
-          "call": "meteorolog climate precipitation --index intensity --input-file tests/fixtures/meteo_daily.csv --year-type hydrological --first-year 2020 --last-year 2023",
+          "call": "meteorolog climate precipitation --index intensity --input-file tests/fixtures/meteo_daily.csv --year-type hydrological --years 2020-2023",
           "result": {
             "index": "intensity",
             "period_years": 4,
@@ -295,7 +283,7 @@
           }
         },
         {
-          "call": "meteorolog climate precipitation --index sums --input-file tests/fixtures/meteo_daily.csv --first-year 2022 --last-year 2023 --reference-first-year 2019 --reference-last-year 2021",
+          "call": "meteorolog climate precipitation --index sums --input-file tests/fixtures/meteo_daily.csv --years 2022-2023 --reference-years 2019-2021",
           "result": {
             "first_year": 2022,
             "index": "sums",
@@ -491,65 +479,35 @@
           "type": "string"
         },
         {
-          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
           "examples": [
-            2020,
-            2022
+            "2020-2023",
+            "2022-2023"
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata okresu (rodzaju `year_type`): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. Zalecane co najmniej 30."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "description": "Only for `index` sums, heavy and seasonality: the years (of `year_type`) of the reference period of the normals, the wet-day percentiles and the regime, e.g. `1991-2020`; by default, also for an end left out as in `1991-`, the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves climate change. At least 30 years are recommended.",
           "examples": [
-            2023
+            "2019-2021"
           ],
           "i18n": {
             "pl": {
-              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
+              "description": "Tylko dla `index` sums, heavy i seasonality: lata (rodzaju `year_type`) okresu odniesienia normalnych, percentyli dni mokrych i reżimu, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "last_year",
+          "name": "reference_years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Only for `index` sums, heavy and seasonality: first year (of `year_type`) of the reference period of the normals, the wet-day percentiles and the regime; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
-          "examples": [
-            2019
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Tylko dla `index` sums, heavy i seasonality: pierwszy rok (rodzaju `year_type`) okresu odniesienia normalnych, percentyli dni mokrych i reżimu; domyślnie `first_year` wyniku (okres analizy). Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu."
-            }
-          },
-          "min": 1,
-          "name": "reference_first_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Only for `index` sums, heavy and seasonality: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
-          "examples": [
-            2021
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Tylko dla `index` sums, heavy i seasonality: ostatni rok okresu odniesienia; domyślnie `last_year` wyniku. Zalecane co najmniej 30 lat."
-            }
-          },
-          "min": 1,
-          "name": "reference_last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "description": "Only for `index` maxima: durations of the multi-day sums [days], whole numbers from 1; default 2, 3, 5, 10 (1 day is always given).",
@@ -614,10 +572,10 @@
           "unit": "%"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -810,34 +768,22 @@
           "type": "string"
         },
         {
-          "description": "First winter of the period (the season August–July named after the year in which it ends); by default the first with a value. At least 30 are recommended.",
+          "description": "The winters of the period (the season August–July named after the year in which it ends): `1991-2020`, `1991-`, `-2020` or `2024`; by default every one with a value. At least 30 are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwsza zima okresu (sezon VIII–VII nazwany rokiem, w którym się kończy); domyślnie pierwsza z danymi. Zalecane co najmniej 30 zim."
+              "description": "Zimy okresu (sezon VIII–VII nazwany rokiem, w którym się kończy): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. Zalecane co najmniej 30 zim."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last winter of the period; by default the last with a value.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Ostatnia zima okresu; domyślnie ostatnia z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
-          "i18n": {
-            "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -1098,34 +1044,22 @@
           "type": "string"
         },
         {
-          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata okresu (rodzaju `year_type`): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. Zalecane co najmniej 30."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
-          "i18n": {
-            "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -1194,7 +1128,7 @@
           }
         },
         {
-          "call": "meteorolog climate spi --scales-months 1 --input-file tests/fixtures/meteo_daily.csv --reference-first-year 2019 --reference-last-year 2021",
+          "call": "meteorolog climate spi --scales-months 1 --input-file tests/fixtures/meteo_daily.csv --reference-years 2019-2021",
           "result": {
             "months": [
               {
@@ -1264,7 +1198,8 @@
           "min": 1,
           "name": "scales_months",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "mo"
         },
         {
           "description": "Dates of the inline daily values, ISO `YYYY-MM-DD`, strictly increasing; as many as each list of values. Give long series in a file.",
@@ -1373,64 +1308,37 @@
           "type": "string"
         },
         {
-          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata okresu (rodzaju `year_type`): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. Zalecane co najmniej 30."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "First year (of `year_type`) of the reference period of the gamma fits and the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
+          "description": "The years (of `year_type`) of the reference period of the gamma fits and the normals, e.g. `1991-2020`; by default, also for an end left out as in `1991-`, the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves climate change. At least 30 years are recommended.",
           "examples": [
-            2019
+            "2019-2021"
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok (rodzaju `year_type`) okresu odniesienia dopasowań rozkładu gamma i normalnych; domyślnie `first_year` wyniku (okres analizy). Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu."
+              "description": "Lata (rodzaju `year_type`) okresu odniesienia dopasowań rozkładu gamma i normalnych, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "reference_first_year",
+          "name": "reference_years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
-          "examples": [
-            2021
-          ],
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Ostatni rok okresu odniesienia; domyślnie `last_year` wyniku. Zalecane co najmniej 30 lat."
-            }
-          },
-          "min": 1,
-          "name": "reference_last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
-          "i18n": {
-            "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -1495,7 +1403,7 @@
           }
         },
         {
-          "call": "meteorolog climate temperature --index degree_days --input-file tests/fixtures/meteo_daily.csv --year-type hydrological --first-year 2020",
+          "call": "meteorolog climate temperature --index degree_days --input-file tests/fixtures/meteo_daily.csv --year-type hydrological --years 2020-",
           "result": {
             "first_year": 2020,
             "index": "degree_days",
@@ -1503,7 +1411,7 @@
           }
         },
         {
-          "call": "meteorolog climate temperature --index range --input-file tests/fixtures/meteo_daily.csv --last-year 2021",
+          "call": "meteorolog climate temperature --index range --input-file tests/fixtures/meteo_daily.csv --years=-2021",
           "result": {
             "index": "range",
             "last_year": 2021,
@@ -1513,7 +1421,7 @@
           }
         },
         {
-          "call": "meteorolog climate temperature --index means --input-file tests/fixtures/meteo_daily.csv --reference-first-year 2019 --reference-last-year 2021",
+          "call": "meteorolog climate temperature --index means --input-file tests/fixtures/meteo_daily.csv --reference-years 2019-2021",
           "result": {
             "index": "means",
             "period": {
@@ -1609,10 +1517,10 @@
             }
           },
           "items": "number",
-          "name": "tmean_c",
+          "name": "tmean_degc",
           "required": false,
           "type": "array",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Inline daily maximum air temperature [°C], one per date.",
@@ -1622,10 +1530,10 @@
             }
           },
           "items": "number",
-          "name": "tmax_c",
+          "name": "tmax_degc",
           "required": false,
           "type": "array",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Inline daily minimum air temperature [°C], one per date.",
@@ -1635,10 +1543,10 @@
             }
           },
           "items": "number",
-          "name": "tmin_c",
+          "name": "tmin_degc",
           "required": false,
           "type": "array",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`).",
@@ -1730,64 +1638,35 @@
           "type": "string"
         },
         {
-          "description": "First year of the period (of `year_type`); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 are recommended.",
           "examples": [
-            2020
+            "2020-",
+            "-2021"
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata okresu (rodzaju `year_type`): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. Zalecane co najmniej 30."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last year of the period (of `year_type`); by default the last year with a value.",
+          "description": "Only for `index` means: the years (of `year_type`) of the reference period of the normals, e.g. `1991-2020`; by default, also for an end left out as in `1991-`, the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves climate change. At least 30 years are recommended.",
           "examples": [
-            2021
+            "2019-2021"
           ],
           "i18n": {
             "pl": {
-              "description": "Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni."
+              "description": "Tylko dla `index` means: lata (rodzaju `year_type`) okresu odniesienia normalnych, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "last_year",
+          "name": "reference_years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Only for `index` means: first year (of `year_type`) of the reference period of the normals; default the result's `first_year` (the analysed period). WMO's standard normal is 1991–2020; 1961–1990 serves climate change.",
-          "examples": [
-            2019
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Tylko dla `index` means: pierwszy rok (rodzaju `year_type`) okresu odniesienia normalnych; domyślnie `first_year` wyniku (okres analizy). Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu."
-            }
-          },
-          "min": 1,
-          "name": "reference_first_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Only for `index` means: last year of the reference period; default the result's `last_year`. At least 30 years are recommended.",
-          "examples": [
-            2021
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Tylko dla `index` means: ostatni rok okresu odniesienia; domyślnie `last_year` wyniku. Zalecane co najmniej 30 lat."
-            }
-          },
-          "min": 1,
-          "name": "reference_last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "description": "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin below this [°C]; default 0 (FD).",
@@ -1796,10 +1675,10 @@
               "description": "Tylko dla `index` days: dzień z przymrozkiem (i przymrozkowy) ma Tmin poniżej [°C]; domyślnie 0 (FD)."
             }
           },
-          "name": "frost_tmin_c",
+          "name": "frost_tmin_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` days: an ice day has Tmax below this, a freeze-thaw day above it [°C]; default 0 (ID).",
@@ -1808,10 +1687,10 @@
               "description": "Tylko dla `index` days: dzień mroźny ma Tmax poniżej, przymrozkowy powyżej [°C]; domyślnie 0."
             }
           },
-          "name": "ice_tmax_c",
+          "name": "ice_tmax_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` days: a summer day has Tmax above this [°C]; default 25 (SU).",
@@ -1820,10 +1699,10 @@
               "description": "Tylko dla `index` days: dzień gorący ma Tmax powyżej [°C]; domyślnie 25."
             }
           },
-          "name": "summer_tmax_c",
+          "name": "summer_tmax_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` days: a hot day has Tmax above this [°C]; default 30.",
@@ -1832,10 +1711,10 @@
               "description": "Tylko dla `index` days: dzień upalny ma Tmax powyżej [°C]; domyślnie 30."
             }
           },
-          "name": "hot_tmax_c",
+          "name": "hot_tmax_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` days: a tropical night has Tmin above this [°C]; default 20 (TR).",
@@ -1844,10 +1723,10 @@
               "description": "Tylko dla `index` days: noc tropikalna ma Tmin powyżej [°C]; domyślnie 20."
             }
           },
-          "name": "tropical_tmin_c",
+          "name": "tropical_tmin_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` degree_days: base of the growing degree days [°C]; default 5.",
@@ -1856,10 +1735,10 @@
               "description": "Tylko dla `index` degree_days: próg stopniodni wzrostu [°C]; domyślnie 5."
             }
           },
-          "name": "growing_base_c",
+          "name": "growing_base_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` degree_days: reference temperature of the heating degree days, HDD = Σ (this − Tmean) [°C]; default 18.",
@@ -1868,10 +1747,10 @@
               "description": "Tylko dla `index` degree_days: temperatura bazowa stopniodni grzania, HDD = Σ (ta − Tśr) [°C]; domyślnie 18."
             }
           },
-          "name": "heating_base_c",
+          "name": "heating_base_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
           "description": "Only for `index` degree_days: heating threshold (Eurostat's base temperature), a day heats when Tmean is at most this [°C]; default 15.",
@@ -1880,16 +1759,16 @@
               "description": "Tylko dla `index` degree_days: temperatura graniczna, dzień grzewczy ma Tśr co najwyżej [°C]; domyślnie 15."
             }
           },
-          "name": "heating_limit_c",
+          "name": "heating_limit_degc",
           "required": false,
           "type": "number",
-          "unit": "°C"
+          "unit": "degC"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -1914,7 +1793,7 @@
     },
     {
       "check": "commands batch",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -2324,7 +2203,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Returns the `meteorolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -2334,8 +2213,7 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error",
-        "not_found"
+        "validation_error"
       ],
       "examples": [
         {
@@ -2427,8 +2305,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 3,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -2451,8 +2329,7 @@
               {
                 "name": "METEOROLOG_API_KEY"
               }
-            ],
-            "store": null
+            ]
           }
         }
       ],
@@ -2462,10 +2339,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i magazyn: jego katalog, czy istnieje i ile zajmuje. Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
+            "`store` to null, gdy narzędzie nie ma magazynu. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -2484,14 +2361,14 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
+        "`store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },
     {
       "check": null,
       "computation_version": 3,
-      "description": "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
+      "description": "Per table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -2539,7 +2416,7 @@
           }
         },
         {
-          "call": "meteorolog wind direction --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-ms 3.2,0.3,5.8,7.1,6.4,4.4 --direction-deg 270,90,255,260,348.75,11.25",
+          "call": "meteorolog wind direction --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-m-per-s 3.2,0.3,5.8,7.1,6.4,4.4 --direction-deg 270,90,255,260,348.75,11.25",
           "result": {
             "by": "period",
             "tables": [
@@ -2559,7 +2436,7 @@
       "function": "meteorolog.operations.wind_direction",
       "i18n": {
         "pl": {
-          "description": "Dla każdej tabeli (`by`), bez cisz (`calm_ms`): przeważający sektor z `sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością (kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. Wypadkowa: `statystyk.mean_vector`.",
+          "description": "Dla każdej tabeli (`by`), bez cisz (`calm_m_per_s`): przeważający sektor z `sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością (kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. Wypadkowa: `statystyk.mean_vector`.",
           "rules": [
             "Kierunek to ten, z którego wieje wiatr, także wypadkowej.",
             "Kierunek wypadkowej czytaj ze stałością: przy 0 jest szumem."
@@ -2571,7 +2448,7 @@
       "one_of": [
         [
           "times",
-          "speed_ms",
+          "speed_m_per_s",
           "direction_deg"
         ],
         [
@@ -2622,7 +2499,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "speed_ms",
+          "name": "speed_m_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -2652,7 +2529,7 @@
           "one_of": "alternatives",
           "required": false,
           "type": "array",
-          "unit": "°"
+          "unit": "deg"
         },
         {
           "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`).",
@@ -2704,28 +2581,16 @@
           "type": "string"
         },
         {
-          "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+          "description": "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+              "description": "Lata kalendarzowe (UTC) okresu: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last calendar year (UTC) of the period; by default the last with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": "period",
@@ -2792,16 +2657,16 @@
             }
           },
           "min": 0,
-          "name": "calm_ms",
+          "name": "calm_m_per_s",
           "required": false,
           "type": "number",
           "unit": "m/s"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -2828,7 +2693,7 @@
     {
       "check": "wind rose",
       "computation_version": 3,
-      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_ms` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.",
+      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -2897,7 +2762,7 @@
           }
         },
         {
-          "call": "meteorolog wind rose --input-file tests/fixtures/wind_10min.csv --by month --class-bounds-ms 0,2,4,6,8,10 --output rose.svg --check",
+          "call": "meteorolog wind rose --input-file tests/fixtures/wind_10min.csv --by month --class-bounds-m-per-s 0,2,4,6,8,10 --output rose.svg --check",
           "result": {
             "targets": [
               {
@@ -2908,7 +2773,7 @@
           }
         },
         {
-          "call": "meteorolog wind rose --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-ms 3.2,0.3,5.8,7.1,6.4,4.4 --direction-deg 270,90,255,260,348.75,11.25",
+          "call": "meteorolog wind rose --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-m-per-s 3.2,0.3,5.8,7.1,6.4,4.4 --direction-deg 270,90,255,260,348.75,11.25",
           "result": {
             "by": "period",
             "sectors": 16,
@@ -2928,10 +2793,10 @@
       "function": "meteorolog.operations.wind_rose",
       "i18n": {
         "pl": {
-          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_ms` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_ms`; cisze osobno (`statystyk.rose`). `output`: róże w jednym SVG z przypisaniem danych.",
+          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_m_per_s` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_m_per_s`; cisze osobno (`statystyk.rose`). `output`: róże w jednym SVG z przypisaniem danych.",
           "rules": [
             "Kierunek to ten, z którego wieje wiatr; 360 to północ.",
-            "Granice nie większe niż `calm_ms` odpadają; ona jest pierwszą.",
+            "Granice nie większe niż `calm_m_per_s` odpadają; ona jest pierwszą.",
             "Udziały są częścią obserwacji policzonych, z ciszami."
           ],
           "summary": "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach prędkości; rysunek SVG"
@@ -2941,7 +2806,7 @@
       "one_of": [
         [
           "times",
-          "speed_ms",
+          "speed_m_per_s",
           "direction_deg"
         ],
         [
@@ -2992,7 +2857,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "speed_ms",
+          "name": "speed_m_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -3022,7 +2887,7 @@
           "one_of": "alternatives",
           "required": false,
           "type": "array",
-          "unit": "°"
+          "unit": "deg"
         },
         {
           "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`).",
@@ -3075,28 +2940,16 @@
           "type": "string"
         },
         {
-          "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+          "description": "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+              "description": "Lata kalendarzowe (UTC) okresu: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last calendar year (UTC) of the period; by default the last with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": "period",
@@ -3174,7 +3027,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "class_bounds_ms",
+          "name": "class_bounds_m_per_s",
           "required": false,
           "type": "array",
           "unit": "m/s"
@@ -3188,7 +3041,7 @@
             }
           },
           "min": 0,
-          "name": "calm_ms",
+          "name": "calm_m_per_s",
           "required": false,
           "type": "number",
           "unit": "m/s"
@@ -3236,10 +3089,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -3259,7 +3112,7 @@
       },
       "rules": [
         "Directions are where the wind blows from; 360 is north.",
-        "Bounds at or below `calm_ms` are dropped; it is the first.",
+        "Bounds at or below `calm_m_per_s` are dropped; it is the first.",
         "Shares are of the observations counted, calms included."
       ],
       "summary": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
@@ -3267,7 +3120,7 @@
     {
       "check": null,
       "computation_version": 3,
-      "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
+      "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_m_per_s`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3313,7 +3166,7 @@
           }
         },
         {
-          "call": "meteorolog wind speed --input-file tests/fixtures/wind_hourly.csv --by month --thresholds-ms 3,5,10",
+          "call": "meteorolog wind speed --input-file tests/fixtures/wind_hourly.csv --by month --thresholds-m-per-s 3,5,10",
           "result": {
             "by": "month",
             "tables": [
@@ -3346,7 +3199,7 @@
           }
         },
         {
-          "call": "meteorolog wind speed --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-ms 3.2,0.3,5.8,7.1,6.4,4.4 --gust-ms 5.1,0.9,9,11.4,9.9,6.8",
+          "call": "meteorolog wind speed --times 2024-07-01T00:00Z,2024-07-01T01:00Z,2024-07-01T02:00Z,2024-07-01T03:00Z,2024-07-01T04:00Z,2024-07-01T05:00Z --speed-m-per-s 3.2,0.3,5.8,7.1,6.4,4.4 --gust-m-per-s 5.1,0.9,9,11.4,9.9,6.8",
           "result": {
             "by": "period",
             "tables": [
@@ -3366,10 +3219,10 @@
       "function": "meteorolog.operations.wind_speed",
       "i18n": {
         "pl": {
-          "description": "Dla każdej tabeli (`by`): liczba, średnia, odchylenie standardowe, minimum, maksimum z czasem, percentyle, udziały prędkości ≥ `thresholds_ms`, średnia gęstość mocy ½ρ·śr(v³) (Europejski atlas wiatru), rozkład Weibulla metodą największej wiarygodności (Seguro i Lambert 2000) z jego średnią i gęstością mocy; z porywami największy poryw i średni współczynnik porywistości (WMO-No. 8).",
+          "description": "Dla każdej tabeli (`by`): liczba, średnia, odchylenie standardowe, minimum, maksimum z czasem, percentyle, udziały prędkości ≥ `thresholds_m_per_s`, średnia gęstość mocy ½ρ·śr(v³) (Europejski atlas wiatru), rozkład Weibulla metodą największej wiarygodności (Seguro i Lambert 2000) z jego średnią i gęstością mocy; z porywami największy poryw i średni współczynnik porywistości (WMO-No. 8).",
           "rules": [
-            "Cisze są prędkościami jak inne; Weibull bierze prędkości powyżej zera.",
-            "Współczynnik porywistości bierze pary ze średnią prędkością powyżej `gust_factor_min_speed_ms`."
+            "Cisze liczą się jak prędkości; Weibull bierze prędkości powyżej zera.",
+            "Współczynnik porywistości bierze pary ze średnią prędkością powyżej `gust_factor_min_speed_m_per_s`."
           ],
           "summary": "Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład Weibulla, porywy"
         }
@@ -3378,7 +3231,7 @@
       "one_of": [
         [
           "times",
-          "speed_ms"
+          "speed_m_per_s"
         ],
         [
           "input_file"
@@ -3428,7 +3281,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "speed_ms",
+          "name": "speed_m_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -3453,7 +3306,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "gust_ms",
+          "name": "gust_m_per_s",
           "required": false,
           "type": "array",
           "unit": "m/s"
@@ -3509,28 +3362,16 @@
           "type": "string"
         },
         {
-          "description": "First calendar year (UTC) of the period; by default the first year with a value.",
+          "description": "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+              "description": "Lata kalendarzowe (UTC) okresu: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last calendar year (UTC) of the period; by default the last with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": "period",
@@ -3602,7 +3443,7 @@
             }
           },
           "items": "number",
-          "name": "thresholds_ms",
+          "name": "thresholds_m_per_s",
           "required": false,
           "type": "array",
           "unit": "m/s"
@@ -3616,10 +3457,10 @@
               "description": "Gęstość powietrza gęstości mocy [kg/m³]; domyślnie 1,225 (atmosfera standardowa, Europejski atlas wiatru)."
             }
           },
-          "name": "air_density_kgm3",
+          "name": "air_density_kg_per_m3",
           "required": false,
           "type": "number",
-          "unit": "kg/m³"
+          "unit": "kg/m3"
         },
         {
           "default": 4.0,
@@ -3630,16 +3471,16 @@
             }
           },
           "min": 0,
-          "name": "gust_factor_min_speed_ms",
+          "name": "gust_factor_min_speed_m_per_s",
           "required": false,
           "type": "number",
           "unit": "m/s"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Meteorolog czyta sam."
             }
           },
           "items": "string",
@@ -3658,8 +3499,8 @@
         "schema": "meteorolog-wind-speed/1"
       },
       "rules": [
-        "Calms are speeds like any other; Weibull takes the speeds above zero.",
-        "The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_ms`."
+        "Calms count as speeds; Weibull takes the speeds above zero.",
+        "The gust factor takes pairs whose mean speed is above `gust_factor_min_speed_m_per_s`."
       ],
       "summary": "Compute wind speed statistics: percentiles, power density, the Weibull fit, gusts"
     }

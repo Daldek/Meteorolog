@@ -398,7 +398,7 @@ def period_days(
     ------
     InvalidParameterError
         If ``first_year`` is after ``last_year`` (``details``: ``option``
-        ``first_year``, ``reason`` ``range``, ``first_year``, ``last_year``).
+        ``first_year``, ``reason`` ``out_of_range``, ``first_year``, ``last_year``).
     CalculationError
         If a day of the record has a value but none of those years
         (``details.reason`` ``no_values_in_period``, ``first_year``, ``last_year`` and
@@ -409,7 +409,7 @@ def period_days(
             f"Option 'first_year' ({first_year}) is after 'last_year' ({last_year})",
             details={
                 "option": "first_year",
-                "reason": "range",
+                "reason": "out_of_range",
                 "first_year": first_year,
                 "last_year": last_year,
             },
@@ -489,11 +489,11 @@ def reference_period(
     ------
     InvalidParameterError
         If its first year is after its last (``details``: ``option``
-        ``reference_first_year``, ``reason`` ``range``, ``first_year``,
+        ``reference_first_year``, ``reason`` ``out_of_range``, ``first_year``,
         ``last_year``).
     CalculationError
         If no day of its years has a value (``details.reason``
-        ``no_values_in_period``, ``option`` ``reference_first_year``, ``first_year``,
+        ``no_values_in_period``, ``option`` ``reference_years``, ``first_year``,
         ``last_year`` and ``available``).
     """
     first = analysed.first_year if first_year is None else int(first_year)
@@ -508,12 +508,12 @@ def reference_period(
             f"The reference period starts in {first}, after its last year {last}"
             f"{defaulted}",
             details={
-                "option": "reference_first_year",
-                "reason": "range",
+                "option": "reference_years",
+                "reason": "out_of_range",
                 "first_year": first,
                 "last_year": last,
             },
-            hint="Give reference_first_year not after reference_last_year.",
+            hint="Give both ends of reference_years, the first year first.",
         )
     keep = in_years(dates, year_type, first, last)
     if not (keep & known).any():
@@ -521,7 +521,7 @@ def reference_period(
             f"No value in the reference period {first} to {last}",
             details={
                 "reason": "no_values_in_period",
-                "option": "reference_first_year",
+                "option": "reference_years",
                 "first_year": first,
                 "last_year": last,
                 "available": _available(dates, known, year_type),

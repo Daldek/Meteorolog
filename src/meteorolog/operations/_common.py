@@ -50,12 +50,12 @@ def inline_numbers(
     except (TypeError, ValueError):
         raise InvalidParameterError(
             f"Option {option!r}: must be a list of numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         ) from None
     if array.ndim != 1 or array.size == 0 or bool(np.isinf(array).any()):
         raise InvalidParameterError(
             f"Option {option!r}: must be a non-empty list of finite numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     return array
 

@@ -337,8 +337,7 @@
       "name": "years",
       "options": {
         "input_file": "tests/fixtures/meteo_daily.csv",
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",
@@ -617,7 +616,7 @@
           0.0,
           1.0
         ],
-        "tmean_c": [
+        "tmean_degc": [
           18.2,
           21.5,
           24.0,
@@ -823,7 +822,7 @@
           0.0,
           1.0
         ],
-        "tmean_c": [
+        "tmean_degc": [
           18.2,
           21.5,
           24.0
@@ -833,14 +832,14 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "tmean_c",
+            "option": "tmean_degc",
             "reason": "length_mismatch",
             "dates": 10,
             "values": 3
           }
         }
       },
-      "sha256": "0dae8925a505a695b318aed543e35739e93064de39c1f20a4898227277d956cf"
+      "sha256": "571503a91dc5248be23258fb91993e1d8f0c30bf170c5b186527e11040f05d48"
     },
     {
       "name": "error-gap-code",
@@ -869,7 +868,7 @@
           0.0,
           1.0
         ],
-        "tmean_c": [
+        "tmean_degc": [
           18.2,
           21.5,
           24.0,
@@ -886,7 +885,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "tmean_c",
+            "option": "tmean_degc",
             "reason": "gap_code",
             "variable": "Tmean",
             "value": 99.9,
@@ -896,7 +895,7 @@
           }
         }
       },
-      "sha256": "3437122fb7adcebde32ecd9b80693b4e6cc994ce262f6273dc2a4ed460cf70f7"
+      "sha256": "3d2f1c9b2aba46bc56f38dbcf77c21c5e6951f5da95a71c6c09757dc0c5ceb31"
     }
   ]
 }

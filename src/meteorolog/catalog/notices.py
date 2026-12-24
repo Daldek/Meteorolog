@@ -27,6 +27,10 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "The reference period {first_year}-{last_year} has {years} year(s) with "
         "values; at least {minimum} years are recommended",
         ("years", "first_year", "last_year", "minimum"),
+        template_pl=(
+            "Okres {first_year}–{last_year} ma wartości w tylu latach: {years}; zaleca "
+            "się co najmniej {minimum}"
+        ),
     ),
     NoticeSpec(
         "normal_not_computed",
@@ -36,6 +40,12 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "that normal, the annual, half-year and season normals made of it (4.3.3) "
         "and the percentages of them are null",
         ("years", "required", "first_year", "last_year"),
+        template_pl=(
+            "Normalna miesięczna z lat {first_year}–{last_year} wymaga wartości w "
+            "{required} z nich, a najuboższy miesiąc ma je w {years} (WMO-No. 1203, "
+            "4.4.2): ta normalna, złożone z niej normalne roczna, półroczne i pór roku "
+            "(4.3.3) oraz procenty od nich są puste (null)"
+        ),
     ),
     NoticeSpec(
         "accumulated_totals",
@@ -44,6 +54,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "them: they stand for those days in the monthly sums and are missing days in "
         "the daily statistics",
         ("count", "column"),
+        template_pl=(
+            "Wartości kolumny {column}, które są sumą wcześniejszych dni bez pomiaru "
+            "({count}): w sumach miesięcznych zastępują te dni, a w statystykach "
+            "dobowych są brakiem"
+        ),
     ),
     NoticeSpec(
         "spi_not_fitted",
@@ -51,6 +66,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "The {scale_months}-month sums of month(s) {months} have no gamma fit (sums "
         "in fewer than 80 % of the years or fewer than 3 positive): their SPI is null",
         ("scale_months", "months"),
+        template_pl=(
+            "Sumy {scale_months}-miesięczne w miesiącach {months} nie mają dopasowania "
+            "gamma (sumy w mniej niż 80 % lat albo mniej niż 3 dodatnie): ich SPI jest "
+            "puste (null)"
+        ),
     ),
     NoticeSpec(
         "groups_left_out",
@@ -58,6 +78,10 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "Every observation of the table(s) {tables} (by {by}) is missing: they are "
         "left out of the result",
         ("by", "tables"),
+        template_pl=(
+            "W tabelach {tables} (według {by}) brakuje każdej obserwacji: pominięto je "
+            "w wyniku"
+        ),
     ),
     NoticeSpec(
         "weibull_not_fitted",
@@ -65,6 +89,10 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "The table(s) {tables} (by {by}) have fewer than two different speeds above "
         "zero: their Weibull fit is null",
         ("by", "tables"),
+        template_pl=(
+            "Tabele {tables} (według {by}) mają mniej niż dwie różne prędkości powyżej "
+            "zera: ich dopasowanie Weibulla jest puste (null)"
+        ),
     ),
     NoticeSpec(
         "directions_in_tens",
@@ -74,6 +102,12 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "directions each: the sectors with more of them, and the prevailing "
         "direction, are favoured. 36 sectors have no such bias",
         ("by", "tables", "sectors", "most", "fewest"),
+        template_pl=(
+            "Każdy kierunek w tabelach {tables} (według {by}) jest wielokrotnością 10 "
+            "stopni, a {sectors} sektorów mieści od {fewest} do {most} takich "
+            "kierunków: sektory, które mają ich więcej, i kierunek przeważający są "
+            "uprzywilejowane. 36 sektorów nie ma tego błędu"
+        ),
     ),
     NoticeSpec(
         "gust_below_mean",
@@ -82,6 +116,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "beside them, which no gust can be (a zero often stands for a gust not "
         "recorded): these pairs are left out of the gust factor",
         ("by", "tables", "count"),
+        template_pl=(
+            "Porywy w tabelach {tables} (według {by}) mniejsze od średniej prędkości "
+            "obok nich ({count}): poryw nie może być mniejszy, a zero często oznacza "
+            "poryw nieodnotowany. Te pary pominięto we współczynniku porywistości"
+        ),
     ),
     NoticeSpec(
         "gust_period_unknown",
@@ -92,6 +131,13 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "hour beside a mean of 10 minutes, and their factor is not comparable. Check "
         "the provider's definitions",
         ("step_minutes",),
+        template_pl=(
+            "Współczynnik porywistości dotyczy porywu i średniej z tego samego okresu "
+            "(WMO-No. 8, tom I, rozdział 5, aneks), czego szereg o kroku ponad 10 "
+            "minut nie pokazuje: dane godzinowe często mają największy poryw godziny "
+            "obok średniej z 10 minut i ich współczynnik nie jest porównywalny. "
+            "Sprawdź definicje dostawcy"
+        ),
     ),
 )
 

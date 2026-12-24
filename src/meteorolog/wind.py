@@ -231,7 +231,7 @@ def _choice(option: str, value: object, allowed: Sequence[object]) -> None:
             f"Option {option!r}: {value!r} is not one of: {listed}",
             details={
                 "option": option,
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(allowed),
                 "value": str(value),
             },
@@ -248,7 +248,7 @@ def _number(option: str, value: float, *, minimum: float, exclusive: bool) -> fl
     if isinstance(value, bool) or not math.isfinite(number):
         raise InvalidParameterError(
             f"Option {option!r}: must be a finite number, got {value!r}",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     if number < minimum or (exclusive and number == minimum):
         word = "above" if exclusive else "at least"
@@ -256,7 +256,7 @@ def _number(option: str, value: float, *, minimum: float, exclusive: bool) -> fl
             f"Option {option!r}: must be {word} {minimum:g}, got {number:g}",
             details={
                 "option": option,
-                "reason": "exclusive_minimum" if exclusive else "minimum",
+                "reason": "out_of_range" if exclusive else "minimum",
                 "value": str(number),
             },
         )
@@ -272,12 +272,12 @@ def _series(
     except (TypeError, ValueError):
         raise InvalidParameterError(
             f"Option {option!r}: must be a list of numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         ) from None
     if array.ndim != 1 or bool(np.isinf(array).any()):
         raise InvalidParameterError(
             f"Option {option!r}: must be a list of finite numbers or NaN",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     if array.size != size:
         raise InvalidParameterError(
@@ -320,12 +320,12 @@ def _times(times: Sequence[object] | NDArray[Any]) -> NDArray[np.datetime64]:
     except (TypeError, ValueError):
         raise InvalidParameterError(
             "Option 'times': must be a list of instants",
-            details={"option": "times", "reason": "type"},
+            details={"option": "times", "reason": "wrong_type"},
         ) from None
     if array.ndim != 1 or bool(np.isnat(array).any()):
         raise InvalidParameterError(
             "Option 'times': must be a list of instants without gaps",
-            details={"option": "times", "reason": "type"},
+            details={"option": "times", "reason": "wrong_type"},
         )
     return array
 
@@ -451,8 +451,8 @@ def speed_classes(
     >>> speed_classes([0.0, 2.0, 4.0], 0.0)
     [0.0, 2.0, 4.0]
     """
-    calm = _number("calm_ms", calm_ms, minimum=0.0, exclusive=False)
-    bounds = check_bounds("class_bounds_ms", class_bounds_ms)
+    calm = _number("calm_m_per_s", calm_ms, minimum=0.0, exclusive=False)
+    bounds = check_bounds("class_bounds_m_per_s", class_bounds_ms)
     return [calm, *(float(bound) for bound in bounds if bound > calm)]
 
 
@@ -1398,15 +1398,16 @@ def _percentiles(values: Sequence[float] | NDArray[Any] | None) -> list[float]:
 def _thresholds(values: Sequence[float] | NDArray[Any] | None) -> list[float]:
     if values is None:
         return list(DEFAULT_THRESHOLDS_MS)
-    array = _list("thresholds_ms", values)
+    array = _list("thresholds_m_per_s", values)
     found = np.flatnonzero(array <= 0.0)
     if found.size:
         index = int(found[0])
         raise InvalidParameterError(
-            f"Option 'thresholds_ms': item {index} ({array[index]:g}) is not above 0",
+            f"Option 'thresholds_m_per_s': item {index} ({array[index]:g}) is not "
+            "above 0",
             details={
-                "option": "thresholds_ms",
-                "reason": "exclusive_minimum",
+                "option": "thresholds_m_per_s",
+                "reason": "out_of_range",
                 "index": index,
                 "value": float(array[index]),
             },
@@ -1422,7 +1423,7 @@ def _list(option: str, values: Sequence[float] | NDArray[Any]) -> NDArray[np.flo
     if array.ndim != 1 or array.size == 0 or not bool(np.isfinite(array).all()):
         raise InvalidParameterError(
             f"Option {option!r}: must be a non-empty list of finite numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     return array
 
@@ -1555,10 +1556,10 @@ def wind_speed(
         percentiles=_percentiles(percentiles),
         thresholds_ms=_thresholds(thresholds_ms),
         air_density_kgm3=_number(
-            "air_density_kgm3", air_density_kgm3, minimum=0.0, exclusive=True
+            "air_density_kg_per_m3", air_density_kgm3, minimum=0.0, exclusive=True
         ),
         gust_factor_min_speed_ms=_number(
-            "gust_factor_min_speed_ms",
+            "gust_factor_min_speed_m_per_s",
             gust_factor_min_speed_ms,
             minimum=0.0,
             exclusive=False,
@@ -1780,7 +1781,7 @@ def wind_direction(
         If no observation has a speed, or every table's observations are missing.
     """
     _choice("sectors", sectors, SECTOR_CHOICES)
-    calm = _number("calm_ms", calm_ms, minimum=0.0, exclusive=False)
+    calm = _number("calm_m_per_s", calm_ms, minimum=0.0, exclusive=False)
     stamps = _times(times)
     speeds = _series("speeds_ms", speeds_ms, stamps.size)
     directions = _series("directions_deg", directions_deg, stamps.size)

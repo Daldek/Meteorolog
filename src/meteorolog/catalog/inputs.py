@@ -176,7 +176,7 @@ def _read_text(path: Path) -> str:
     except FileNotFoundError as exc:
         raise NotFoundError(
             f"Input file not found: {path}",
-            details={"path": str(path)},
+            details={"path": str(path), "reason": "path_missing"},
             hint="Check the path; a relative path is resolved against the working "
             "directory.",
         ) from exc

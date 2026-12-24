@@ -3,9 +3,8 @@
 Private module (not part of the public operation layer). It holds what the operations
 of ``climate`` and ``wind`` need:
 
-* the years of a dated series: ``first_year`` not after ``last_year``
-  (:func:`check_years`) and the notice of a period shorter than the recommended 30
-  years (:func:`reference_period_notices`);
+* the notice of a period shorter than the recommended 30 years
+  (:func:`reference_period_notices`);
 * the check the catalog applies to a choice (:func:`check_choice`), repeated here
   because the operations are also called directly from Python, without the catalog in
   front of them.
@@ -22,7 +21,6 @@ from meteorolog.catalog.notices import notice
 __all__ = [
     "MIN_REFERENCE_YEARS",
     "check_choice",
-    "check_years",
     "reference_period_notices",
 ]
 
@@ -51,7 +49,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
     Raises
     ------
     InvalidParameterError
-        If ``value`` is not allowed (``details``: ``option``, ``reason="choice"``,
+        If ``value`` is not allowed (``details``: ``option``, ``reason="not_allowed"``,
         ``allowed``, ``value``).
     """
     if value not in allowed:
@@ -60,35 +58,13 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
             f"Option {option!r}: {value!r} is not one of: {listed}",
             details={
                 "option": option,
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(allowed),
                 "value": str(value),
             },
             hint=f"Allowed values: {listed}.",
         )
     return value
-
-
-def check_years(first_year: int | None, last_year: int | None) -> None:
-    """Require ``first_year`` not after ``last_year`` when both are given.
-
-    Raises
-    ------
-    InvalidParameterError
-        If ``first_year > last_year`` (``details``: ``option`` ``first_year``,
-        ``reason`` ``range``, ``first_year``, ``last_year``).
-    """
-    if first_year is not None and last_year is not None and first_year > last_year:
-        raise InvalidParameterError(
-            f"Option 'first_year' ({first_year}) is after 'last_year' ({last_year})",
-            details={
-                "option": "first_year",
-                "reason": "range",
-                "first_year": first_year,
-                "last_year": last_year,
-            },
-            hint="Give the first year of the period, then the last.",
-        )
 
 
 def reference_period_notices(

@@ -162,8 +162,8 @@ def test_the_wind_speed_records_the_versions_of_its_formulas():
         "wind speed",
         {
             "times": times,
-            "speed_ms": [3.2, 4.4, 5.8, 7.1, 6.4, 4.4],
-            "gust_ms": [5.1, 6.0, 9.0, 11.4, 9.9, 6.8],
+            "speed_m_per_s": [3.2, 4.4, 5.8, 7.1, 6.4, 4.4],
+            "gust_m_per_s": [5.1, 6.0, 9.0, 11.4, 9.9, 6.8],
         },
     ).to_dict()
 

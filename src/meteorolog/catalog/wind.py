@@ -13,7 +13,7 @@ from dataclasses import replace
 from szkarpawa import CHECK, FORCE, Command, Option
 
 from meteorolog.catalog._attribution import ATTRIBUTION
-from meteorolog.catalog._series import FIRST_YEAR, INPUT_FILE, LAST_YEAR
+from meteorolog.catalog._series import INPUT_FILE, YEARS
 
 _HOURLY = "tests/fixtures/wind_hourly.csv"
 _TEN_MINUTES = "tests/fixtures/wind_10min.csv"
@@ -42,8 +42,9 @@ _TIMES = Option(
     ),
 )
 _SPEED_MS = Option(
-    name="speed_ms",
+    name="speed_m_per_s",
     type="number_list",
+    deprecated_names=("speed_ms",),
     description_pl="Średnia prędkość wiatru każdej obserwacji [m/s] w treści.",
     description="Inline mean wind speed of each observation [m/s].",
     minimum=0,
@@ -62,11 +63,12 @@ _DIRECTION_DEG = Option(
     ),
     minimum=0,
     maximum=360,
-    unit="°",
+    unit="deg",
 )
 _GUST_MS = Option(
-    name="gust_ms",
+    name="gust_m_per_s",
     type="number_list",
+    deprecated_names=("gust_ms",),
     description_pl="Największy poryw każdej obserwacji [m/s] w treści.",
     description="Inline largest gust of each observation [m/s].",
     minimum=0,
@@ -125,21 +127,15 @@ _GUST_COLUMN = Option(
         "it the gust statistics are null)."
     ),
 )
-_FIRST_YEAR = replace(
-    FIRST_YEAR,
+_YEARS = replace(
+    YEARS,
     description_pl=(
-        "Pierwszy rok kalendarzowy (UTC) okresu; domyślnie pierwszy rok z danymi."
+        "Lata kalendarzowe (UTC) okresu: `1991-2020`, `1991-`, `-2020` albo `2024`; "
+        "domyślnie wszystkie z danymi."
     ),
     description=(
-        "First calendar year (UTC) of the period; by default the first year with a "
-        "value."
-    ),
-)
-_LAST_YEAR = replace(
-    LAST_YEAR,
-    description_pl="Ostatni rok kalendarzowy (UTC) okresu; domyślnie ostatni z danymi.",
-    description=(
-        "Last calendar year (UTC) of the period; by default the last with a value."
+        "The calendar years (UTC) of the period: `1991-2020`, `1991-`, `-2020` or "
+        "`2024`; by default every year with a value."
     ),
 )
 _BY = Option(
@@ -179,8 +175,9 @@ _SECTORS = Option(
     default=16,
 )
 _CALM_MS = Option(
-    name="calm_ms",
+    name="calm_m_per_s",
     type="number",
+    deprecated_names=("calm_ms",),
     description_pl=(
         "Cisza: prędkość poniżej tej wartości [m/s], liczona osobno bez względu na "
         "kierunek."
@@ -195,8 +192,8 @@ _CALM_MS = Option(
 
 _SERIES = (_TIMES, _SPEED_MS, _DIRECTION_DEG)
 _FILE = (_INPUT_FILE, _TIME_COLUMN, _SPEED_COLUMN, _DIRECTION_COLUMN)
-_TABLES = (_FIRST_YEAR, _LAST_YEAR, _BY)
-_ONE_OF = (("times", "speed_ms", "direction_deg"), ("input_file",))
+_TABLES = (_YEARS, _BY)
+_ONE_OF = (("times", "speed_m_per_s", "direction_deg"), ("input_file",))
 
 _INLINE_TIMES = [
     "2024-07-01T00:00Z",
@@ -224,28 +221,28 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 "
-            "na północy) i klasach prędkości `class_bounds_ms` (domyślnie skala "
-            "Beauforta, WMO-No. 8) od ciszy `calm_ms`; cisze osobno "
+            "na północy) i klasach prędkości `class_bounds_m_per_s` (domyślnie skala "
+            "Beauforta, WMO-No. 8) od ciszy `calm_m_per_s`; cisze osobno "
             "(`statystyk.rose`). `output`: róże w jednym SVG z przypisaniem "
             "danych."
         ),
         description=(
             "The observations of each table (`by`) in `sectors` direction sectors "
-            "(sector 0 on north) and the speed classes `class_bounds_ms` (default the "
-            "Beaufort scale, WMO-No. 8) from the calm threshold `calm_ms`; calms apart "
-            "(`statystyk.rose`). `output`: the roses as one SVG with the "
+            "(sector 0 on north) and the speed classes `class_bounds_m_per_s` (default "
+            "the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; "
+            "calms apart (`statystyk.rose`). `output`: the roses as one SVG with the "
             "data's attribution."
         ),
         result_schema="meteorolog-wind-rose/1",
         cardinality="bounded",
         rules=(
             "Directions are where the wind blows from; 360 is north.",
-            "Bounds at or below `calm_ms` are dropped; it is the first.",
+            "Bounds at or below `calm_m_per_s` are dropped; it is the first.",
             "Shares are of the observations counted, calms included.",
         ),
         rules_pl=(
             "Kierunek to ten, z którego wieje wiatr; 360 to północ.",
-            "Granice nie większe niż `calm_ms` odpadają; ona jest pierwszą.",
+            "Granice nie większe niż `calm_m_per_s` odpadają; ona jest pierwszą.",
             "Udziały są częścią obserwacji policzonych, z ciszami.",
         ),
         errors=(*_ERRORS, "io_error", "conflict"),
@@ -288,8 +285,9 @@ COMMANDS: tuple[Command, ...] = (
             *_TABLES,
             _SECTORS,
             Option(
-                name="class_bounds_ms",
+                name="class_bounds_m_per_s",
                 type="number_list",
+                deprecated_names=("class_bounds_ms",),
                 description_pl=(
                     "Dolne granice klas prędkości [m/s], rosnące, ostatnia klasa "
                     "otwarta; domyślnie skala Beauforta WMO-No. 8 (2024), tom I, "
@@ -332,13 +330,13 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "input_file": _TEN_MINUTES,
                 "by": "month",
-                "class_bounds_ms": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0],
+                "class_bounds_m_per_s": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0],
                 "output": "rose.svg",
                 "check": True,
             },
             {
                 "times": _INLINE_TIMES,
-                "speed_ms": _INLINE_SPEEDS,
+                "speed_m_per_s": _INLINE_SPEEDS,
                 "direction_deg": _INLINE_DIRECTIONS,
             },
         ),
@@ -358,15 +356,15 @@ COMMANDS: tuple[Command, ...] = (
         description_pl=(
             "Dla każdej tabeli (`by`): liczba, średnia, odchylenie standardowe, "
             "minimum, maksimum z czasem, percentyle, udziały prędkości ≥ "
-            "`thresholds_ms`, średnia gęstość mocy ½ρ·śr(v³) (Europejski atlas "
+            "`thresholds_m_per_s`, średnia gęstość mocy ½ρ·śr(v³) (Europejski atlas "
             "wiatru), rozkład Weibulla metodą największej wiarygodności (Seguro i "
             "Lambert 2000) z jego średnią i gęstością mocy; z porywami największy "
             "poryw i średni współczynnik porywistości (WMO-No. 8)."
         ),
         description=(
             "Per table (`by`): count, mean, standard deviation, minimum, maximum "
-            "with its time, percentiles, the shares of speeds ≥ `thresholds_ms`, the "
-            "mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull "
+            "with its time, percentiles, the shares of speeds ≥ `thresholds_m_per_s`, "
+            "the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull "
             "distribution by maximum likelihood (Seguro and Lambert, 2000) with its "
             "mean and power density; with gusts the largest and the mean gust factor "
             "(WMO-No. 8)."
@@ -374,17 +372,17 @@ COMMANDS: tuple[Command, ...] = (
         result_schema="meteorolog-wind-speed/1",
         cardinality="bounded",
         rules=(
-            "Calms are speeds like any other; Weibull takes the speeds above zero.",
+            "Calms count as speeds; Weibull takes the speeds above zero.",
             (
                 "The gust factor takes pairs whose mean speed is above "
-                "`gust_factor_min_speed_ms`."
+                "`gust_factor_min_speed_m_per_s`."
             ),
         ),
         rules_pl=(
-            "Cisze są prędkościami jak inne; Weibull bierze prędkości powyżej zera.",
+            "Cisze liczą się jak prędkości; Weibull bierze prędkości powyżej zera.",
             (
                 "Współczynnik porywistości bierze pary ze średnią prędkością powyżej "
-                "`gust_factor_min_speed_ms`."
+                "`gust_factor_min_speed_m_per_s`."
             ),
         ),
         errors=_ERRORS,
@@ -459,8 +457,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="%",
             ),
             Option(
-                name="thresholds_ms",
+                name="thresholds_m_per_s",
                 type="number_list",
+                deprecated_names=("thresholds_ms",),
                 description_pl=(
                     "Progi prędkości [m/s], dodatnie: udział prędkości co najmniej "
                     "każdego; domyślnie 5, 10, 15, 20."
@@ -473,8 +472,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="m/s",
             ),
             Option(
-                name="air_density_kgm3",
+                name="air_density_kg_per_m3",
                 type="number",
+                deprecated_names=("air_density_kgm3",),
                 description_pl=(
                     "Gęstość powietrza gęstości mocy [kg/m³]; domyślnie 1,225 "
                     "(atmosfera standardowa, Europejski atlas wiatru)."
@@ -485,11 +485,12 @@ COMMANDS: tuple[Command, ...] = (
                 ),
                 exclusive_minimum=0,
                 default=1.225,
-                unit="kg/m³",
+                unit="kg/m3",
             ),
             Option(
-                name="gust_factor_min_speed_ms",
+                name="gust_factor_min_speed_m_per_s",
                 type="number",
+                deprecated_names=("gust_factor_min_speed_ms",),
                 description_pl=(
                     "Współczynnik porywistości bierze pary ze średnią prędkością "
                     "powyżej tej [m/s]; domyślnie 4 (silny wiatr, WMO-No. 8). Para z "
@@ -507,15 +508,19 @@ COMMANDS: tuple[Command, ...] = (
             ),
             ATTRIBUTION,
         ),
-        one_of=(("times", "speed_ms"), ("input_file",)),
+        one_of=(("times", "speed_m_per_s"), ("input_file",)),
         examples=(
             {"input_file": _HOURLY},
-            {"input_file": _HOURLY, "by": "month", "thresholds_ms": [3.0, 5.0, 10.0]},
+            {
+                "input_file": _HOURLY,
+                "by": "month",
+                "thresholds_m_per_s": [3.0, 5.0, 10.0],
+            },
             {"input_file": _TEN_MINUTES},
             {
                 "times": _INLINE_TIMES,
-                "speed_ms": _INLINE_SPEEDS,
-                "gust_ms": [5.1, 0.9, 9.0, 11.4, 9.9, 6.8],
+                "speed_m_per_s": _INLINE_SPEEDS,
+                "gust_m_per_s": [5.1, 0.9, 9.0, 11.4, 9.9, 6.8],
             },
         ),
     ),
@@ -532,18 +537,18 @@ COMMANDS: tuple[Command, ...] = (
             "resultant wind, its steadiness"
         ),
         description_pl=(
-            "Dla każdej tabeli (`by`), bez cisz (`calm_ms`): przeważający sektor z "
-            "`sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością "
+            "Dla każdej tabeli (`by`), bez cisz (`calm_m_per_s`): przeważający sektor "
+            "z `sectors` i jego udział, wypadkowy wektor wiatru ważony prędkością "
             "(kierunek, prędkość, średnia prędkość, stałość = prędkość wypadkowa / "
             "średnia; Berkovic 2018) i średni kierunek wektorów jednostkowych. "
             "Wypadkowa: `statystyk.mean_vector`."
         ),
         description=(
-            "Per table (`by`), calms (`calm_ms`) left out: the prevailing sector of "
-            "`sectors` with its share, the speed-weighted resultant wind (direction, "
-            "speed, the mean speed, the steadiness = resultant speed / mean speed; "
-            "Berkovic, 2018) and the mean direction of the unit vectors. The "
-            "resultant is `statystyk.mean_vector`."
+            "Per table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector "
+            "of `sectors` with its share, the speed-weighted resultant wind "
+            "(direction, speed, the mean speed, the steadiness = resultant speed / "
+            "mean speed; Berkovic, 2018) and the mean direction of the unit vectors. "
+            "The resultant is `statystyk.mean_vector`."
         ),
         result_schema="meteorolog-wind-direction/1",
         cardinality="bounded",
@@ -602,7 +607,7 @@ COMMANDS: tuple[Command, ...] = (
             {"input_file": _HOURLY, "by": "season", "sectors": 8},
             {
                 "times": _INLINE_TIMES,
-                "speed_ms": _INLINE_SPEEDS,
+                "speed_m_per_s": _INLINE_SPEEDS,
                 "direction_deg": _INLINE_DIRECTIONS,
             },
         ),
