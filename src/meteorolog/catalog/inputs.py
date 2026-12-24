@@ -10,7 +10,7 @@ work with:
 * :func:`parse_dates` -- a list of inline ISO dates, not necessarily increasing;
 * :func:`parse_times` -- a list of inline ISO 8601 instants (the ``time`` of a
   sub-daily series), not necessarily increasing;
-* :func:`refuse_gap_codes` -- the check of a daily series for a provider's code of a
+* :func:`refuse_gap_codes` -- the check of a series for a provider's code of a
   gap (99.9, -999), which is a number and no value.
 
 Files
@@ -823,7 +823,7 @@ def refuse_gap_codes(
     option : str
         The option that gave the values, for the error.
     dates : numpy.ndarray
-        The day of each value.
+        The day of each value, or its instant in UTC.
     path : pathlib.Path, optional
         The file the values come from, with their ``column``.
     column : str, optional
@@ -833,7 +833,8 @@ def refuse_gap_codes(
     ------
     InvalidParameterError
         ``details.reason`` ``gap_code`` with ``variable``, ``value`` (the code),
-        ``count``, ``first_row`` (from 1) and ``first_date``.
+        ``count``, ``first_row`` (from 1) and ``first_date``, of instants
+        ``first_time``.
 
     Examples
     --------
@@ -850,6 +851,7 @@ def refuse_gap_codes(
     if not coded.any():
         return
     low, high = limits
+    daily = np.datetime_data(dates.dtype)[0] == "D"
     known = ~np.isnan(values)
     for code in np.unique(values[coded]).tolist():
         same = values == code
@@ -862,11 +864,12 @@ def refuse_gap_codes(
             if not (alone or repeats) or _mostly_beside(same[known], half[known]):
                 continue
         first = int(rows[0])
+        when = str(dates[first]) if daily else f"{dates[first]}Z"
         origin = f"Option {option!r}" if path is None else f"{path}, column {column!r}"
         placed = {} if path is None else {"path": str(path), "column": column}
         raise InvalidParameterError(
             f"{origin}: {rows.size} value(s) of {variable} equal {code:.10g}, a code "
-            f"of a gap and no measurement, the first on {dates[first]}",
+            f"of a gap and no measurement, the first {'on' if daily else 'at'} {when}",
             details={
                 "option": option,
                 "reason": "gap_code",
@@ -874,10 +877,10 @@ def refuse_gap_codes(
                 "value": code,
                 "count": int(rows.size),
                 "first_row": first + 1,
-                "first_date": str(dates[first]),
+                "first_date" if daily else "first_time": when,
                 **placed,
             },
-            hint="Where there is no value, leave the cell empty or the day out.",
+            hint="Where there is no value, leave the cell empty or the row out.",
         )
 
 

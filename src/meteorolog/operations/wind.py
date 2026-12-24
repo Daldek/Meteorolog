@@ -7,7 +7,9 @@ Obserwator's export of a station (``obserwator series export``: ``time`` in UTC,
 export's name; the unit suffix may be left out), or from inline lists with ``times``
 (ISO 8601 instants; ``Z``, an offset, or no zone, which is UTC). The instants must
 increase strictly; a speed or gust is at least 0 and a direction lies from 0 to 360,
-or the call is refused naming the item or the row of the file.
+or the call is refused naming the item or the row of the file. A provider's code of a
+gap in a speed or a gust (999.9) is refused too (``gap_code``,
+:func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
 ``first_year`` and ``last_year`` choose calendar years in UTC (by default the whole
 record); ``by`` makes one table of the period, or one per year, season or calendar
@@ -45,7 +47,12 @@ from szkarpawa import (
 
 from meteorolog import wind as stats
 from meteorolog._rose_svg import RosePanel, rose_svg
-from meteorolog.catalog.inputs import Table, parse_times, read_table
+from meteorolog.catalog.inputs import (
+    Table,
+    parse_times,
+    read_table,
+    refuse_gap_codes,
+)
 from meteorolog.catalog.notices import notice
 from meteorolog.operations._analysis import check_choice, check_years
 from meteorolog.operations._common import (
@@ -83,6 +90,10 @@ class _Variable(NamedTuple):
 _SPEED = _Variable("speed_ms", "speed_column", "wind_speed")
 _DIRECTION = _Variable("direction_deg", "direction_column", "wind_direction")
 _GUST = _Variable("gust_ms", "gust_column", "wind_gust")
+_WIND_LIMITS: Final = (0.0, 113.2)
+"""Up to the highest wind measured at the ground, a gust of 113.2 m/s on Barrow Island
+in 1996 (WMO's archive of weather and climate extremes). Only codes of a gap are
+compared with it."""
 
 
 class _Wind(NamedTuple):
@@ -190,8 +201,9 @@ def _load(
     ------
     InvalidParameterError
         If both or neither source is given, a needed list is missing, a file option
-        is given with inline lists, the lengths differ, the instants do not increase
-        or a value is out of its range.
+        is given with inline lists, the lengths differ, the instants do not increase,
+        a value is out of its range or a speed or gust holds a provider's code of a gap
+        (``gap_code``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column, has
         instants that do not increase or a value out of its range.
@@ -219,6 +231,16 @@ def _load(
             if column is None and not need and not has_column(table, name):
                 continue
             array = table.numbers(name, option=variable.column)
+            if variable is not _DIRECTION:
+                refuse_gap_codes(
+                    array,
+                    variable=variable.default,
+                    limits=_WIND_LIMITS,
+                    option=variable.column,
+                    dates=stamps,
+                    path=table.source,
+                    column=table.resolve_column(name),
+                )
             _check_file_values(table, variable, name, array)
             values[variable.inline] = array
         return _Wind(stamps, values)
@@ -269,6 +291,14 @@ def _load(
                     "times": int(stamps.size),
                     "values": int(array.size),
                 },
+            )
+        if variable is not _DIRECTION:
+            refuse_gap_codes(
+                array,
+                variable=variable.default,
+                limits=_WIND_LIMITS,
+                option=variable.inline,
+                dates=stamps,
             )
         _check_inline_values(variable, array)
         values[variable.inline] = array
