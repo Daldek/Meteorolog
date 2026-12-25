@@ -256,7 +256,7 @@ def _number(option: str, value: float, *, minimum: float, exclusive: bool) -> fl
             f"Option {option!r}: must be {word} {minimum:g}, got {number:g}",
             details={
                 "option": option,
-                "reason": "out_of_range" if exclusive else "minimum",
+                "reason": "out_of_range",
                 "value": str(number),
             },
         )
