@@ -6,6 +6,11 @@ All notable changes to Meteorolog. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The Polish errors read more plainly: a time is „data z godziną” with the forms that are read, and a value outside the physical range
+  names a gap code as a possible cause.
+
 ### Added
 
 - `wind rose` and `wind direction` count a variable wind apart instead of as missing
