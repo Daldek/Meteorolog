@@ -316,7 +316,9 @@ An option that belongs to one `index` has no catalog default: its description sa
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
-- **Notices:** `directions_in_tens` (tables whose every direction is a multiple of 10°
+- **Notices:** `step_changes` (tables whose months have different steps, by their
+  medians: they count observations, not time; so for the three commands),
+  `directions_in_tens` (tables whose every direction is a multiple of 10°
   while the sectors hold different numbers of them: 3 or 2 in 16, 5 or 4 in 8; details
   `by`, `tables`, `sectors`, `most`, `fewest`; the counts are not corrected),
   `groups_left_out`.

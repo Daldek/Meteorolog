@@ -384,6 +384,23 @@ def _in_tens(wind: _Wind, by: str, sectors: int, calm_ms: float) -> list[Notice]
     ]
 
 
+def _step_notices(wind: _Wind, by: str) -> list[Notice]:
+    """Return the notice of tables that hold observations of different steps."""
+    found = stats.changed_step(wind.times, wind.values[_SPEED.inline], by)
+    if found is None:
+        return []
+    return [
+        notice(
+            "step_changes",
+            by=by,
+            tables=found.tables,
+            shortest_step_min=found.shortest,
+            longest_step_min=found.longest,
+            first_change=found.first_change,
+        )
+    ]
+
+
 def _gust_notices(wind: _Wind, result: stats.WindSpeed) -> list[Notice]:
     """Return the notices of impossible gusts and of a gust period not known."""
     notices = []
@@ -597,6 +614,7 @@ def wind_rose(
     )
     notices = [
         *_left_out(by, result.tables_left_out),
+        *_step_notices(wind, by),
         *_in_tens(wind, by, sectors, calm_m_per_s),
     ]
     if target is None:
@@ -697,6 +715,7 @@ def wind_speed(
     unfitted = [_key(table) for table in result.tables if table.weibull is None]
     if unfitted:
         notices.append(notice("weibull_not_fitted", by=by, tables=unfitted))
+    notices.extend(_step_notices(wind, by))
     notices.extend(_gust_notices(wind, result))
     return OperationOutput(result, notices)
 
@@ -785,6 +804,7 @@ def wind_direction(
         result,
         [
             *_left_out(by, result.tables_left_out),
+            *_step_notices(wind, by),
             *_in_tens(wind, by, sectors, calm_m_per_s),
         ],
     )

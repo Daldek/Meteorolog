@@ -30,6 +30,12 @@ All notable changes to Meteorolog. The format follows
   (`--lang`); the notices go to stderr.
 - No result changes by the names.
 
+### Added
+
+- The notice `step_changes` of the three `wind` commands: a table whose months have
+  different steps (hourly, later 10 minutes) counts observations, not time, so the months
+  of the shorter step weigh more. The numbers stay as they were.
+
 ### Fixed
 
 - **The unit in the header of a file's column was ignored**, in every release so far:
