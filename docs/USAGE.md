@@ -43,7 +43,7 @@ give short series inline, whose incomplete months and years come back as `null`.
 ### A daily series: the group `climate`
 
 Inline, `dates` (ISO `YYYY-MM-DD`, strictly increasing) with one list per variable, as
-many values as dates: `precipitation_mm`, `tmean_c`, `tmax_c`, `tmin_c`,
+many values as dates: `precipitation_mm`, `tmean_degc`, `tmax_degc`, `tmin_degc`,
 `snow_cover_cm`, `fresh_snow_cm`. A command needs only its own variables.
 
 `input_file` names a CSV file (comma or semicolon, a header row) or a JSON file.
@@ -65,6 +65,12 @@ in square brackets is enough (`P` finds `P [mm]`):
 obserwator series export --dataset pl.imgw.meteo_climate_daily --station CODE --variables P,Tmax,Tmin,Tmean,snow_cover --format csv --output /data/meteorolog/meteo_daily.csv
 meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --json
 ```
+
+The unit in a header is heeded ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)):
+`P [cm]`, `Tmax [K]`, `Tmax [degF]` or `snow_cover [m]` is converted, and a unit that does
+not convert is refused (`validation_error`, `details.reason` `unit_mismatch`), such as
+`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1`. A column without a unit is taken
+in the unit of the table above.
 
 A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's
 code of a gap is a number and is refused: `validation_error` with `details.reason`
@@ -96,14 +102,13 @@ lines of the run (Hydrolog's ADR-0068).
 `climate precipitation`, `spells`, `spi` and `temperature` count calendar years, or
 hydrological years (1 November to 31 October, named after the year they end in) with
 `year_type hydrological`; `climate snow` counts winters (1 August to 31 July, named
-after the year they end in), `climate hydrothermal` calendar years. `first_year` and
-`last_year` choose the period, by default from the first to the last year with a
-value; a period keeps the days of its years only.
+after the year they end in), `climate hydrothermal` calendar years. `years`
+chooses the period, one range: `1991-2020`, `1991-`, `-2020` or `2024`, by default every
+year with a value; a period keeps the days of its years only.
 
 The normals of `climate precipitation` (`--index sums`, `heavy`, `seasonality`),
 `climate spi` and `climate temperature --index means` are those of the period unless
-`reference_first_year` and `reference_last_year` choose another reference, such as the
-standard normal 1991–2020: the years of the period keep their own values, and only the
+`reference_years` chooses another reference, such as the standard normal `1991-2020`: the years of the period keep their own values, and only the
 baselines come from the reference (the normals with the percentages of normal and the
 anomalies, the percentiles of `heavy`, the gamma fits of the SPI). The normal of a
 year, half-year or season is the sum of the monthly normals (their mean for Tmean;
@@ -120,9 +125,9 @@ reference years is `null` with `normal_not_computed`.
 ### A sub-daily wind series: the group `wind`
 
 Inline, `times` (ISO 8601 instants, strictly increasing; `Z` or an offset, and an
-instant without a zone is UTC) with `speed_ms` [m/s], `direction_deg` [°, where the
+instant without a zone is UTC) with `speed_m_per_s` [m/s], `direction_deg` [°, where the
 wind blows from, clockwise from north; 0 and 360 are north] for `wind rose` and `wind
-direction`, and `gust_ms` [m/s] for `wind speed`, which reads no direction. From a
+direction`, and `gust_m_per_s` [m/s] for `wind speed`, which reads no direction. From a
 file, Obserwator's hourly or 10-minute export loads unchanged: `time_column` (`time`),
 `speed_column` (`wind_speed`, finds `wind_speed [m/s]`), `direction_column`
 (`wind_direction`, not for `wind speed`), `gust_column` (`wind_gust`, when the file has
@@ -132,11 +137,13 @@ it; `wind speed` only).
 obserwator series export --dataset pl.gdanskiewody.meteo_hourly --station CODE --variables wind_speed,wind_direction --format csv --output /data/meteorolog/wind_hourly.csv
 ```
 
-`first_year` and `last_year` are calendar years in UTC. `by` chooses the tables:
+`years` are calendar years in UTC. `by` chooses the tables:
 `period` (default, one table), `year`, `season` (DJF, MAM, JJA, SON, each over all
 years) or `month` (each calendar month over all years). A share is a share of the
 observations counted, which for a regular series is a share of time; hourly and
-10-minute series are read alike. A speed below `calm_ms` (0.5 m/s by default) is a
+10-minute series are read alike. A series that goes from one step to another counts the
+shorter one more: the notice `step_changes` names the tables that hold both, the steps
+(the medians of the calendar months) and the first change. Choose `years` of one step. A speed below `calm_m_per_s` (0.5 m/s by default) is a
 calm, counted apart whatever its direction.
 
 A missing value is an empty cell (`null` in a JSON file). A provider's code of a gap in a
@@ -144,7 +151,10 @@ speed or a gust is refused as in a daily series (above), with `first_time` inste
 `first_date`: any code below 0 or above 113.2 m/s, the highest gust measured (999, 999.9,
 -999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
 other values within a tenth of it, unless it stands beside values at least half as large.
-A direction outside 0 to 360 (999) is refused as `out_of_range`.
+A direction outside 0 to 360 (999) is refused as `out_of_range`. The unit in a header is
+heeded as in a daily series: `wind_speed [km/h]`, `wind_gust [kn]` and
+`wind_direction [rad]` are refused (`unit_mismatch`). Give speeds in m/s (km/h divided by
+3.6, knots times 0.514444) and directions in degrees.
 
 ### The providers' lines
 
@@ -170,7 +180,7 @@ and 99, of the wet days of the reference period; at least 100 wet days, otherwis
 with their classes). An option of another `index` is refused (`not_applicable`).
 
 ```bash
-meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --reference-first-year 1991 --reference-last-year 2020 --json
+meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --reference-years 1991-2020 --json
 meteorolog climate precipitation --index maxima --input-file /data/meteorolog/meteo_daily.csv --durations-days 2,3,5,10 --json
 curl -s -X POST http://127.0.0.1:8072/api/v1/climate/precipitation -H 'Content-Type: application/json' -d '{"index": "days", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3]}'
 ```
@@ -248,8 +258,7 @@ envelope = meteorolog.run_command(
     "climate spi",
     input_file="/data/meteorolog/meteo_daily.csv",
     scales_months=[3, 12],
-    reference_first_year=1991,
-    reference_last_year=2020,
+    reference_years="1991-2020",
 )
 for year in envelope.to_dict()["result"]["years"]:
     print(year["year"], year["percent_of_normal"], year["precipitation_class"])
@@ -267,14 +276,14 @@ One `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal 
 anomaly, the extremes with dates), `days` (FD `frost_days`, Tmin < 0 °C; the
 freeze-thaw days `freeze_thaw_days`, Tmin < 0 °C < Tmax, IMGW-PIB's „dni
 przymrozkowe”; ice, summer, hot days and tropical nights; each threshold an option),
-`degree_days` (growing above `growing_base_c`, 5 °C; heating `heating_base_c` − Tmean,
-18 °C, on the days with Tmean at most `heating_limit_c`, 15 °C, Eurostat's rule) and
+`degree_days` (growing above `growing_base_degc`, 5 °C; heating `heating_base_degc` − Tmean,
+18 °C, on the days with Tmean at most `heating_limit_degc`, 15 °C, Eurostat's rule) and
 `range` (the mean daily range).
 
 ```bash
 meteorolog climate temperature --index means --input-file /data/meteorolog/meteo_daily.csv --json
-meteorolog climate temperature --index days --input-file /data/meteorolog/meteo_daily.csv --hot-tmax-c 30 --json
-curl -s -X POST http://127.0.0.1:8072/api/v1/climate/temperature -H 'Content-Type: application/json' -d '{"index": "range", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "tmax_c": [24.1, 22.0, 19.5, 23.8, 27.2], "tmin_c": [12.3, 13.0, 11.8, 12.9, 15.1]}'
+meteorolog climate temperature --index days --input-file /data/meteorolog/meteo_daily.csv --hot-tmax-degc 30 --json
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/temperature -H 'Content-Type: application/json' -d '{"index": "range", "dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "tmax_degc": [24.1, 22.0, 19.5, 23.8, 27.2], "tmin_degc": [12.3, 13.0, 11.8, 12.9, 15.1]}'
 ```
 
 ```python
@@ -315,7 +324,7 @@ print(period["mean_cover_days"], period["max_depth_cm"], period["max_date"])
 ```
 
 MCP: the tool `meteorolog_climate_snow` with `{"input_file":
-"/data/meteorolog/meteo_daily.csv", "first_year": 2020}`.
+"/data/meteorolog/meteo_daily.csv", "years": "2020-"}`.
 
 ### The hydrothermal coefficient: `climate hydrothermal`
 
@@ -326,7 +335,7 @@ every day of April to September.
 
 ```bash
 meteorolog climate hydrothermal --input-file /data/meteorolog/meteo_daily.csv --json
-curl -s -X POST http://127.0.0.1:8072/api/v1/climate/hydrothermal -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3], "tmean_c": [18.2, 17.5, 15.6, 18.4, 21.0]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/climate/hydrothermal -H 'Content-Type: application/json' -d '{"dates": ["2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05"], "precipitation_mm": [0, 4.2, 12.5, 0, 0.3], "tmean_degc": [18.2, 17.5, 15.6, 18.4, 21.0]}'
 ```
 
 ```python
@@ -338,12 +347,12 @@ for year in envelope.to_dict()["result"]["years"]:
 ```
 
 MCP: the tool `meteorolog_climate_hydrothermal` with `{"input_file":
-"/data/meteorolog/meteo_daily.csv", "last_year": 2022}`.
+"/data/meteorolog/meteo_daily.csv", "years": "-2022"}`.
 
 ## 4. The wind
 
-The three `wind` commands take the same series and the same `by`, `first_year` and
-`last_year` ([section 2](#a-sub-daily-wind-series-the-group-wind)); each returns one
+The three `wind` commands take the same series and the same `by` and `years`
+([section 2](#a-sub-daily-wind-series-the-group-wind)); each returns one
 table per period, year, season or month.
 
 ### The wind rose: `wind rose`
@@ -351,10 +360,10 @@ table per period, year, season or month.
 The shares of the observations by direction sector and speed class. `sectors` is 8, 16
 (default) or 36; sector 0 is centred on north and each sector is half-open
 [c − w/2, c + w/2), so with 16 sectors north runs from 348.75° to 11.25° and 360° is
-north. `class_bounds_ms` gives the lower bounds of the speed classes, by default the
+north. `class_bounds_m_per_s` gives the lower bounds of the speed classes, by default the
 Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1 (0, 0.3, 1.6, 3.4, 5.5, 8.0,
 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7 m/s), each class half-open and the last open;
-a bound below `calm_ms` is replaced by it. Calms (speed below `calm_ms`, 0.5 m/s) are
+a bound below `calm_m_per_s` is replaced by it. Calms (speed below `calm_m_per_s`, 0.5 m/s) are
 counted apart. The counting is Statystyk's `statystyk.rose`.
 
 Directions given in tens of degrees need `sectors` 36: of 16 sectors those on north,
@@ -371,7 +380,7 @@ multiples) in the Nogat kit's colours, with the data's attribution under them;
 meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --json
 meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --by season --sectors 8 --output /data/meteorolog/wind_rose.svg --check --json
 meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --by season --sectors 8 --output /data/meteorolog/wind_rose.svg --force --json
-curl -s -X POST http://127.0.0.1:8072/api/v1/wind/rose -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 0.3, 5.8, 7.1], "direction_deg": [270, 90, 255, 260], "sectors": 8}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/wind/rose -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_m_per_s": [3.2, 0.3, 5.8, 7.1], "direction_deg": [270, 90, 255, 260], "sectors": 8}'
 ```
 
 ```python
@@ -379,7 +388,7 @@ envelope = meteorolog.run_command(
     "wind rose",
     input_file="/data/meteorolog/wind_hourly.csv",
     by="month",
-    class_bounds_ms=[0.5, 2.0, 4.0, 6.0, 8.0, 10.0],
+    class_bounds_m_per_s=[0.5, 2.0, 4.0, 6.0, 8.0, 10.0],
     output="/data/meteorolog/wind_rose.svg",
     force=True,
 )
@@ -397,12 +406,12 @@ totals, the calm count and share, the missing observations and the prevailing se
 
 Per table the count, missing, mean, standard deviation, minimum and maximum with its
 time, `percentiles` (default 10, 25, 50, 75, 90, 95, 99), the share at or above each of
-`thresholds_ms` (default 5, 10, 15, 20 m/s), the mean power density ½ρ·mean(v³)
-(`air_density_kgm3`, default 1.225 kg/m³) and the Weibull fit by maximum likelihood of
+`thresholds_m_per_s` (default 5, 10, 15, 20 m/s), the mean power density ½ρ·mean(v³)
+(`air_density_kg_per_m3`, default 1.225 kg/m³) and the Weibull fit by maximum likelihood of
 the positive speeds (Seguro and Lambert, 2000: shape k and scale c, with the fitted
-mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k)). With a gust series (`gust_ms` or
+mean cΓ(1 + 1/k) and power density ½ρc³Γ(1 + 3/k)). With a gust series (`gust_m_per_s` or
 `gust_column`) also the largest gust with its time and the mean gust factor of the
-pairs whose mean speed is above `gust_factor_min_speed_ms` (default 4 m/s; WMO-No. 8
+pairs whose mean speed is above `gust_factor_min_speed_m_per_s` (default 4 m/s; WMO-No. 8
 (2024), Vol. I, Chapter 5, Annex).
 
 The Weibull distribution describes the wind when it blows: speeds of zero are left out
@@ -418,8 +427,8 @@ beside the mean of 10 minutes.
 
 ```bash
 meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv --json
-meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv --by month --thresholds-ms 3,5,10 --json
-curl -s -X POST http://127.0.0.1:8072/api/v1/wind/speed -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 4.4, 5.8, 7.1], "gust_ms": [6.0, 8.1, 10.2, 12.5]}'
+meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv --by month --thresholds-m-per-s 3,5,10 --json
+curl -s -X POST http://127.0.0.1:8072/api/v1/wind/speed -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_m_per_s": [3.2, 4.4, 5.8, 7.1], "gust_m_per_s": [6.0, 8.1, 10.2, 12.5]}'
 ```
 
 ```python
@@ -427,7 +436,7 @@ envelope = meteorolog.run_command(
     "wind speed",
     input_file="/data/meteorolog/wind_hourly.csv",
     by="year",
-    air_density_kgm3=1.2,
+    air_density_kg_per_m3=1.2,
 )
 ```
 
@@ -439,7 +448,7 @@ are compared within 1e-6 across machines.
 
 ### Direction statistics: `wind direction`
 
-Per table, calms excluded (`calm_ms`, 0.5 m/s): the prevailing direction (the sector of
+Per table, calms excluded (`calm_m_per_s`, 0.5 m/s): the prevailing direction (the sector of
 `sectors`, 8, 16 or 36, with most observations, and its share), the speed-weighted
 resultant wind (its direction, speed, the mean speed and the steadiness, resultant
 speed / mean speed, from 0 for opposed winds to 1 for one direction; Berkovic, 2018)
@@ -448,7 +457,7 @@ Statystyk's `resultant_vector`; every direction is where the wind blows from.
 
 ```bash
 meteorolog wind direction --input-file /data/meteorolog/wind_hourly.csv --by season --json
-curl -s -X POST http://127.0.0.1:8072/api/v1/wind/direction -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_ms": [3.2, 4.4, 5.8, 7.1], "direction_deg": [270, 280, 255, 260]}'
+curl -s -X POST http://127.0.0.1:8072/api/v1/wind/direction -H 'Content-Type: application/json' -d '{"times": ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z", "2024-07-01T03:00Z"], "speed_m_per_s": [3.2, 4.4, 5.8, 7.1], "direction_deg": [270, 280, 255, 260]}'
 ```
 
 ```python
@@ -473,13 +482,14 @@ subclass.
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
 `code`. The climate commands' own codes: `accumulated_totals`, `normal_not_computed`,
-`short_reference_period`, `spi_not_fitted`; the wind commands': `directions_in_tens`,
+`short_reference_period`, `spi_not_fitted`; the wind commands': `step_changes`,
+`directions_in_tens`,
 `gust_below_mean`, `gust_period_unknown`, `groups_left_out`, `weibull_not_fitted`; the
 framework adds others
 (`meteorolog commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 3 for `climate
-precipitation`, 2 for the others. It is raised whenever the
+`computation_version` is an integer per command (Nogat CMP-2.9), which
+`meteorolog commands schema` gives. It is raised whenever the
 command's result or error for the same input and options can change: store it with a
 result and compute again when it differs. The reference corpus
 `tests/reference/<group>/<verb>.json` guards it.
@@ -537,9 +547,10 @@ are [below](#mcp-server) too.
 ## Hydrolog's names
 
 Meteorolog was cut from Hydrolog `0.12.0`
-([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). The options and
-results of the climate commands are unchanged; the names are not, and Meteorolog keeps
-no alias (Hydrolog maps `hydrolog meteo <verb>` to these commands through `0.14.x`).
+([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)) with its options and
+results under new names; what changed since is in the [changelog](../CHANGELOG.md).
+Meteorolog keeps no alias (Hydrolog mapped `hydrolog meteo <verb>` to these commands
+through `0.14.x`).
 
 | Hydrolog `0.12.0` | Meteorolog |
 |---|---|
@@ -667,8 +678,8 @@ in a problem document. The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | missing, unknown or out-of-range option; a provider's code of a gap in a daily series, a wind speed or a gust (`gap_code`) |
-| `not_found` | 3 | unknown command or missing input file |
+| `validation_error` | 2 | unknown command; missing, unknown or out-of-range option; a provider's code of a gap in a daily series, a wind speed or a gust (`gap_code`) |
+| `not_found` | 3 | missing input file (`path_missing`) |
 | `conflict` | 4 | the SVG of `wind rose` or the output of `commands guide` or `commands batch` exists |
 | `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
 | `data_error` | 7 | malformed CSV or JSON, a missing column |
@@ -689,7 +700,7 @@ except meteorolog.SzkarpawaError as error:
 ```
 
 ```json output
-{"code": "validation_error", "exit_code": 2, "details": {"option": "scales_months", "reason": "maximum", "index": 0, "maximum": 48, "value": 60.0}}
+{"code": "validation_error", "exit_code": 2, "details": {"option": "scales_months", "reason": "out_of_range", "index": 0, "maximum": 48, "value": 60.0}}
 ```
 
 ## Data and settings

@@ -4,6 +4,69 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Documentation
+
+- USAGE and SPEC of 0.3.0 gave the `computation_version` of the `wind` commands as 2; in
+  0.3.0 it is 3. Whoever compares a stored result with the number in the text, and not with
+  `commands list`, keeps wind results that have to be computed again. Every command is one
+  higher now (Fixed, below).
+
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | every command of `climate` and `wind` |
+| `--reference-first-year`, `--reference-last-year` | `--reference-years` | `climate precipitation`, `spi`, `temperature` |
+| `--tmean-c`, `--tmax-c`, `--tmin-c` | `--tmean-degc`, `--tmax-degc`, `--tmin-degc` | `climate temperature`, `hydrothermal` |
+| `--frost-tmin-c`, `--ice-tmax-c`, `--summer-tmax-c`, `--hot-tmax-c`, `--tropical-tmin-c` | `--frost-tmin-degc`, `--ice-tmax-degc`, `--summer-tmax-degc`, `--hot-tmax-degc`, `--tropical-tmin-degc` | `climate temperature` |
+| `--growing-base-c`, `--heating-base-c`, `--heating-limit-c` | `--growing-base-degc`, `--heating-base-degc`, `--heating-limit-degc` | `climate temperature` |
+| `--speed-ms`, `--gust-ms`, `--calm-ms`, `--class-bounds-ms`, `--thresholds-ms`, `--gust-factor-min-speed-ms` | `--speed-m-per-s`, `--gust-m-per-s`, `--calm-m-per-s`, `--class-bounds-m-per-s`, `--thresholds-m-per-s`, `--gust-factor-min-speed-m-per-s` | `wind` |
+| `--air-density-kgm3` | `--air-density-kg-per-m3` | `wind speed` |
+
+- The old names work until 0.5.0 in the command line, `run_command`, MCP and REST; each
+  use says so (`deprecated`). `inputs` of a result has the new names; its fields keep
+  theirs (`tmean_c`, `mean_ms`).
+- The catalog writes units as the ecosystem does: `degC`, `deg`, `kg/m3`, and `mo` for
+  `scales_months`.
+- `details.reason` of a wrong option is one the tools share: `missing_option`,
+  `wrong_type`, `out_of_range`, `not_allowed`.
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the notices and the errors in Polish or English
+  (`--lang`); the notices go to stderr.
+- No result changes by the names.
+
+### Added
+
+- The notice `step_changes` of the three `wind` commands: a table whose months have
+  different steps (hourly, later 10 minutes) counts observations, not time, so the months
+  of the shorter step weigh more. The numbers stay as they were.
+
+### Fixed
+
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
+- **The unit in the header of a file's column was ignored**, in every release so far:
+  `P [cm]` was read as mm, `Tmax [K]` and `Tmax [degF]` as °C, `snow_cover [m]` as cm,
+  `wind_speed [km/h]` as m/s, `wind_direction [rad]` as degrees, and the `unit` of a
+  `hydrolog-series/1` not at all. A unit of the same quantity is converted now, any other
+  text in the brackets is refused (`unit_mismatch`; km/h and knots too), also a known unit
+  in parentheses (`P (cm)`). A file in mm, °C, cm, m/s and degrees, as Obserwator writes
+  them, gives the same result as before. To do: compute again what came from a file with
+  another unit in its header.
+- A column with decimal points and a number such as `1,234` is refused
+  (`thousands_separator`); it was read as 1.234.
+- `computation_version` rises by one for every command
+  ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)).
+
+### Changed
+
+- The code between two releases carries the development version `0.4.0.dev0` (Nogat REL-1.1); it
+  called itself 0.3.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

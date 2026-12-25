@@ -12,18 +12,20 @@ A series comes from Obserwator's daily export of a meteorological station
 ``Tmin [degC]``, ``Tmean [degC]``, ``snow_cover [cm]``, ``fresh_snow [cm]``...), each
 variable from its column (``precipitation_column`` and the like, by default the
 export's name; the unit suffix may be left out), or from inline lists with ``dates``.
+A column in another unit of its quantity (``P [cm]``, ``Tmax [K]``) is converted, one in
+a unit of another quantity refused (``unit_mismatch``).
 A precipitation value flagged ``accumulated`` (``precipitation_flag_column``, by
 default ``P_flag`` when the file has it) is a multi-day total of the missing days
 before it: it stands for them in the monthly sums (WMO-No. 1203, 4.4.1 c) and is a
 missing day for every daily statistic.
 
 Years are calendar years by default and hydrological years (November - October, named
-after the year in which they end) with ``year_type`` ``hydrological``; ``first_year``
-and ``last_year`` choose the years of that kind (by default the whole record), and a
+after the year in which they end) with ``year_type`` ``hydrological``; ``years``
+choose the years of that kind (by default the whole record), and a
 result that describes the period carries the notice ``short_reference_period`` when
 it has fewer than 30 years with a value. The normals, the
 percentiles of the wet days and the SPI's fits come from the reference period
-``reference_first_year`` to ``reference_last_year`` (by default the analysed years;
+``reference_years`` (by default the analysed years;
 WMO-No. 1203, 2017), which has its own notice when it is another period of fewer than
 30 years. Snow cover is counted per winter, a snow season August - July named after
 the year in which it ends (the hydrological year of its winter); the hydrothermal
@@ -50,6 +52,7 @@ from szkarpawa import (
     Notice,
     OperationOutput,
     cite,
+    year_bounds,
 )
 
 from meteorolog._climate import (
@@ -69,7 +72,6 @@ from meteorolog.catalog.notices import notice
 from meteorolog.hydrothermal import hydrothermal_coefficient
 from meteorolog.operations._analysis import (
     check_choice,
-    check_years,
     reference_period_notices,
 )
 from meteorolog.operations._common import (
@@ -112,12 +114,15 @@ _ACCUMULATED = "accumulated"
 
 
 class _Variable(NamedTuple):
-    """A daily variable: its options, the export's name and the extremes measured."""
+    """A daily variable: its options, the export's name, its extremes and its unit."""
 
     inline: str
     column: str
     default: str
     limits: tuple[float, float]
+    unit: str
+    also: tuple[str, ...] = ()
+    """Other texts of its unit, of this variable only."""
 
 
 # The extremes ever measured, as in Obserwator's daily series (its ADR-060): 1825 mm in
@@ -127,12 +132,23 @@ class _Variable(NamedTuple):
 _RAIN = (0.0, 1825.0)
 _AIR = (-89.2, 56.7)
 _DEPTH = (0.0, 1182.0)
-_P = _Variable("precipitation_mm", "precipitation_column", "P", _RAIN)
-_TMEAN = _Variable("tmean_c", "tmean_column", "Tmean", _AIR)
-_TMAX = _Variable("tmax_c", "tmax_column", "Tmax", _AIR)
-_TMIN = _Variable("tmin_c", "tmin_column", "Tmin", _AIR)
-_SNOW = _Variable("snow_cover_cm", "snow_cover_column", "snow_cover", _DEPTH)
-_FRESH = _Variable("fresh_snow_cm", "fresh_snow_column", "fresh_snow", _DEPTH)
+# a kilogram of water on a square metre is a millimetre, and a daily value a day's sum
+_DAILY_MM = (
+    "mm/d",
+    "mm/day",
+    "mm/24h",
+    "mm d-1",
+    "mm day-1",
+    "l/m2",
+    "kg/m2",
+    "kg m-2",
+)
+_P = _Variable("precipitation_mm", "precipitation_column", "P", _RAIN, "mm", _DAILY_MM)
+_TMEAN = _Variable("tmean_degc", "tmean_column", "Tmean", _AIR, "degC")
+_TMAX = _Variable("tmax_degc", "tmax_column", "Tmax", _AIR, "degC")
+_TMIN = _Variable("tmin_degc", "tmin_column", "Tmin", _AIR, "degC")
+_SNOW = _Variable("snow_cover_cm", "snow_cover_column", "snow_cover", _DEPTH, "cm")
+_FRESH = _Variable("fresh_snow_cm", "fresh_snow_column", "fresh_snow", _DEPTH, "cm")
 
 
 class _Wanted(NamedTuple):
@@ -207,8 +223,9 @@ def _load(
     ------
     InvalidParameterError
         If both or neither source is given, a needed series is missing, a file option
-        is given with inline lists, the lengths differ, the dates do not increase or a
-        series holds a provider's code of a gap (``gap_code``).
+        is given with inline lists, the lengths differ, the dates do not increase, a
+        series holds a provider's code of a gap (``gap_code``) or a column declares a
+        unit of another quantity (``unit_mismatch``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column or has
         dates that do not increase.
@@ -242,17 +259,15 @@ def _load(
             ):
                 continue
             resolved = table.resolve_column(name, option=item.variable.column)
-            array = table.numbers(resolved)
-            refuse_gap_codes(
-                array,
-                variable=item.variable.default,
-                limits=item.variable.limits,
+            values[item.variable.inline] = table.read(
+                resolved,
                 option=item.variable.column,
+                variable=item.variable.default,
+                unit=item.variable.unit,
+                also=item.variable.also,
+                limits=item.variable.limits,
                 dates=days,
-                path=table.source,
-                column=resolved,
             )
-            values[item.variable.inline] = array
             if item.variable is _P:
                 accumulated, used_flags = _accumulated(table, resolved, flag_column)
         return _Station(days, values, accumulated, used_flags)
@@ -269,7 +284,7 @@ def _load(
     if dates is None:
         raise InvalidParameterError(
             "Inline daily values need 'dates'",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     days = parse_dates(dates)
     row = first_not_increasing(days)
@@ -290,7 +305,10 @@ def _load(
             if item.required:
                 raise InvalidParameterError(
                     f"Option {item.variable.inline!r} is required with inline 'dates'",
-                    details={"option": item.variable.inline, "reason": "required"},
+                    details={
+                        "option": item.variable.inline,
+                        "reason": "missing_option",
+                    },
                 )
             continue
         array = inline_numbers(item.variable.inline, item.values)
@@ -341,7 +359,7 @@ def _check_not_negative(
         )
     raise InvalidParameterError(
         f"Option {variable.inline!r}: item {at} is negative ({values[at]:g})",
-        details={"option": variable.inline, "reason": "minimum", "minimum": 0},
+        details={"option": variable.inline, "reason": "out_of_range", "minimum": 0},
     )
 
 
@@ -356,13 +374,10 @@ def _select(
 
     Raises
     ------
-    InvalidParameterError
-        If ``first_year`` is after ``last_year``.
     CalculationError
         If no value of ``keys`` is known at all (``no_values``) or in the years
         (``no_values_in_period``).
     """
-    check_years(first_year, last_year)
     known = np.zeros(station.dates.size, dtype=bool)
     for key in keys:
         if key in station.values:
@@ -516,8 +531,7 @@ def _given(options: Mapping[str, Any]) -> dict[str, Any]:
 # --- precipitation --------------------------------------------------------------------
 
 _PRECIPITATION_VARIANTS: dict[str, tuple[str, ...]] = {
-    "reference_first_year": ("sums", "heavy", "seasonality"),
-    "reference_last_year": ("sums", "heavy", "seasonality"),
+    "reference_years": ("sums", "heavy", "seasonality"),
     "durations_days": ("maxima",),
     "thresholds_mm": ("days",),
     "wet_day_mm": ("intensity", "heavy"),
@@ -536,10 +550,8 @@ def climate_precipitation(
     precipitation_column: str | None = None,
     precipitation_flag_column: str | None = None,
     year_type: YearType = "calendar",
-    first_year: int | None = None,
-    last_year: int | None = None,
-    reference_first_year: int | None = None,
-    reference_last_year: int | None = None,
+    years: str | None = None,
+    reference_years: str | None = None,
     durations_days: Sequence[int] | None = None,
     thresholds_mm: Sequence[float] | None = None,
     wet_day_mm: float | None = None,
@@ -577,12 +589,14 @@ def climate_precipitation(
         precipitation column's name and ``_flag``) when the file has it.
     year_type : {"calendar", "hydrological"}, optional
         Calendar years (default) or hydrological years (November - October).
-    first_year, last_year : int, optional
-        First and last year of the period, by default those of the record.
-    reference_first_year, reference_last_year : int, optional
-        Only for ``sums``, ``heavy`` and ``seasonality``: first and last year of the
-        reference period of the normals and percentiles; each by default that of the
-        analysed period as resolved (the result's ``first_year``, ``last_year``).
+    years : str, optional
+        The years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or
+        ``"2024"``, by default those of the record.
+    reference_years : str, optional
+        Only for ``sums``, ``heavy`` and ``seasonality``: the years of the reference
+        period of the normals and percentiles, written as ``years``; an end left out
+        is that of the analysed period as resolved (the result's ``first_year``,
+        ``last_year``).
     durations_days : sequence of int, optional
         Only for ``maxima``: durations of the largest multi-day sums [days]; default
         2, 3, 5, 10.
@@ -620,15 +634,11 @@ def climate_precipitation(
     cite(attribution)
     check_choice("index", index, PRECIPITATION_INDICES)
     _year_type(year_type)
-    reference = {
-        "reference_first_year": reference_first_year,
-        "reference_last_year": reference_last_year,
-    }
     wet = {"wet_day_mm": wet_day_mm}
     _only_for(
         index,
         {
-            **reference,
+            "reference_years": reference_years,
             "durations_days": durations_days,
             "thresholds_mm": thresholds_mm,
             **wet,
@@ -644,6 +654,9 @@ def climate_precipitation(
         flag_column=precipitation_flag_column,
     )
     _check_not_negative(station, _P, input_file)
+    first_year, last_year = year_bounds(years)
+    first, last = year_bounds(reference_years, option="reference_years")
+    reference = {"reference_first_year": first, "reference_last_year": last}
     selected = _select(station, year_type, first_year, last_year, [_P.inline])
     result: Any
     if index in ("sums", "heavy", "seasonality"):
@@ -716,8 +729,7 @@ def climate_spells(
     precipitation_column: str | None = None,
     precipitation_flag_column: str | None = None,
     year_type: YearType = "calendar",
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Dry or wet spells of a daily precipitation series (``climate spells``).
@@ -744,8 +756,9 @@ precipitation_flag_column
         The daily series, as for :func:`climate_precipitation`.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year of the summaries.
-    first_year, last_year : int, optional
-        First and last year of the period, by default those of the record.
+    years : str, optional
+        The years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or
+        ``"2024"``, by default those of the record.
     attribution : list of str, optional
         As for :func:`climate_precipitation`.
 
@@ -771,7 +784,7 @@ precipitation_flag_column
             f"Option 'threshold_mm': must be a positive number, got {threshold_mm!r}",
             details={
                 "option": "threshold_mm",
-                "reason": "exclusive_minimum",
+                "reason": "out_of_range",
                 "value": str(threshold_mm),
             },
         )
@@ -780,7 +793,7 @@ precipitation_flag_column
             f"Option 'min_duration_days': must be at least 1, got {min_duration_days}",
             details={
                 "option": "min_duration_days",
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": 1,
                 "value": str(min_duration_days),
             },
@@ -793,7 +806,7 @@ precipitation_flag_column
         flag_column=precipitation_flag_column,
     )
     _check_not_negative(station, _P, input_file)
-    station = _select(station, year_type, first_year, last_year, [_P.inline])
+    station = _select(station, year_type, *year_bounds(years), [_P.inline])
     result = precipitation_spells(
         station.values[_P.inline],
         station.dates,
@@ -818,10 +831,8 @@ def climate_spi(
     precipitation_column: str | None = None,
     precipitation_flag_column: str | None = None,
     year_type: YearType = "calendar",
-    first_year: int | None = None,
-    last_year: int | None = None,
-    reference_first_year: int | None = None,
-    reference_last_year: int | None = None,
+    years: str | None = None,
+    reference_years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """SPI and the relative precipitation of months and years (``climate spi``).
@@ -841,11 +852,12 @@ precipitation_flag_column
         The daily series, as for :func:`climate_precipitation`.
     year_type : {"calendar", "hydrological"}, optional
         The kind of year of the periods and of the annual classes.
-    first_year, last_year : int, optional
-        First and last year of the period, by default those of the record.
-    reference_first_year, reference_last_year : int, optional
-        First and last year of the reference period of the fits and the normals;
-        each by default that of the analysed period as resolved.
+    years : str, optional
+        The years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or
+        ``"2024"``, by default those of the record.
+    reference_years : str, optional
+        The years of the reference period of the fits and normals, written as
+        ``years``; an end left out is that of the analysed period as resolved.
     attribution : list of str, optional
         As for :func:`climate_precipitation`.
 
@@ -876,7 +888,7 @@ precipitation_flag_column
                 f"got {item!r}",
                 details={
                     "option": "scales_months",
-                    "reason": "range",
+                    "reason": "out_of_range",
                     "value": str(item),
                 },
             )
@@ -890,6 +902,9 @@ precipitation_flag_column
     _check_not_negative(station, _P, input_file)
     # the analysed years must have a value; the whole record goes on, as the
     # reference period may lie outside them
+    first_year, last_year = year_bounds(years)
+    first, last = year_bounds(reference_years, option="reference_years")
+    reference = {"reference_first_year": first, "reference_last_year": last}
     _select(station, year_type, first_year, last_year, [_P.inline])
     result = standardized_precipitation_index(
         station.values[_P.inline],
@@ -899,8 +914,7 @@ precipitation_flag_column
         year_type=year_type,
         first_year=first_year,
         last_year=last_year,
-        reference_first_year=reference_first_year,
-        reference_last_year=reference_last_year,
+        **reference,
     )
     notices = _accumulated_notices(_in_periods(station, year_type, result))
     for scale in result.period.scales:
@@ -923,17 +937,22 @@ precipitation_flag_column
 
 # --- temperature ----------------------------------------------------------------------
 
+
+def _library(temperatures: Mapping[str, float | None]) -> dict[str, float]:
+    """Return the temperatures that were given, by the names of the library [°C]."""
+    return {f"{k}_c": value for k, value in temperatures.items() if value is not None}
+
+
 _TEMPERATURE_VARIANTS: dict[str, tuple[str, ...]] = {
-    "reference_first_year": ("means",),
-    "reference_last_year": ("means",),
-    "frost_tmin_c": ("days",),
-    "ice_tmax_c": ("days",),
-    "summer_tmax_c": ("days",),
-    "hot_tmax_c": ("days",),
-    "tropical_tmin_c": ("days",),
-    "growing_base_c": ("degree_days",),
-    "heating_base_c": ("degree_days",),
-    "heating_limit_c": ("degree_days",),
+    "reference_years": ("means",),
+    "frost_tmin_degc": ("days",),
+    "ice_tmax_degc": ("days",),
+    "summer_tmax_degc": ("days",),
+    "hot_tmax_degc": ("days",),
+    "tropical_tmin_degc": ("days",),
+    "growing_base_degc": ("degree_days",),
+    "heating_base_degc": ("degree_days",),
+    "heating_limit_degc": ("degree_days",),
 }
 """The options of ``climate temperature`` that apply to some indices only."""
 
@@ -942,27 +961,25 @@ def climate_temperature(
     *,
     index: Literal["means", "days", "degree_days", "range"],
     dates: Sequence[str] | None = None,
-    tmean_c: Sequence[float] | None = None,
-    tmax_c: Sequence[float] | None = None,
-    tmin_c: Sequence[float] | None = None,
+    tmean_degc: Sequence[float] | None = None,
+    tmax_degc: Sequence[float] | None = None,
+    tmin_degc: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     date_column: str | None = None,
     tmean_column: str | None = None,
     tmax_column: str | None = None,
     tmin_column: str | None = None,
     year_type: YearType = "calendar",
-    first_year: int | None = None,
-    last_year: int | None = None,
-    reference_first_year: int | None = None,
-    reference_last_year: int | None = None,
-    frost_tmin_c: float | None = None,
-    ice_tmax_c: float | None = None,
-    summer_tmax_c: float | None = None,
-    hot_tmax_c: float | None = None,
-    tropical_tmin_c: float | None = None,
-    growing_base_c: float | None = None,
-    heating_base_c: float | None = None,
-    heating_limit_c: float | None = None,
+    years: str | None = None,
+    reference_years: str | None = None,
+    frost_tmin_degc: float | None = None,
+    ice_tmax_degc: float | None = None,
+    summer_tmax_degc: float | None = None,
+    hot_tmax_degc: float | None = None,
+    tropical_tmin_degc: float | None = None,
+    growing_base_degc: float | None = None,
+    heating_base_degc: float | None = None,
+    heating_limit_degc: float | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Air temperature statistics of a daily series (``climate temperature``).
@@ -971,7 +988,7 @@ def climate_temperature(
     ``means`` (monthly and annual means of Tmean, Tmax and Tmin, the normal of the
     reference period and the anomaly of Tmean, the extremes), ``days`` (frost,
     freeze-thaw, ice, summer and hot days and tropical nights), ``degree_days``
-    (growing above ``growing_base_c``, heating by Eurostat's rule, over the whole
+    (growing above ``growing_base_degc``, heating by Eurostat's rule, over the whole
     year) and ``range`` (the mean daily range).
 
     Parameters
@@ -981,7 +998,7 @@ def climate_temperature(
         Tmin, ``days`` one of them.
     dates : sequence of str, optional
         ISO dates of the inline values, strictly increasing.
-    tmean_c, tmax_c, tmin_c : sequence of float, optional
+    tmean_degc, tmax_degc, tmin_degc : sequence of float, optional
         Inline daily mean, maximum and minimum temperature [°C].
     input_file : str or os.PathLike, optional
         CSV or JSON file with the daily series (Obserwator's export).
@@ -992,14 +1009,16 @@ def climate_temperature(
         column the index may use is read when the file has it.
     year_type : {"calendar", "hydrological"}, optional
         Calendar years (default) or hydrological years.
-    first_year, last_year : int, optional
-        First and last year of the period, by default those of the record.
-    reference_first_year, reference_last_year : int, optional
-        Only for ``means``: first and last year of the reference period of the
-        normals; each by default that of the analysed period as resolved.
-    frost_tmin_c, ice_tmax_c, summer_tmax_c, hot_tmax_c, tropical_tmin_c : float
+    years : str, optional
+        The years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or
+        ``"2024"``, by default those of the record.
+    reference_years : str, optional
+        Only for ``means``: the years of the reference period of the normals, written
+        as ``years``; an end left out is that of the analysed period as resolved.
+    frost_tmin_degc, ice_tmax_degc, summer_tmax_degc, hot_tmax_degc, tropical_tmin_degc
+    : float
         Only for ``days``: thresholds [°C]; default 0, 0, 25, 30, 20.
-    growing_base_c, heating_base_c, heating_limit_c : float
+    growing_base_degc, heating_base_degc, heating_limit_degc : float
         Only for ``degree_days``: bases and the heating limit [°C]; default 5, 18,
         15.
     attribution : list of str, optional
@@ -1026,30 +1045,29 @@ def climate_temperature(
     cite(attribution)
     check_choice("index", index, TEMPERATURE_INDICES)
     _year_type(year_type)
-    reference = {
-        "reference_first_year": reference_first_year,
-        "reference_last_year": reference_last_year,
-    }
     thresholds = {
-        "frost_tmin_c": frost_tmin_c,
-        "ice_tmax_c": ice_tmax_c,
-        "summer_tmax_c": summer_tmax_c,
-        "hot_tmax_c": hot_tmax_c,
-        "tropical_tmin_c": tropical_tmin_c,
+        "frost_tmin": frost_tmin_degc,
+        "ice_tmax": ice_tmax_degc,
+        "summer_tmax": summer_tmax_degc,
+        "hot_tmax": hot_tmax_degc,
+        "tropical_tmin": tropical_tmin_degc,
     }
     bases = {
-        "growing_base_c": growing_base_c,
-        "heating_base_c": heating_base_c,
-        "heating_limit_c": heating_limit_c,
+        "growing_base": growing_base_degc,
+        "heating_base": heating_base_degc,
+        "heating_limit": heating_limit_degc,
     }
-    _only_for(index, {**reference, **thresholds, **bases}, _TEMPERATURE_VARIANTS)
+    given = {f"{name}_degc": value for name, value in {**thresholds, **bases}.items()}
+    _only_for(
+        index, {"reference_years": reference_years, **given}, _TEMPERATURE_VARIANTS
+    )
     needs = {
         "means": ((_TMEAN, True), (_TMAX, False), (_TMIN, False)),
         "days": ((_TMAX, False), (_TMIN, False)),
         "degree_days": ((_TMEAN, True),),
         "range": ((_TMAX, True), (_TMIN, True)),
     }[index]
-    inline = {_TMEAN: tmean_c, _TMAX: tmax_c, _TMIN: tmin_c}
+    inline = {_TMEAN: tmean_degc, _TMAX: tmax_degc, _TMIN: tmin_degc}
     columns = {_TMEAN: tmean_column, _TMAX: tmax_column, _TMIN: tmin_column}
     station = _load(
         dates=dates,
@@ -1061,11 +1079,14 @@ def climate_temperature(
         ],
     )
     if not station.values:
-        option = "tmax_column" if input_file is not None else "tmax_c"
+        option = "tmax_column" if input_file is not None else "tmax_degc"
         raise InvalidParameterError(
             "Index 'days' needs the maximum or the minimum temperature",
-            details={"option": option, "reason": "required"},
+            details={"option": option, "reason": "missing_option"},
         )
+    first_year, last_year = year_bounds(years)
+    first, last = year_bounds(reference_years, option="reference_years")
+    reference = {"reference_first_year": first, "reference_last_year": last}
     selected = _select(station, year_type, first_year, last_year, list(station.values))
     series = selected.values
     result: Any
@@ -1095,14 +1116,14 @@ def climate_temperature(
             tmax_c=series.get(_TMAX.inline),
             tmin_c=series.get(_TMIN.inline),
             year_type=year_type,
-            **_given(thresholds),
+            **_library(thresholds),
         )
     elif index == "degree_days":
         result = degree_days(
             selected.dates,
             tmean_c=series[_TMEAN.inline],
             year_type=year_type,
-            **_given(bases),
+            **_library(bases),
         )
     else:
         result = temperature_range(
@@ -1126,8 +1147,7 @@ def climate_snow(
     date_column: str | None = None,
     snow_cover_column: str | None = None,
     fresh_snow_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Snow cover of each winter (``climate snow``).
@@ -1150,9 +1170,9 @@ def climate_snow(
     snow_cover_column, fresh_snow_column : str, optional
         Columns of the depths [cm], default ``snow_cover`` and ``fresh_snow`` (read
         when the file has it).
-    first_year, last_year : int, optional
-        First and last winter (named after the year it ends in), by default those of
-        the record.
+    years : str, optional
+        The years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or
+        ``"2024"``, by default those of the record.
     attribution : list of str, optional
         As for :func:`climate_precipitation`.
 
@@ -1183,7 +1203,7 @@ def climate_snow(
     )
     for variable in (_SNOW, _FRESH):
         _check_not_negative(station, variable, input_file)
-    station = _select(station, SNOW_SEASON, first_year, last_year, [_SNOW.inline])
+    station = _select(station, SNOW_SEASON, *year_bounds(years), [_SNOW.inline])
     result = snow_cover(
         station.dates,
         snow_cover_cm=station.values[_SNOW.inline],
@@ -1196,14 +1216,13 @@ def climate_hydrothermal(
     *,
     dates: Sequence[str] | None = None,
     precipitation_mm: Sequence[float] | None = None,
-    tmean_c: Sequence[float] | None = None,
+    tmean_degc: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     date_column: str | None = None,
     precipitation_column: str | None = None,
     precipitation_flag_column: str | None = None,
     tmean_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Sielianinov's hydrothermal coefficient (``climate hydrothermal``).
@@ -1219,7 +1238,7 @@ def climate_hydrothermal(
         ISO dates of the inline values, strictly increasing.
     precipitation_mm : sequence of float, optional
         Inline daily precipitation [mm].
-    tmean_c : sequence of float, optional
+    tmean_degc : sequence of float, optional
         Inline daily mean temperature [°C].
     input_file : str or os.PathLike, optional
         CSV or JSON file with the daily series (Obserwator's export).
@@ -1227,8 +1246,9 @@ def climate_hydrothermal(
         As for :func:`climate_precipitation`.
     tmean_column : str, optional
         Column of the mean temperature [°C], default ``Tmean``.
-    first_year, last_year : int, optional
-        First and last calendar year, by default those of the record.
+    years : str, optional
+        The years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or
+        ``"2024"``, by default those of the record.
     attribution : list of str, optional
         As for :func:`climate_precipitation`.
 
@@ -1253,13 +1273,13 @@ def climate_hydrothermal(
         date_column=date_column,
         wanted=[
             _Wanted(_P, precipitation_mm, precipitation_column, True),
-            _Wanted(_TMEAN, tmean_c, tmean_column, True),
+            _Wanted(_TMEAN, tmean_degc, tmean_column, True),
         ],
         flag_column=precipitation_flag_column,
     )
     _check_not_negative(station, _P, input_file)
     station = _select(
-        station, "calendar", first_year, last_year, [_P.inline, _TMEAN.inline]
+        station, "calendar", *year_bounds(years), [_P.inline, _TMEAN.inline]
     )
     result = hydrothermal_coefficient(
         station.dates,

@@ -1,6 +1,6 @@
 {
   "command": "wind direction",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -137,7 +137,7 @@
           "2024-07-01T04:00Z",
           "2024-07-01T05:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -260,7 +260,7 @@
       "options": {
         "input_file": "tests/fixtures/wind_hourly.csv",
         "by": "month",
-        "calm_ms": 1.0
+        "calm_m_per_s": 1.0
       },
       "canonical": {
         "status": "ok",
@@ -447,7 +447,7 @@
           "2024-07-01T06:00:00Z",
           "2024-07-01T07:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -572,7 +572,7 @@
           "2024-07-01T02:00:00Z",
           "2024-07-01T03:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           0.0,
           0.2,
           0.4,
@@ -636,7 +636,7 @@
           "2024-07-01T01:00:00Z",
           "2024-07-01T00:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -680,7 +680,7 @@
           "2024-07-01T03:00:00Z",
           "2024-07-01T04:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.0,
           4.0,
           5.0,
@@ -764,7 +764,7 @@
           "2024-07-01T10:00Z",
           "2024-07-01T11:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           4.0,
           5.5,
           8.0,
@@ -797,7 +797,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "speed_ms",
+            "option": "speed_m_per_s",
             "reason": "gap_code",
             "variable": "wind_speed",
             "value": 999.9,
@@ -807,7 +807,7 @@
           }
         }
       },
-      "sha256": "547e6c347150398f9ef80e808c2b9bb3a2791d8914ff60987fd22c4bdc1e23fe"
+      "sha256": "81784dc1cacdacf4c8b30ae9066c9ca72ef20e636f48574f44dfaf74df48a426"
     }
   ]
 }

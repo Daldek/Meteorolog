@@ -217,7 +217,7 @@ class TestTemperatureSnowHydrothermal:
         tmean = [10.0] * 365
         tmean[0], tmean[1] = 16.0, 15.0  # no heating on 16 °C, 3 on 15 °C
         year = _result(
-            "climate temperature", index="degree_days", dates=dates, tmean_c=tmean
+            "climate temperature", index="degree_days", dates=dates, tmean_degc=tmean
         )["years"][0]
         assert year["heating_degree_days"] == pytest.approx(3.0 + 363 * 8.0)
         assert year["growing_degree_days"] == pytest.approx(11.0 + 10.0 + 363 * 5.0)
@@ -277,7 +277,7 @@ class TestTemperatureSnowHydrothermal:
         rain = [0.0] * 365
         rain[120:151] = [2.0] * 31  # May: 62 mm at 12 °C
         year = _result(
-            "climate hydrothermal", dates=dates, precipitation_mm=rain, tmean_c=tmean
+            "climate hydrothermal", dates=dates, precipitation_mm=rain, tmean_degc=tmean
         )["years"][0]
         may = year["months"][1]
         assert may["coefficient"] == pytest.approx(10 * 62 / (12 * 31))
@@ -443,11 +443,11 @@ class TestErrors:
                 "climate temperature",
                 index="days",
                 dates=_days("2001-01-01", 4),
-                tmax_c=[1.0, code, 3.0, code],
-                tmin_c=[-1.0] * 4,
+                tmax_degc=[1.0, code, 3.0, code],
+                tmin_degc=[-1.0] * 4,
             )
         assert caught.value.details == {
-            "option": "tmax_c",
+            "option": "tmax_degc",
             "reason": "gap_code",
             "variable": "Tmax",
             "value": code,
@@ -534,7 +534,7 @@ class TestErrors:
             )
         assert caught.value.code == "validation_error"
         assert caught.value.details["option"] == "percentiles"
-        assert caught.value.details["reason"] == "exclusive_maximum"
+        assert caught.value.details["reason"] == "out_of_range"
         assert caught.value.details["exclusive_maximum"] == 100
         assert caught.value.details["value"] == 100
         assert caught.value.details["index"] == len(percentiles) - 1
@@ -554,7 +554,7 @@ class TestErrors:
         with pytest.raises(CalculationError) as caught:
             TOOL.run_command(
                 "climate spells",
-                {"input_file": str(FIXTURE), "first_year": 1990, "last_year": 1991},
+                {"input_file": str(FIXTURE), "years": "1990-1991"},
             )
         assert caught.value.details["reason"] == "no_values_in_period"
 
@@ -562,6 +562,6 @@ class TestErrors:
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "climate temperature",
-                {"index": "range", "dates": ["2001-01-01"], "tmax_c": [3.0]},
+                {"index": "range", "dates": ["2001-01-01"], "tmax_degc": [3.0]},
             )
-        assert caught.value.details["option"] == "tmin_c"
+        assert caught.value.details["option"] == "tmin_degc"

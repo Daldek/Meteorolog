@@ -53,9 +53,9 @@ GUIDE: Final = Guide(
         "**Years:** `climate` counts calendar years unless `{opt:year_type}` is "
         "`hydrological` (November to October); `climate snow` counts winters "
         "(August to July, named after the year they end in); `wind` counts calendar "
-        "years in UTC. `{opt:first_year}` and `{opt:last_year}` choose them.",
+        "years in UTC. `{opt:years}` chooses them.",
         "**Wind directions:** degrees from which the wind blows, clockwise from north "
-        "(0 and 360 are north); speeds below `{opt:calm_ms}` are calms, counted "
+        "(0 and 360 are north); speeds below `{opt:calm_m_per_s}` are calms, counted "
         "apart.",
         "**Errors by code:** decide by `code`, `details.option` and `details.reason` "
         "(or the exit code), fix the argument as `hint` says and call again; never "
@@ -71,7 +71,7 @@ GUIDE: Final = Guide(
     ),
     error_advice={
         "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
-        "not_found": "unknown command (`details.suggestions`) or input file",
+        "not_found": "a missing input file (`path_missing`)",
         "conflict": "output file exists: another `output` or `force`",
         "missing_dependency": "optional extra missing: install it (`hint`)",
         "data_error": "malformed input file: see `details.path`, `details.reason`",

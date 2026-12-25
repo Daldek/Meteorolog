@@ -1,6 +1,6 @@
 {
   "command": "wind rose",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -1612,7 +1612,7 @@
       "options": {
         "input_file": "tests/fixtures/wind_10min.csv",
         "by": "month",
-        "class_bounds_ms": [
+        "class_bounds_m_per_s": [
           0.0,
           2.0,
           4.0,
@@ -1650,7 +1650,7 @@
           "2024-07-01T04:00Z",
           "2024-07-01T05:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -10481,10 +10481,9 @@
       "name": "years-calm",
       "options": {
         "input_file": "tests/fixtures/wind_hourly.csv",
-        "first_year": 2024,
-        "last_year": 2024,
-        "calm_ms": 1.0,
-        "class_bounds_ms": [
+        "years": "2024",
+        "calm_m_per_s": 1.0,
+        "class_bounds_m_per_s": [
           0.0,
           1.0,
           3.0,
@@ -11214,7 +11213,7 @@
           "2024-07-01T06:00:00Z",
           "2024-07-01T07:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -13204,7 +13203,7 @@
           "2024-07-01T02:00:00Z",
           "2024-07-01T03:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           0.0,
           0.2,
           0.4,
@@ -13875,7 +13874,7 @@
           "2024-07-01T01:00:00Z",
           "2024-07-01T00:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -13922,7 +13921,7 @@
           "2024-07-01T06:00:00Z",
           "2024-07-01T07:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.2,
           0.3,
           5.8,
@@ -13948,14 +13947,14 @@
           "code": "validation_error",
           "details": {
             "option": "direction_deg",
-            "reason": "maximum",
+            "reason": "out_of_range",
             "index": 7,
             "maximum": 360,
             "value": 400.0
           }
         }
       },
-      "sha256": "1b9c5211202ec443d4357e55c24234f1981ba8f7b6b853e201eda53bfd1cd392"
+      "sha256": "83808c9247752c53f2f513323662b5b4e7176172b6d5fc8068fb1ae2bb2a29fc"
     },
     {
       "name": "inline-tens",
@@ -13967,7 +13966,7 @@
           "2024-07-01T03:00:00Z",
           "2024-07-01T04:00:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           3.0,
           4.0,
           5.0,
@@ -14658,7 +14657,7 @@
           "2024-07-01T10:00Z",
           "2024-07-01T11:00Z"
         ],
-        "speed_ms": [
+        "speed_m_per_s": [
           4.0,
           5.5,
           8.0,
@@ -14691,7 +14690,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "speed_ms",
+            "option": "speed_m_per_s",
             "reason": "gap_code",
             "variable": "wind_speed",
             "value": 999.9,
@@ -14701,7 +14700,7 @@
           }
         }
       },
-      "sha256": "547e6c347150398f9ef80e808c2b9bb3a2791d8914ff60987fd22c4bdc1e23fe"
+      "sha256": "81784dc1cacdacf4c8b30ae9066c9ca72ef20e636f48574f44dfaf74df48a426"
     }
   ]
 }

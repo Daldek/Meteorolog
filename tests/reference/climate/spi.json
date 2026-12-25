@@ -1,6 +1,6 @@
 {
   "command": "climate spi",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -2265,8 +2265,7 @@
         "scales_months": [
           1
         ],
-        "reference_first_year": 2019,
-        "reference_last_year": 2021
+        "reference_years": "2019-2021"
       },
       "canonical": {
         "status": "ok",
@@ -4044,8 +4043,7 @@
         "scales_months": [
           3
         ],
-        "first_year": 2021,
-        "last_year": 2023
+        "years": "2021-2023"
       },
       "canonical": {
         "status": "ok",
@@ -4612,8 +4610,7 @@
           6
         ],
         "year_type": "hydrological",
-        "reference_first_year": 2019,
-        "reference_last_year": 2022
+        "reference_years": "2019-2022"
       },
       "canonical": {
         "status": "ok",
