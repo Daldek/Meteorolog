@@ -6,6 +6,12 @@ All notable changes to Meteorolog. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- USAGE and SPEC gave the `computation_version` of the `wind` commands as 2, in 0.3.0 too;
+  it is 3. Whoever compares a stored result with the number in the text, and not with
+  `commands list`, keeps wind results that have to be computed again.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |

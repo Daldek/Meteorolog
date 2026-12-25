@@ -57,8 +57,7 @@ Meteorolog is not:
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`meteorolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (planned) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
-| Hydrolog | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
+| Obserwator | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
 | A web client, Latarnik | REST (`meteorolog server`) |
 
 ## 2. Glossary
@@ -103,8 +102,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` has `computation_version` 3, the other commands 2; every command
-has a route
+`climate precipitation` and the `wind` commands have `computation_version` 3, the other
+commands 2; every command has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
