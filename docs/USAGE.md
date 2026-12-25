@@ -141,7 +141,9 @@ obserwator series export --dataset pl.gdanskiewody.meteo_hourly --station CODE -
 `period` (default, one table), `year`, `season` (DJF, MAM, JJA, SON, each over all
 years) or `month` (each calendar month over all years). A share is a share of the
 observations counted, which for a regular series is a share of time; hourly and
-10-minute series are read alike. A speed below `calm_m_per_s` (0.5 m/s by default) is a
+10-minute series are read alike. A series that goes from one step to another counts the
+shorter one more: the notice `step_changes` names the tables that hold both, the steps
+(the medians of the calendar months) and the first change. Choose `years` of one step. A speed below `calm_m_per_s` (0.5 m/s by default) is a
 calm, counted apart whatever its direction.
 
 A missing value is an empty cell (`null` in a JSON file). A provider's code of a gap in a
@@ -480,7 +482,8 @@ subclass.
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
 `code`. The climate commands' own codes: `accumulated_totals`, `normal_not_computed`,
-`short_reference_period`, `spi_not_fitted`; the wind commands': `directions_in_tens`,
+`short_reference_period`, `spi_not_fitted`; the wind commands': `step_changes`,
+`directions_in_tens`,
 `gust_below_mean`, `gust_period_unknown`, `groups_left_out`, `weibull_not_fitted`; the
 framework adds others
 (`meteorolog commands schema` lists each command's).
