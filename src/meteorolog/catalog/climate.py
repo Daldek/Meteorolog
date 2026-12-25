@@ -238,7 +238,7 @@ def _reference_years(
         description_pl=(
             f"{text_pl} (rodzaju `year_type`) okresu odniesienia {baselines_pl}, np. "
             "`1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres "
-            "analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie "
+            "analizy. Norma standardowa WMO to 1991–2020; 1961–1990 służy ocenie "
             "zmian klimatu. Zalecane co najmniej 30 lat."
         ),
         description=(
@@ -256,7 +256,7 @@ COMMANDS: tuple[Command, ...] = (
         operation_id="meteorolog_climate_precipitation",
         computation_version=4,
         summary_pl=(
-            "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, "
+            "Oblicz statystyki opadu: sumy i normy, maksima, dni z opadem, "
             "natężenie, opady duże, reżim"
         ),
         summary=(
@@ -265,9 +265,9 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Jeden wskaźnik `index` na wywołanie: `sums` (miesiące, półrocza, pory "
-            "roku, lata, normalne i % normalnej), `maxima` (największe sumy 1 i n dni "
+            "roku, lata, normy i % normy), `maxima` (największe sumy 1 i n dni "
             "z datami), `days` (dni z P ≥ `thresholds_mm`), `intensity` (SDII), "
-            "`heavy` (R95p, R99p), `seasonality` (reżim, PCI, SI). Normalne i "
+            "`heavy` (R95p, R99p), `seasonality` (reżim, PCI, SI). Normy i "
             "percentyle z okresu odniesienia. Braki wg WMO-No. 1203; wskaźniki ETCCDI."
         ),
         description=(
@@ -341,14 +341,14 @@ COMMANDS: tuple[Command, ...] = (
                     "seasonality": "Regime of the normals, PCI and SI.",
                 },
                 meanings_pl={
-                    "sums": "Sumy miesięcy, półroczy, pór roku, lat; normalne, %.",
+                    "sums": "Sumy miesięcy, półroczy, pór roku, lat; normy, %.",
                     "maxima": "Największe sumy dobowe i n-dniowe lat i miesięcy.",
                     "days": "Dni z P co najmniej każdego z `thresholds_mm`.",
                     "intensity": "Średnia suma roczna i wskaźnik intensywności opadu "
                     "(SDII).",
                     "heavy": "Sumy powyżej percentyli dni mokrych: `sums_mm` [mm] to "
                     "R95pTOT ETCCDI, `shares_percent` to wskaźnik ClimPACT.",
-                    "seasonality": "Reżim normalnych, PCI i SI.",
+                    "seasonality": "Reżim norm, PCI i SI.",
                 },
                 required=True,
             ),
@@ -358,7 +358,7 @@ COMMANDS: tuple[Command, ...] = (
                 "sums, heavy and seasonality",
                 "sums, heavy i seasonality",
                 "the normals, the wet-day percentiles and the regime",
-                "normalnych, percentyli dni mokrych i reżimu",
+                "norm, percentyli dni mokrych i reżimu",
             ),
             Option(
                 name="durations_days",
@@ -561,9 +561,9 @@ COMMANDS: tuple[Command, ...] = (
         description_pl=(
             "SPI każdego miesiąca dla `scales_months` (rozkład gamma z "
             "prawdopodobieństwem zera dla każdego miesiąca kalendarzowego, metoda "
-            "Thoma; McKee i in., 1993; WMO-No. 1090) oraz opad w % normalnej z klasą: "
+            "Thoma; McKee i in., 1993; WMO-No. 1090) oraz opad w % normy z klasą: "
             "lata wg Kaczorowskiej (1962), miesiące wg progów miesięcznych "
-            "(Tomaszewska, 1994). Dopasowania i normalne pochodzą z okresu "
+            "(Tomaszewska, 1994). Dopasowania i normy pochodzą z okresu "
             "odniesienia, domyślnie z okresu analizy."
         ),
         description=(
@@ -621,7 +621,7 @@ COMMANDS: tuple[Command, ...] = (
                 None,
                 None,
                 "the gamma fits and the normals",
-                "dopasowań rozkładu gamma i normalnych",
+                "dopasowań rozkładu gamma i norm",
             ),
             ATTRIBUTION,
         ),
@@ -645,7 +645,7 @@ COMMANDS: tuple[Command, ...] = (
         operation_id="meteorolog_climate_temperature",
         computation_version=4,
         summary_pl=(
-            "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
+            "Oblicz statystyki temperatury powietrza: średnie i normy, dni "
             "charakterystyczne, stopniodni"
         ),
         summary=(
@@ -654,7 +654,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Jeden wskaźnik `index` na wywołanie: `means` (średnie miesięczne i roczne "
-            "Tśr, Tmax, Tmin, normalna okresu odniesienia i anomalia, ekstrema), "
+            "Tśr, Tmax, Tmin, norma okresu odniesienia i anomalia, ekstrema), "
             "`days` (dni z przymrozkiem FD, przymrozkowe Tmin < 0 < Tmax wg IMGW-PIB, "
             "mroźne, gorące, upalne, noce tropikalne), `degree_days` (stopniodni "
             "wzrostu > 5 °C, grzania 18 − Tśr gdy Tśr ≤ 15 °C, Eurostat; cały rok), "
@@ -711,7 +711,7 @@ COMMANDS: tuple[Command, ...] = (
                     "range": "Mean daily range Tmax - Tmin.",
                 },
                 meanings_pl={
-                    "means": "Średnie, normalna, anomalia, ekstrema.",
+                    "means": "Średnie, norma, anomalia, ekstrema.",
                     "days": "Z przymrozkiem, przymrozkowe, mroźne, gorące, upalne, "
                     "noce.",
                     "degree_days": "Stopniodni wzrostu i grzania.",
@@ -729,7 +729,7 @@ COMMANDS: tuple[Command, ...] = (
             _TMAX_COLUMN,
             _TMIN_COLUMN,
             *_PERIOD,
-            _reference_years("means", "means", "the normals", "normalnych"),
+            _reference_years("means", "means", "the normals", "norm"),
             _celsius(
                 "frost_tmin",
                 "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin "

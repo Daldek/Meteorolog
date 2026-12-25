@@ -704,7 +704,7 @@ WET_DAY_PERCENTILE: Final = FormulaSpec(
         "(formula_version 1)",
         "the wet days (P >= Pw) of the period given; a missing day (NaN) is left out",
         "the series function gives the wet days of the reference period and needs "
-        "at least 100 of them (too_few_wet_days, Hydrolog's minimum, ADR-0032)",
+        "at least 100 of them (too_few_wet_days, Hydrolog's minimum)",
     ),
     traps={
         "gap_propagation": "type case precipitation_mm-nan_element: a missing day is "
@@ -3227,8 +3227,8 @@ TIER_B: Final = (
         "with every day: heavy_precipitation_share at each threshold, and the mean "
         "share of those years",
         convention="the reference period is by default the analysed years (the "
-        "ETCCDI's base is 1961-1990); the minimum of 100 wet days is Hydrolog's "
-        "(ADR-0032), no source gives one",
+        "ETCCDI's base is 1961-1990); the minimum of 100 wet days is Hydrolog's, no "
+        "source gives one",
         source=_CLIMDEX,
     ),
     TierBSpec(

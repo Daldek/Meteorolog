@@ -10,6 +10,8 @@ All notable changes to Meteorolog. The format follows
 
 - The Polish errors read more plainly: a time is „data z godziną” with the forms that are read, and a value outside the physical range
   names a gap code as a possible cause.
+- The Polish texts call a climate normal „norma”, as the handbook's glossary does; it was „normalna”.
+- The cards of the formulas no longer name design decisions by number, nor the date of an audit; they say what the rule is.
 
 ### Added
 

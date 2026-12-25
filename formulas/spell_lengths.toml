@@ -8,7 +8,7 @@ status = "oracle only"
 equation = "a day is dry when P < P0 and wet when P >= P0, a missing day neither; L(t) = the number of consecutive days of the kind ending on day t when day t is of the kind and day t + 1 is not, else 0"
 latex = "L_t = \\begin{cases} t - s + 1 & d_s = \\dots = d_t = 1,\\ d_{s-1} = d_{t+1} = 0 \\\\ 0 & \\text{otherwise} \\end{cases},\\quad d_t = [P_t < P_0]\\ (\\text{dry}),\\ [P_t \\ge P_0]\\ (\\text{wet})"
 validation = "none: a count of days"
-conventions = ["a dry day has P < P0 and a wet day P >= P0 (RR < 1 mm and RR >= 1 mm of the ETCCDI): a day at the threshold is wet", "a missing day (NaN) is neither dry nor wet: it ends a spell and has L = 0; the series function marks such a spell open", "the length of a spell stands on its last day, so that the series function credits each spell whole to the year of its end (Tier B spell_year)"]
+conventions = ["a dry day has P < P0 and a wet day P >= P0 (RR < 1 mm and RR >= 1 mm of the ETCCDI): a day at the threshold is wet", "a missing day (NaN) is neither dry nor wet: it ends a spell and has L = 0; the series function marks such a spell open", "the length of a spell stands on its last day, so that the series function credits each spell whole to the year of its end (spell_year)"]
 assumptions = []
 notices = []
 reference_cases = []

@@ -211,15 +211,12 @@ _CLIMATE_INDICES = Source(
     url="https://pypi.org/project/climate-indices/3.2.0/",
 )
 _ADR_0032 = Source(
-    citation="Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a station, "
-    "the group meteo",
+    citation="Hydrolog (2026): meteorological statistics of a station, the group meteo",
     locator="point 5: a calendar month is fitted when 3 of its sums are positive",
     url="https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/"
     "0032-meteorological-statistics-of-a-station-the-group-meteo.md",
 )
-_ADR_0059 = (
-    "Hydrolog ADR-0059 (2026-11-19): the meteorological indices declared by specs"
-)
+_ADR_0059 = "Hydrolog (2026): the meteorological indices declared by specs"
 _ADR_0059_URL = (
     "https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/"
     "0059-the-meteorological-indices-by-specs.md"
@@ -493,9 +490,8 @@ GAMMA_FIT: Final = FormulaSpec(
     validation=(
         "Thom's estimate approximates the maximum likelihood shape: its relative "
         "error is 1e-4 at A = 0.1 (alpha near 5), 2e-3 at A = 0.3 and 2.7 % at A = 1 "
-        "(alpha 0.62), against ln(alpha) - digamma(alpha) = A solved exactly (the "
-        "audit of 2026-11-18); the sources give no test of the fit against "
-        "observations"
+        "(alpha 0.62), against ln(alpha) - digamma(alpha) = A solved exactly; the "
+        "sources give no test of the fit against observations"
     ),
     formula_version=1,
     status="referenced",
