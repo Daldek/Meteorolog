@@ -628,7 +628,13 @@ WEIBULL_MOMENTS: Final = FormulaSpec(
                 name="speeds_in_another_unit",
                 inputs={"scale_c_ms": 1.0},
                 outputs={"mean_ms": 1.0, "power_density_wm2": 3.0},
-                tolerance=_EXACT_IN_BINARY,
+                tolerance=Tolerance(
+                    abs=1e-300,
+                    rel=1e-15,
+                    reason="the platform's power function rounds c^3 and (2c)^3 on "
+                    "their own, each within an ulp; a result below the smallest "
+                    "normal float, 2.2e-308, keeps fewer digits",
+                ),
             ),
             Scaling(
                 name="density_in_another_unit",
