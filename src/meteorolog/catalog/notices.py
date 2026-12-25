@@ -95,6 +95,29 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "step_changes",
+        "warning",
+        "The months of the table(s) {tables} (by {by}) have different steps, "
+        "{shortest_step_min:g} to {longest_step_min:g} min, the first change in "
+        "{first_change}: means, shares, percentiles and fits count observations, not "
+        "time, so the months of the shorter step weigh more. Choose `years` of one "
+        "step",
+        (
+            "by",
+            "tables",
+            "shortest_step_min",
+            "longest_step_min",
+            "first_change",
+        ),
+        template_pl=(
+            "Miesiące w tabelach {tables} (według {by}) mają różny krok, od "
+            "{shortest_step_min:g} do {longest_step_min:g} min, pierwsza zmiana: "
+            "{first_change}. Średnie, udziały, percentyle i dopasowania liczą "
+            "obserwacje, a nie czas, więc miesiące o krótszym kroku ważą więcej. "
+            "Wybierz `years` o jednym kroku"
+        ),
+    ),
+    NoticeSpec(
         "directions_in_tens",
         "warning",
         "Every direction of the table(s) {tables} (by {by}) is a multiple of 10 "

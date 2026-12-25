@@ -81,14 +81,19 @@ _INPUT_FILE = replace(
         "dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): "
         "kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, "
         "`wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w "
-        "prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`)."
+        "prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w "
+        "km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w "
+        "jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana "
+        "(`unit_mismatch`)."
     ),
     description=(
         "CSV or JSON file with the station's hourly or ten-minute wind, e.g. "
         "Obserwator's export (`obserwator series export`): the columns `time` "
         "(UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, "
         "`wind_gust [m/s]`, found by the `*_column` options. A provider's code of a "
-        "gap in a speed or gust (999.9, -999) is refused (`gap_code`)."
+        "gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h "
+        "and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit "
+        "that does not convert (`[rad]`) is refused (`unit_mismatch`)."
     ),
 )
 _TIME_COLUMN = Option(
@@ -210,7 +215,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind rose",
         operation_id="meteorolog_wind_rose",
-        computation_version=3,
+        computation_version=5,
         summary_pl=(
             "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach "
             "prędkości; rysunek SVG"
@@ -344,7 +349,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind speed",
         operation_id="meteorolog_wind_speed",
-        computation_version=3,
+        computation_version=5,
         summary_pl=(
             "Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład "
             "Weibulla, porywy"
@@ -527,7 +532,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind direction",
         operation_id="meteorolog_wind_direction",
-        computation_version=3,
+        computation_version=5,
         summary_pl=(
             "Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr "
             "wypadkowy, stałość"
