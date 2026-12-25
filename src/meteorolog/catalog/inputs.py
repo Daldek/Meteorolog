@@ -199,6 +199,8 @@ _UNIT_SPELLINGS: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
         "degF": ("°f", "f", "deg f", "fahrenheit", "degrees f"),
         "K": ("kelvin",),
         "m/s": ("m s-1", "m s^-1", "m.s-1", "m/sec", "mps"),
+        "km/h": ("km h-1", "kmh", "kph", "km/godz", "km/godz."),
+        "kn": ("kt", "kts", "knot", "knots"),
         "deg": ("°", "degree", "degrees", "degrees_true", "deg true", "st.", "stopnie"),
     }
 )
@@ -212,8 +214,7 @@ _UNITS_BY_TEXT: Final[Mapping[str, Unit]] = MappingProxyType(
 )
 """The units of Nogat's table by their texts and other spellings, in lower case."""
 _NOT_CONVERTED: Final = frozenset(
-    {"km/h", "kmh", "kph", "kn", "kt", "kts", "knots", "mph", "0.1 mm", "0,1 mm"}
-    | {"0.1 °c", "0.1 degc", "0,1 °c", "0,1 degc"}
+    {"mph", "0.1 mm", "0,1 mm", "0.1 °c", "0.1 degc", "0,1 °c", "0,1 degc"}
 )
 """Units of weather files that Nogat's table lacks, for a header in parentheses."""
 _NOISE_DECIMALS: Final = 9

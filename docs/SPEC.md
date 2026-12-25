@@ -103,7 +103,7 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` and the `wind` commands have `computation_version` 4, the other
+The `wind` commands have `computation_version` 5, `climate precipitation` 4, the other
 commands 3; every command has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
