@@ -12,6 +12,8 @@ A series comes from Obserwator's daily export of a meteorological station
 ``Tmin [degC]``, ``Tmean [degC]``, ``snow_cover [cm]``, ``fresh_snow [cm]``...), each
 variable from its column (``precipitation_column`` and the like, by default the
 export's name; the unit suffix may be left out), or from inline lists with ``dates``.
+A column in another unit of its quantity (``P [cm]``, ``Tmax [K]``) is converted, one in
+a unit of another quantity refused (``unit_mismatch``).
 A precipitation value flagged ``accumulated`` (``precipitation_flag_column``, by
 default ``P_flag`` when the file has it) is a multi-day total of the missing days
 before it: it stands for them in the monthly sums (WMO-No. 1203, 4.4.1 c) and is a
@@ -112,12 +114,15 @@ _ACCUMULATED = "accumulated"
 
 
 class _Variable(NamedTuple):
-    """A daily variable: its options, the export's name and the extremes measured."""
+    """A daily variable: its options, the export's name, its extremes and its unit."""
 
     inline: str
     column: str
     default: str
     limits: tuple[float, float]
+    unit: str
+    also: tuple[str, ...] = ()
+    """Other texts of its unit, of this variable only."""
 
 
 # The extremes ever measured, as in Obserwator's daily series (its ADR-060): 1825 mm in
@@ -127,12 +132,23 @@ class _Variable(NamedTuple):
 _RAIN = (0.0, 1825.0)
 _AIR = (-89.2, 56.7)
 _DEPTH = (0.0, 1182.0)
-_P = _Variable("precipitation_mm", "precipitation_column", "P", _RAIN)
-_TMEAN = _Variable("tmean_degc", "tmean_column", "Tmean", _AIR)
-_TMAX = _Variable("tmax_degc", "tmax_column", "Tmax", _AIR)
-_TMIN = _Variable("tmin_degc", "tmin_column", "Tmin", _AIR)
-_SNOW = _Variable("snow_cover_cm", "snow_cover_column", "snow_cover", _DEPTH)
-_FRESH = _Variable("fresh_snow_cm", "fresh_snow_column", "fresh_snow", _DEPTH)
+# a kilogram of water on a square metre is a millimetre, and a daily value a day's sum
+_DAILY_MM = (
+    "mm/d",
+    "mm/day",
+    "mm/24h",
+    "mm d-1",
+    "mm day-1",
+    "l/m2",
+    "kg/m2",
+    "kg m-2",
+)
+_P = _Variable("precipitation_mm", "precipitation_column", "P", _RAIN, "mm", _DAILY_MM)
+_TMEAN = _Variable("tmean_degc", "tmean_column", "Tmean", _AIR, "degC")
+_TMAX = _Variable("tmax_degc", "tmax_column", "Tmax", _AIR, "degC")
+_TMIN = _Variable("tmin_degc", "tmin_column", "Tmin", _AIR, "degC")
+_SNOW = _Variable("snow_cover_cm", "snow_cover_column", "snow_cover", _DEPTH, "cm")
+_FRESH = _Variable("fresh_snow_cm", "fresh_snow_column", "fresh_snow", _DEPTH, "cm")
 
 
 class _Wanted(NamedTuple):
@@ -207,8 +223,9 @@ def _load(
     ------
     InvalidParameterError
         If both or neither source is given, a needed series is missing, a file option
-        is given with inline lists, the lengths differ, the dates do not increase or a
-        series holds a provider's code of a gap (``gap_code``).
+        is given with inline lists, the lengths differ, the dates do not increase, a
+        series holds a provider's code of a gap (``gap_code``) or a column declares a
+        unit of another quantity (``unit_mismatch``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column or has
         dates that do not increase.
@@ -243,17 +260,15 @@ def _load(
             ):
                 continue
             resolved = table.resolve_column(name, option=item.variable.column)
-            array = table.numbers(resolved)
-            refuse_gap_codes(
-                array,
-                variable=item.variable.default,
-                limits=item.variable.limits,
+            values[item.variable.inline] = table.read(
+                resolved,
                 option=item.variable.column,
+                variable=item.variable.default,
+                unit=item.variable.unit,
+                also=item.variable.also,
+                limits=item.variable.limits,
                 dates=days,
-                path=table.source,
-                column=resolved,
             )
-            values[item.variable.inline] = array
             read.append(resolved)
             if item.variable is _P:
                 accumulated, used_flags = _accumulated(table, resolved, flag_column)

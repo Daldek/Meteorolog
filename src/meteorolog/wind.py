@@ -1386,6 +1386,85 @@ def step_minutes(times: NDArray[np.datetime64]) -> float | None:
     return float(np.median(steps)) / 60.0
 
 
+class ChangedStep(NamedTuple):
+    """The tables that hold observations of different steps.
+
+    Attributes
+    ----------
+    tables : list of int or str
+        The keys of the tables.
+    shortest, longest : float
+        The shortest and the longest median step of a month of theirs [min].
+    first_change : str
+        The first month whose step is another than that of the month before,
+        ``YYYY-MM``.
+    """
+
+    tables: list[int | str]
+    shortest: float
+    longest: float
+    first_change: str
+
+
+_STEP_RATIO: Final = 1.5
+"""Two months differ in their step from this ratio on: clocks jitter, steps double."""
+_MONTH_STEPS: Final = 10
+"""The steps between neighbours that show the step of a month."""
+
+
+def changed_step(
+    times: NDArray[np.datetime64], speeds_m_per_s: NDArray[np.float64], by: str
+) -> ChangedStep | None:
+    """Find the tables whose months have different steps, hourly and then 10 minutes.
+
+    A table counts observations, so the months of the shorter step weigh more in it. The
+    step of a calendar month is the median distance between its neighbouring
+    observations with a speed, which gaps do not move; a month with fewer than 10 such
+    pairs has none.
+
+    Parameters
+    ----------
+    times, speeds_m_per_s : numpy.ndarray
+        The series, as :func:`wind_speed` takes it.
+    by : str
+        The tables (:func:`table_groups`).
+
+    Returns
+    -------
+    ChangedStep or None
+        The tables, ``None`` without one.
+    """
+    known = times[~np.isnan(speeds_m_per_s)]
+    months = known.astype("datetime64[M]")
+    inside = months[1:] == months[:-1]
+    steps = np.diff(known.astype("datetime64[s]")).astype(np.float64)[inside] / 60.0
+    names, starts, counts = np.unique(
+        months[1:][inside], return_index=True, return_counts=True
+    )
+    enough = counts >= _MONTH_STEPS
+    names = names[enough]
+    medians = np.array(
+        [
+            np.median(steps[start : start + count])
+            for start, count in zip(starts[enough], counts[enough], strict=True)
+        ]
+    )
+    tables: list[int | str] = []
+    held = np.zeros(names.size, dtype=bool)
+    for key, rows in table_groups(known, by):
+        mine = np.isin(names, months[rows])
+        if mine.any() and medians[mine].max() >= _STEP_RATIO * medians[mine].min():
+            tables.append(_key_value(key))
+            held |= mine
+    if not tables:
+        return None
+    found, of = medians[held], names[held]
+    ratio = found[1:] / found[:-1]
+    change = np.flatnonzero((ratio >= _STEP_RATIO) | (ratio <= 1.0 / _STEP_RATIO))
+    first = int(change[0]) + 1 if change.size else int(np.argmax(found != found[0]))
+    return ChangedStep(tables, float(found.min()), float(found.max()), str(of[first]))
+
+
 def _weibull(speeds: NDArray[np.float64], density: float) -> SpeedWeibull | None:
     """Fit the speeds above zero; ``None`` with fewer than two different ones."""
     positive = speeds[speeds > 0.0]
@@ -1873,6 +1952,17 @@ TIER_B: Final = (
         "a speed below the calm threshold is a calm whatever its direction; an "
         "observation without a speed, or above the threshold without a direction, is "
         "missing; the shares are of the observations counted, calms included",
+        source=_WMO_100,
+    ),
+    TierBSpec(
+        name="changed_step",
+        function="meteorolog.wind.changed_step",
+        definition="the tables with two calendar months whose steps differ by a factor "
+        "of 1.5 or more; the step of a month is the median distance between its "
+        "neighbouring observations with a speed",
+        convention="the tables are named in a notice, their observations are not "
+        "weighted by time; a month with fewer than 10 pairs of neighbours has no step; "
+        "a table by calendar month over all years holds that month of each year",
         source=_WMO_100,
     ),
     TierBSpec(

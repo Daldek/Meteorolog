@@ -64,7 +64,28 @@ rises by one, so a consumer that keeps results by it computes them once more.
 - `--attribution` takes a line per flag and never splits it at commas.
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
-- No result changes.
+- No result changes by the names.
+
+### Added
+
+- The notice `step_changes` of the three `wind` commands: a table whose months have
+  different steps (hourly, later 10 minutes) counts observations, not time, so the months
+  of the shorter step weigh more. The numbers stay as they were.
+
+### Fixed
+
+- **The unit in the header of a file's column was ignored**, in every release so far:
+  `P [cm]` was read as mm, `Tmax [K]` and `Tmax [degF]` as °C, `snow_cover [m]` as cm,
+  `wind_speed [km/h]` as m/s, `wind_direction [rad]` as degrees, and the `unit` of a
+  `hydrolog-series/1` not at all. A unit of the same quantity is converted now, any other
+  text in the brackets is refused (`unit_mismatch`; km/h and knots too), also a known unit
+  in parentheses (`P (cm)`). A file in mm, °C, cm, m/s and degrees, as Obserwator writes
+  them, gives the same result as before. To do: compute again what came from a file with
+  another unit in its header.
+- A column with decimal points and a number such as `1,234` is refused
+  (`thousands_separator`); it was read as 1.234.
+- `computation_version` rises by one for every command
+  ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)).
 
 ## [0.3.0] - 2026-12-24
 

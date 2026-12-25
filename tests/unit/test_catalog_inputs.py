@@ -658,7 +658,9 @@ class TestSeriesDocuments:
         path = write(tmp_path, "raba.json", json.dumps(self.DAILY))
         table = read_table(path)
         assert table.columns == ("date", "Q")
-        assert table.series == SeriesColumns(value="Q", date="date", year=None)
+        assert table.series == SeriesColumns(
+            value="Q", date="date", year=None, unit="m3/s"
+        )
         assert table.dates("date").astype(str).tolist() == self.DAILY["dates"]
         values = table.numbers("Q")
         assert np.isnan(values[1]) and values[2] == 2.0
@@ -670,7 +672,9 @@ class TestSeriesDocuments:
         lines = table.attribution.to_dict()
         assert self.LINES["attribution"][0] in lines["attribution"]
         assert self.LINES["terms_notice"][0] in lines["terms_notice"]
-        assert table.series == SeriesColumns(value="Q", date=None, year="year")
+        assert table.series == SeriesColumns(
+            value="Q", date=None, year="year", unit="m3/s"
+        )
         assert table.data["year"] == [2001, 2002, 2004]
 
     def test_a_handoff_of_a_network_is_refused(self, tmp_path):
