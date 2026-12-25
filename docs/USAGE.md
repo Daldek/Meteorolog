@@ -66,6 +66,12 @@ obserwator series export --dataset pl.imgw.meteo_climate_daily --station CODE --
 meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --json
 ```
 
+The unit in a header is heeded ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)):
+`P [cm]`, `Tmax [K]`, `Tmax [degF]` or `snow_cover [m]` is converted, and a unit that does
+not convert is refused (`validation_error`, `details.reason` `unit_mismatch`), such as
+`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1`. A column without a unit is taken
+in the unit of the table above.
+
 A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's
 code of a gap is a number and is refused: `validation_error` with `details.reason`
 `gap_code`, `variable`, `value` (the code), `count`, `first_row` and `first_date`. The
@@ -135,7 +141,9 @@ obserwator series export --dataset pl.gdanskiewody.meteo_hourly --station CODE -
 `period` (default, one table), `year`, `season` (DJF, MAM, JJA, SON, each over all
 years) or `month` (each calendar month over all years). A share is a share of the
 observations counted, which for a regular series is a share of time; hourly and
-10-minute series are read alike. A speed below `calm_m_per_s` (0.5 m/s by default) is a
+10-minute series are read alike. A series that goes from one step to another counts the
+shorter one more: the notice `step_changes` names the tables that hold both, the steps
+(the medians of the calendar months) and the first change. Choose `years` of one step. A speed below `calm_m_per_s` (0.5 m/s by default) is a
 calm, counted apart whatever its direction.
 
 A missing value is an empty cell (`null` in a JSON file). A provider's code of a gap in a
@@ -143,7 +151,9 @@ speed or a gust is refused as in a daily series (above), with `first_time` inste
 `first_date`: any code below 0 or above 113.2 m/s, the highest gust measured (999, 999.9,
 -999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
 other values within a tenth of it, unless it stands beside values at least half as large.
-A direction outside 0 to 360 (999) is refused as `out_of_range`.
+A direction outside 0 to 360 (999) is refused as `out_of_range`. The unit in a header is
+heeded as in a daily series: `wind_speed [km/h]` and `wind_gust [kn]` are converted
+(`knots`, `kt` and `kts` too), `wind_direction [rad]` is refused (`unit_mismatch`).
 
 ### The providers' lines
 
@@ -471,7 +481,8 @@ subclass.
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
 `code`. The climate commands' own codes: `accumulated_totals`, `normal_not_computed`,
-`short_reference_period`, `spi_not_fitted`; the wind commands': `directions_in_tens`,
+`short_reference_period`, `spi_not_fitted`; the wind commands': `step_changes`,
+`directions_in_tens`,
 `gust_below_mean`, `gust_period_unknown`, `groups_left_out`, `weibull_not_fitted`; the
 framework adds others
 (`meteorolog commands schema` lists each command's).
