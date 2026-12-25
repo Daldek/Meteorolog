@@ -496,8 +496,8 @@ subclass.
 framework adds others
 (`meteorolog commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 3 for `climate
-precipitation`, 2 for the others. It is raised whenever the
+`computation_version` is an integer per command (Nogat CMP-2.9), which
+`meteorolog commands schema` gives. It is raised whenever the
 command's result or error for the same input and options can change: store it with a
 result and compute again when it differs. The reference corpus
 `tests/reference/<group>/<verb>.json` guards it.
@@ -555,9 +555,10 @@ are [below](#mcp-server) too.
 ## Hydrolog's names
 
 Meteorolog was cut from Hydrolog `0.12.0`
-([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). The options and
-results of the climate commands are unchanged; the names are not, and Meteorolog keeps
-no alias (Hydrolog maps `hydrolog meteo <verb>` to these commands through `0.14.x`).
+([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)) with its options and
+results under new names; what changed since is in the [changelog](../CHANGELOG.md).
+Meteorolog keeps no alias (Hydrolog mapped `hydrolog meteo <verb>` to these commands
+through `0.14.x`).
 
 | Hydrolog `0.12.0` | Meteorolog |
 |---|---|

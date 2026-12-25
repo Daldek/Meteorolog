@@ -69,6 +69,13 @@ rises by one, so a consumer that keeps results by it computes them once more.
   `wind_speed_kmh`, `Tmean_K` and `P_cm` were taken in m/s, °C and mm without a word.
   Compute such files again.
 
+### Documentation
+
+- USAGE and SPEC of 0.3.0 gave the `computation_version` of the `wind` commands as 2; in
+  0.3.0 it is 3. Whoever compares a stored result with the number in the text, and not with
+  `commands list`, keeps wind results that have to be computed again. Every command is one
+  higher now (Fixed, below).
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |
@@ -101,6 +108,9 @@ rises by one, so a consumer that keeps results by it computes them once more.
 
 ### Fixed
 
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
 - **The unit in the header of a file's column was ignored**, in every release so far:
   `P [cm]` was read as mm, `Tmax [K]` and `Tmax [degF]` as °C, `snow_cover [m]` as cm,
   `wind_speed [km/h]` as m/s, `wind_direction [rad]` as degrees, and the `unit` of a
@@ -113,6 +123,12 @@ rises by one, so a consumer that keeps results by it computes them once more.
   (`thousands_separator`); it was read as 1.234.
 - `computation_version` rises by one for every command
   ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)).
+
+### Changed
+
+- The code between two releases carries the development version `0.4.0.dev0` (Nogat REL-1.1); it
+  called itself 0.3.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
 
 ## [0.3.0] - 2026-12-24
 

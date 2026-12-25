@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
     from meteorolog.tool import TOOL
 
-__version__ = "0.3.0"
+__version__ = "0.4.0.dev0"
 __author__ = "Piotr de Bever"
 
 __all__ = [
