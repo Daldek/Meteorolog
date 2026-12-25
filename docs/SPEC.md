@@ -1,14 +1,14 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-24): the
+**Status:** living specification of version `0.4.0` (tag `v0.4.0`, 2026-12-26): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.8.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.4.0` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.5.0` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
@@ -57,8 +57,7 @@ Meteorolog is not:
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`meteorolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (planned) | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
-| Hydrolog | its aliases `hydrolog meteo <verb>` dispatch to Meteorolog through `0.14.x` |
+| Obserwator | its registry runs `meteorolog climate ...` and `meteorolog wind ...` and stores the envelopes; its GUI shows the rose on the meteorological stations' cards |
 | A web client, Latarnik | REST (`meteorolog server`) |
 
 ## 2. Glossary
@@ -68,11 +67,11 @@ Meteorolog is not:
 | Calendar year | January to December; the default year of `climate` and the year of `wind` (in UTC) |
 | Hydrological year | 1 November to 31 October, named after the year in which it ends (`year_type` `hydrological`) |
 | Winter | the snow season 1 August to 31 July, named after the year in which it ends (`climate snow`) |
-| Reference period | the years of the normals, percentiles and SPI fits (`reference_first_year`, `reference_last_year`); by default the analysed period |
+| Reference period | the years of the normals, percentiles and SPI fits (`reference_years`); by default the analysed period |
 | Normal | the mean of a month's values over the reference period with values in at least 80 % of its years (WMO-No. 1203); a year's, half-year's or season's normal is the sum (for Tmean the mean) of its monthly normals |
 | Accumulated total | a precipitation value flagged `accumulated`: the total of the missing days before it |
 | Sector | one of 8, 16 or 36 equal direction ranges, sector 0 centred on north, each half-open [c − w/2, c + w/2) |
-| Calm | an observation whose speed is below `calm_ms`; its direction is not read |
+| Calm | an observation whose speed is below `calm_m_per_s`; its direction is not read |
 | Table | one summary of a `wind` command: the period, or a year, a season (DJF, MAM, JJA, SON over all years) or a calendar month over all years (`by`) |
 | Envelope | the document `meteorolog-result/1` a command returns |
 | Result schema | the id of a command's document, `meteorolog-<group>-<verb>/1` |
@@ -103,8 +102,7 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` has `computation_version` 3, the other commands 2; every command
-has a route
+Every command has a `computation_version`, which `meteorolog commands schema` gives, a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -117,7 +115,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.1 The daily series of `climate`
 
 - **Inline:** `dates` (ISO `YYYY-MM-DD`, strictly increasing) with one list per
-  variable: `precipitation_mm`, `tmean_c`, `tmax_c`, `tmin_c`, `snow_cover_cm`,
+  variable: `precipitation_mm`, `tmean_degc`, `tmax_degc`, `tmin_degc`, `snow_cover_cm`,
   `fresh_snow_cm`.
 - **File:** `input_file` (CSV or JSON; Obserwator's daily export of
   `pl.imgw.meteo_climate_daily`, `pl.imgw.meteo_precip_daily` or `cz.chmu.meteo_daily`
@@ -128,9 +126,13 @@ An option that belongs to one `index` has no catalog default: its description sa
   `hydrolog-series/1`, alone or in a `nogat-handoff/1`, too (ADR-0068).
 - **Period:** `year_type` (`calendar`, default, or `hydrological`) for `climate
   precipitation`, `spells`, `spi` and `temperature`; `climate snow` counts winters,
-  `climate hydrothermal` calendar years; `first_year` and `last_year` in years of that
-  kind, by default the first and last with a value. A period keeps the days of its
+  `climate hydrothermal` calendar years; `years` (`1991-2020`, `1991-`, `-2020`,
+  `2024`) are of that kind, by default every one with a value. A period keeps the days of its
   years only (ADR-0032).
+- **Units:** the unit a column or a `hydrolog-series/1` declares is converted to the
+  command's (`P [cm]`, `Tmax [K]`) or refused (`unit_mismatch`); without one the values are
+  in the command's unit. The same holds for `wind`
+  ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)).
 - **Codes of a gap:** a series that holds a provider's code (99.9, 999, -999, 9999.9) is
   `validation_error` `gap_code` with the code, its count and first day. A number the
   variable can have (a day of 99.9 mm) is a code only when the series says so: it repeats
@@ -147,7 +149,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.2 `climate precipitation` (Hydrolog's `meteo precipitation`)
 
 - **Options:** `index` (required: `sums`, `maxima`, `days`, `intensity`, `heavy`,
-  `seasonality`); `reference_first_year`, `reference_last_year` (`sums`, `heavy`,
+  `seasonality`); `reference_years` (`sums`, `heavy`,
   `seasonality`); `durations_days` (`maxima`; whole days, default 2, 3, 5, 10; 1 day is
   always given); `thresholds_mm` (`days`; default 0.1, 1, 10, 20); `wet_day_mm`
   (`intensity`, `heavy`; default 1); `percentiles` (`heavy`; default 95, 99).
@@ -203,7 +205,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.4 `climate spi` (Hydrolog's `meteo spi`)
 
 - **Options:** `scales_months` (whole numbers 1 to 48; default 1, 3, 6, 12),
-  `reference_first_year`, `reference_last_year`.
+  `reference_years`.
 - **Result `meteorolog-climate-spi/1`:** `scales_months`, `year_type`, the period and
   the reference period, `months[]` (`year`, `month`, `total_mm`, `percent_of_normal`,
   `precipitation_class`, `spi` per scale), `years[]` (`total_mm`,
@@ -222,20 +224,20 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.5 `climate temperature` (Hydrolog's `meteo temperature`)
 
 - **Options:** `index` (required: `means`, `days`, `degree_days`, `range`);
-  `reference_first_year`, `reference_last_year` (`means`); `frost_tmin_c` (default 0),
-  `ice_tmax_c` (0), `summer_tmax_c` (25), `hot_tmax_c` (30), `tropical_tmin_c` (20)
-  (`days`); `growing_base_c` (5), `heating_base_c` (18), `heating_limit_c` (15)
+  `reference_years` (`means`); `frost_tmin_degc` (default 0), `ice_tmax_degc` (0),
+  `summer_tmax_degc` (25), `hot_tmax_degc` (30), `tropical_tmin_degc` (20) (`days`);
+  `growing_base_degc` (5), `heating_base_degc` (18), `heating_limit_degc` (15)
   (`degree_days`).
 - **Result `meteorolog-climate-temperature/1`:** `index`, `year_type`, the period, the
   options of the index, `years[]` and `period`, each with `months[]`:
   - `means`: `tmean_c`, `anomaly_c`, `tmax_c`, `tmin_c`, `max_c` and `min_c` with their
     dates; `period` `normal_c`, `normal_years`;
-  - `days`: `frost_days` (Tmin < `frost_tmin_c`), `freeze_thaw_days` (Tmin <
-    `frost_tmin_c` and Tmax > `ice_tmax_c`), `ice_days`, `summer_days`, `hot_days`,
+  - `days`: `frost_days` (Tmin < `frost_tmin_degc`), `freeze_thaw_days` (Tmin <
+    `frost_tmin_degc` and Tmax > `ice_tmax_degc`), `ice_days`, `summer_days`, `hot_days`,
     `tropical_nights`;
-  - `degree_days`: `growing_degree_days` (above `growing_base_c`) and
-    `heating_degree_days` (`heating_base_c` − Tmean on the days with Tmean at most
-    `heating_limit_c`, Eurostat), over every day of the year;
+  - `degree_days`: `growing_degree_days` (above `growing_base_degc`) and
+    `heating_degree_days` (`heating_base_degc` − Tmean on the days with Tmean at most
+    `heating_limit_degc`, Eurostat), over every day of the year;
   - `range`: `dtr_c`, the mean daily range.
 - **Rules:** `means` and `degree_days` need Tmean, `days` Tmin and Tmax, `range` Tmax
   and Tmin (ADR-0032, ADR-0044).
@@ -244,7 +246,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.6 `climate snow` (Hydrolog's `meteo snow`)
 
 - **Input:** `snow_cover_cm` (or `snow_cover_column`) and optionally `fresh_snow_cm`
-  (`fresh_snow_column`); `first_year`, `last_year` are winters.
+  (`fresh_snow_column`); `years` are winters.
 - **Result `meteorolog-climate-snow/1`:** `first_year`, `last_year`, `period_years`,
   `years[]` (`year`, `complete`, `short_months`, `cover_days` (cover at least 1 cm,
   scaled per month), `max_depth_cm`, `max_date`, `first_date`, `last_date`,
@@ -258,7 +260,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 
 ### 4.7 `climate hydrothermal` (Hydrolog's `meteo hydrothermal`)
 
-- **Input:** daily P and Tmean; `first_year`, `last_year` are calendar years.
+- **Input:** daily P and Tmean; `years` are calendar years.
 - **Result `meteorolog-climate-hydrothermal/1`:** `first_year`, `last_year`,
   `period_years`, `years[]` (`months[]` of April to September with `coefficient` and
   `sielianinov_class`, `season_coefficient`, `season_class`, `season_days`) and
@@ -273,9 +275,9 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.8 The sub-daily series of `wind`
 
 - **Inline:** `times` (ISO 8601 instants; `Z`, an offset, or no zone, which is UTC;
-  strictly increasing) with `speed_ms` [m/s] and, for `wind rose` and `wind
+  strictly increasing) with `speed_m_per_s` [m/s] and, for `wind rose` and `wind
   direction`, `direction_deg` [°, where the wind blows from, clockwise from north; 0
-  and 360 are north], for `wind speed`, which reads no direction, `gust_ms` [m/s].
+  and 360 are north], for `wind speed`, which reads no direction, `gust_m_per_s` [m/s].
 - **File:** `input_file` (CSV or JSON; Obserwator's hourly or 10-minute export loads
   unchanged) with `time_column` (`time`), `speed_column` (`wind_speed`, finds
   `wind_speed [m/s]`), `direction_column` (`wind_direction`; `wind rose`, `wind
@@ -284,7 +286,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   that repeats) is `validation_error` `gap_code`, by the rule of the daily series with the
   limits 0 to 113.2 m/s ([ADR-003](decisions/003-a-providers-code-of-a-gap.md)), with the
   code, its count and `first_time`.
-- **Period and tables:** `first_year`, `last_year` (calendar years in UTC); `by`:
+- **Period and tables:** `years` (calendar years in UTC); `by`:
   `period` (default, one table), `year`, `season` (DJF, MAM, JJA, SON over all years)
   or `month` (each calendar month over all years).
 - **Shares** are of the observations counted, which is of time for a regular series;
@@ -295,33 +297,35 @@ An option that belongs to one `index` has no catalog default: its description sa
 
 ### 4.9 `wind rose` (new)
 
-- **Options:** `sectors` (8, 16 or 36; default 16), `class_bounds_ms` (increasing
+- **Options:** `sectors` (8, 16 or 36; default 16), `class_bounds_m_per_s` (increasing
   lower bounds of the speed classes [m/s], the last class open; default the Beaufort
   scale of WMO-No. 8 (2024), Vol. I, Table 5.1: 0, 0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9,
-  17.2, 20.8, 24.5, 28.5, 32.7), `calm_ms` (default 0.5), `output` (an SVG path),
+  17.2, 20.8, 24.5, 28.5, 32.7), `calm_m_per_s` (default 0.5), `output` (an SVG path),
   `force`, `check`.
 - **Result `meteorolog-wind-rose/1`:** the options and the period, and per table its
   counts and shares by sector and class, the totals of each sector and each class, the
   calm count and share, the missing observations and the prevailing sector.
 - **Rules:** sector 0 is centred on north and each sector is half-open
   [c − w/2, c + w/2), 360 ≡ 0; the classes are half-open [b_k, b_k+1), the last open;
-  the bounds at or below `calm_ms` are dropped and `calm_ms` is the first; a speed
-  below `calm_ms` is a calm, whatever its direction; shares are fractions of all
+  the bounds at or below `calm_m_per_s` are dropped and `calm_m_per_s` is the first; a speed
+  below `calm_m_per_s` is a calm, whatever its direction; shares are fractions of all
   observations counted, calms included. The
   counting is Statystyk's `statystyk.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
-- **Notices:** `directions_in_tens` (tables whose every direction is a multiple of 10°
+- **Notices:** `step_changes` (tables whose months have different steps, by their
+  medians: they count observations, not time; so for the three commands),
+  `directions_in_tens` (tables whose every direction is a multiple of 10°
   while the sectors hold different numbers of them: 3 or 2 in 16, 5 or 4 in 8; details
   `by`, `tables`, `sectors`, `most`, `fewest`; the counts are not corrected),
   `groups_left_out`.
 
 ### 4.10 `wind speed` (new)
 
-- **Options:** `percentiles` (default 10, 25, 50, 75, 90, 95, 99), `thresholds_ms`
-  (default 5, 10, 15, 20), `air_density_kgm3` (default 1.225),
-  `gust_factor_min_speed_ms` (default 4).
+- **Options:** `percentiles` (default 10, 25, 50, 75, 90, 95, 99), `thresholds_m_per_s`
+  (default 5, 10, 15, 20), `air_density_kg_per_m3` (default 1.225),
+  `gust_factor_min_speed_m_per_s` (default 4).
 - **Result `meteorolog-wind-speed/1`:** per table the count, missing, mean, standard
   deviation, minimum, maximum and its time, the percentiles, the share at or above each
   threshold, the mean power density ½ρ·mean(v³), the Weibull fit (shape k, scale c, its
@@ -331,7 +335,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 - **Rules:** the Weibull fit is by maximum likelihood of the positive speeds (Seguro
   and Lambert, 2000, eqs. 4–5; the Global Wind Atlas report, eqs. 5.9–5.10), solved
   iteratively for k; the gust factor is the mean of gust / mean speed over the pairs
-  whose mean speed is above `gust_factor_min_speed_ms` (WMO-No. 8 (2024), Vol. I,
+  whose mean speed is above `gust_factor_min_speed_m_per_s` (WMO-No. 8 (2024), Vol. I,
   Chapter 5, Annex); a pair whose gust is below its mean speed is impossible and left
   out ([ADR-002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)).
 - **Notices:** `weibull_not_fitted` (a table without two different speeds above zero;
@@ -341,7 +345,7 @@ An option that belongs to one `index` has no catalog default: its description sa
 
 ### 4.11 `wind direction` (new)
 
-- **Options:** `sectors` (8, 16 or 36; default 16), `calm_ms` (default 0.5).
+- **Options:** `sectors` (8, 16 or 36; default 16), `calm_m_per_s` (default 0.5).
 - **Result `meteorolog-wind-direction/1`:** per table, calms excluded, the prevailing
   direction (the sector with most observations and its share), the speed-weighted
   resultant (direction, speed, the mean speed and the steadiness, resultant speed /
@@ -406,8 +410,8 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
   property tests on each spec (CMP-6.5, CMP-6.9); frozen oracles (the SPI of
   `climate-indices` at Warszawa-Okęcie 1991–2020) are in `tests/oracles/`.
-- **Computation versions.** `computation_version` per command (C1), 1 for each in the first
-  release (a moved command keeps its version). It is raised whenever the result or
+- **Computation versions.** `computation_version` per command (C1; a moved command keeps
+  its version). It is raised whenever the result or
   error for the same input and options can change: a formula, a default, input
   handling, a dependency's numerics (Statystyk's rose and resultant vector among
   them); a new option whose default keeps the result needs none, a new output field

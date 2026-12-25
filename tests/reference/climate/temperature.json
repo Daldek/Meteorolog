@@ -1,6 +1,6 @@
 {
   "command": "climate temperature",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -1677,7 +1677,7 @@
         "index": "degree_days",
         "input_file": "tests/fixtures/meteo_daily.csv",
         "year_type": "hydrological",
-        "first_year": 2020
+        "years": "2020-"
       },
       "canonical": {
         "status": "ok",
@@ -2116,7 +2116,7 @@
       "options": {
         "index": "range",
         "input_file": "tests/fixtures/meteo_daily.csv",
-        "last_year": 2021
+        "years": "-2021"
       },
       "canonical": {
         "status": "ok",
@@ -2366,8 +2366,7 @@
       "options": {
         "index": "means",
         "input_file": "tests/fixtures/meteo_daily.csv",
-        "reference_first_year": 2019,
-        "reference_last_year": 2021
+        "reference_years": "2019-2021"
       },
       "canonical": {
         "status": "ok",
@@ -4370,11 +4369,11 @@
       "options": {
         "input_file": "tests/fixtures/meteo_daily.csv",
         "index": "days",
-        "frost_tmin_c": -2.0,
-        "ice_tmax_c": -1.0,
-        "summer_tmax_c": 26.0,
-        "hot_tmax_c": 32.0,
-        "tropical_tmin_c": 18.0
+        "frost_tmin_degc": -2.0,
+        "ice_tmax_degc": -1.0,
+        "summer_tmax_degc": 26.0,
+        "hot_tmax_degc": 32.0,
+        "tropical_tmin_degc": 18.0
       },
       "canonical": {
         "status": "ok",
@@ -5126,9 +5125,9 @@
       "options": {
         "input_file": "tests/fixtures/meteo_daily.csv",
         "index": "degree_days",
-        "growing_base_c": 10.0,
-        "heating_base_c": 18.0,
-        "heating_limit_c": 12.0
+        "growing_base_degc": 10.0,
+        "heating_base_degc": 18.0,
+        "heating_limit_degc": 12.0
       },
       "canonical": {
         "status": "ok",
@@ -5567,8 +5566,7 @@
       "options": {
         "input_file": "tests/fixtures/meteo_daily.csv",
         "index": "range",
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",
@@ -5829,7 +5827,7 @@
           "2021-07-09",
           "2021-07-10"
         ],
-        "tmean_c": [
+        "tmean_degc": [
           18.2,
           21.5,
           24.0,
@@ -5841,7 +5839,7 @@
           23.3,
           20.4
         ],
-        "tmax_c": [
+        "tmax_degc": [
           24.0,
           27.9,
           31.2,
@@ -5853,7 +5851,7 @@
           30.2,
           26.6
         ],
-        "tmin_c": [
+        "tmin_degc": [
           12.1,
           15.0,
           17.9,
@@ -6224,7 +6222,7 @@
           "2021-07-09",
           "2021-07-10"
         ],
-        "tmax_c": [
+        "tmax_degc": [
           24.0,
           27.9,
           31.2,
@@ -6236,7 +6234,7 @@
           30.2,
           26.6
         ],
-        "tmin_c": [
+        "tmin_degc": [
           12.1,
           15.0,
           17.9,
@@ -6534,7 +6532,7 @@
           "2021-07-09",
           "2021-07-10"
         ],
-        "tmean_c": [
+        "tmean_degc": [
           18.2,
           21.5,
           24.0,
@@ -6546,14 +6544,14 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "tmean_c",
+            "option": "tmean_degc",
             "reason": "length_mismatch",
             "dates": 10,
             "values": 5
           }
         }
       },
-      "sha256": "0dd6f03ca437f43aa6f6ac5acc8ae2affa7a1c580710924d9ad1e736c9ba1b97"
+      "sha256": "607c5c63ad3de06998b1a123df953751c15cf5726ef559d88d11d1c5bd83f214"
     },
     {
       "name": "error-gap-code",
@@ -6571,7 +6569,7 @@
           "2021-07-09",
           "2021-07-10"
         ],
-        "tmean_c": [
+        "tmean_degc": [
           18.2,
           21.5,
           24.0,
@@ -6588,7 +6586,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "tmean_c",
+            "option": "tmean_degc",
             "reason": "gap_code",
             "variable": "Tmean",
             "value": 99.9,
@@ -6598,7 +6596,7 @@
           }
         }
       },
-      "sha256": "3437122fb7adcebde32ecd9b80693b4e6cc994ce262f6273dc2a4ed460cf70f7"
+      "sha256": "3d2f1c9b2aba46bc56f38dbcf77c21c5e6951f5da95a71c6c09757dc0c5ceb31"
     }
   ]
 }

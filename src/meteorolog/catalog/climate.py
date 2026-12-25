@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from szkarpawa import Command, Option
+from szkarpawa import Command, MergedOptions, Option, year_range
 
 from meteorolog.catalog._attribution import ATTRIBUTION
-from meteorolog.catalog._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR
+from meteorolog.catalog._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR, YEARS
 
 _METEO_DAILY = "tests/fixtures/meteo_daily.csv"
 
@@ -45,8 +45,10 @@ _INPUT_FILE = replace(
         "`Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, "
         "`fresh_snow [cm]`, znajdowane przez opcje `*_column`. Szereg dobowy "
         "`hydrolog-series/1` (sam albo w przekazaniu `nogat-handoff/1`) ma kolumny "
-        "`date` i swojej zmiennej (np. `P`). Brak wartości to pusta komórka; kod braku "
-        "danych (99.9, -999) jest odrzucany (`gap_code`)."
+        "`date` i swojej zmiennej (np. `P`). Kolumna w innej jednostce tej samej "
+        "wielkości (`P [cm]`, `Tmax [K]`) jest przeliczana, a w innej odrzucana "
+        "(`unit_mismatch`). Brak wartości to pusta komórka; kod braku danych (99.9, "
+        "-999) jest odrzucany (`gap_code`)."
     ),
     description=(
         "CSV or JSON file with the station's daily series, e.g. Obserwator's export "
@@ -54,8 +56,10 @@ _INPUT_FILE = replace(
         "`Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, "
         "`fresh_snow [cm]`, found by the `*_column` options. A daily "
         "`hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the "
-        "columns `date` and its variable (e.g. `P`). A missing value is an empty cell; "
-        "a provider's code of a gap (99.9, -999) is refused (`gap_code`)."
+        "columns `date` and its variable (e.g. `P`). A column in another unit of its "
+        "quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused "
+        "(`unit_mismatch`). A missing value is an empty cell; a provider's code of a "
+        "gap (99.9, -999) is refused (`gap_code`)."
     ),
 )
 _DATE_COLUMN = Option(
@@ -80,57 +84,40 @@ _YEAR_TYPE = Option(
     },
     default="calendar",
 )
-_FIRST_YEAR = replace(
-    FIRST_YEAR,
+_YEARS = replace(
+    YEARS,
     description_pl=(
-        "Pierwszy rok okresu (rodzaju `year_type`); domyślnie pierwszy rok z danymi. "
-        "Zalecany okres to co najmniej 30 lat."
+        "Lata okresu (rodzaju `year_type`): `1991-2020`, `1991-`, `-2020` albo `2024`; "
+        "domyślnie wszystkie z danymi. Zalecane co najmniej 30."
     ),
     description=(
-        "First year of the period (of `year_type`); by default the first year with a "
-        "value. At least 30 years are recommended."
+        "The years of the period (of `year_type`): `1991-2020`, `1991-`, `-2020` or "
+        "`2024`; by default every year with a value. At least 30 are recommended."
     ),
 )
-_LAST_YEAR = replace(
-    LAST_YEAR,
-    description_pl="Ostatni rok okresu (rodzaju `year_type`); domyślnie ostatni.",
-    description=(
-        "Last year of the period (of `year_type`); by default the last year with a "
-        "value."
-    ),
-)
-_CALENDAR_FIRST_YEAR = replace(
-    FIRST_YEAR,
+_CALENDAR_YEARS = replace(
+    YEARS,
     description_pl=(
-        "Pierwszy rok kalendarzowy okresu; domyślnie pierwszy rok z danymi. Zalecany "
-        "okres to co najmniej 30 lat."
+        "Lata kalendarzowe okresu: `1991-2020`, `1991-`, `-2020` albo `2024`; "
+        "domyślnie wszystkie z danymi. Zalecane co najmniej 30."
     ),
     description=(
-        "First calendar year of the period; by default the first year with a value. "
-        "At least 30 years are recommended."
+        "The calendar years of the period: `1991-2020`, `1991-`, `-2020` or `2024`; by "
+        "default every year with a value. At least 30 are recommended."
     ),
 )
-_CALENDAR_LAST_YEAR = replace(
-    LAST_YEAR,
-    description_pl="Ostatni rok kalendarzowy okresu; domyślnie ostatni z danymi.",
-    description="Last calendar year of the period; by default the last with a value.",
-)
-_WINTER_FIRST_YEAR = replace(
-    FIRST_YEAR,
+_WINTERS = replace(
+    YEARS,
     description_pl=(
-        "Pierwsza zima okresu (sezon VIII–VII nazwany rokiem, w którym się kończy); "
-        "domyślnie pierwsza z danymi. Zalecane co najmniej 30 zim."
+        "Zimy okresu (sezon VIII–VII nazwany rokiem, w którym się kończy): "
+        "`1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie z danymi. "
+        "Zalecane co najmniej 30 zim."
     ),
     description=(
-        "First winter of the period (the season August–July named after the year in "
-        "which it ends); by default the first with a value. At least 30 are "
-        "recommended."
+        "The winters of the period (the season August–July named after the year in "
+        "which it ends): `1991-2020`, `1991-`, `-2020` or `2024`; by default every one "
+        "with a value. At least 30 are recommended."
     ),
-)
-_WINTER_LAST_YEAR = replace(
-    LAST_YEAR,
-    description_pl="Ostatnia zima okresu; domyślnie ostatnia z danymi.",
-    description="Last winter of the period; by default the last with a value.",
 )
 
 _PRECIPITATION_MM = Option(
@@ -168,25 +155,28 @@ _PRECIPITATION_FLAG_COLUMN = Option(
     ),
 )
 _TMEAN_C = Option(
-    name="tmean_c",
+    name="tmean_degc",
     type="number_list",
+    deprecated_names=("tmean_c",),
     description_pl="Średnia dobowa temperatura [°C] w treści, po jednej na datę.",
     description="Inline daily mean air temperature [°C], one per date.",
-    unit="°C",
+    unit="degC",
 )
 _TMAX_C = Option(
-    name="tmax_c",
+    name="tmax_degc",
     type="number_list",
+    deprecated_names=("tmax_c",),
     description_pl="Maksymalna dobowa temperatura powietrza [°C] w treści.",
     description="Inline daily maximum air temperature [°C], one per date.",
-    unit="°C",
+    unit="degC",
 )
 _TMIN_C = Option(
-    name="tmin_c",
+    name="tmin_degc",
     type="number_list",
+    deprecated_names=("tmin_c",),
     description_pl="Minimalna dobowa temperatura powietrza [°C] w treści.",
     description="Inline daily minimum air temperature [°C], one per date.",
-    unit="°C",
+    unit="degC",
 )
 _TMEAN_COLUMN = Option(
     name="tmean_column",
@@ -216,67 +206,57 @@ _PRECIPITATION_SERIES = (
     _PRECIPITATION_FLAG_COLUMN,
 )
 _PRECIPITATION_ONE_OF = (("dates", "precipitation_mm"), ("input_file",))
-_PERIOD = (_YEAR_TYPE, _FIRST_YEAR, _LAST_YEAR)
+_PERIOD = (_YEAR_TYPE, _YEARS)
 
 
 def _celsius(name: str, text: str, text_pl: str) -> Option:
     """Declare a temperature threshold or base of ``climate temperature`` [°C].
 
-    It has no catalog default: it applies to one ``index`` only, whose operation
-    fills the default given in ``text``.
+    ``name`` is without its unit. It has no catalog default: it applies to one ``index``
+    only, whose operation fills the default given in ``text``.
     """
     return Option(
-        name=name,
+        name=f"{name}_degc",
         type="number",
+        deprecated_names=(f"{name}_c",),
         description_pl=text_pl,
         description=text,
-        unit="°C",
+        unit="degC",
     )
 
 
 def _reference_years(
     only: str | None, only_pl: str | None, baselines: str, baselines_pl: str
-) -> tuple[Option, Option]:
-    """Declare ``reference_first_year`` and ``reference_last_year`` (WMO-No. 1203).
+) -> Option:
+    """Declare ``reference_years`` (WMO-No. 1203).
 
-    ``only`` names the values of ``index`` the options apply to (``None``: every
+    ``only`` names the values of ``index`` the option applies to (``None``: every
     call); ``baselines`` what comes from the reference period. Without a catalog
-    default: each defaults to the analysed period as resolved.
+    default: an end that is not given is that of the analysed period as resolved.
     """
-    first = f"Only for `index` {only}: first" if only else "First"
-    first_pl = f"Tylko dla `index` {only_pl}: pierwszy" if only_pl else "Pierwszy"
-    last = f"Only for `index` {only}: last" if only else "Last"
-    last_pl = f"Tylko dla `index` {only_pl}: ostatni" if only_pl else "Ostatni"
-    return (
-        Option(
-            name="reference_first_year",
-            type="integer",
-            description_pl=(
-                f"{first_pl} rok (rodzaju `year_type`) okresu odniesienia "
-                f"{baselines_pl}; domyślnie `first_year` wyniku (okres analizy). "
-                "Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian "
-                "klimatu."
-            ),
-            description=(
-                f"{first} year (of `year_type`) of the reference period of "
-                f"{baselines}; default the result's `first_year` (the analysed "
-                "period). WMO's standard normal is 1991–2020; 1961–1990 serves "
-                "climate change."
-            ),
-            minimum=1,
+    text = f"Only for `index` {only}: the" if only else "The"
+    text_pl = f"Tylko dla `index` {only_pl}: lata" if only_pl else "Lata"
+    return Option(
+        name="reference_years",
+        type="years",
+        description_pl=(
+            f"{text_pl} (rodzaju `year_type`) okresu odniesienia {baselines_pl}, np. "
+            "`1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres "
+            "analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie "
+            "zmian klimatu. Zalecane co najmniej 30 lat."
         ),
-        Option(
-            name="reference_last_year",
-            type="integer",
-            description_pl=(
-                f"{last_pl} rok okresu odniesienia; domyślnie `last_year` wyniku. "
-                "Zalecane co najmniej 30 lat."
+        description=(
+            f"{text} years (of `year_type`) of the reference period of {baselines}, "
+            "e.g. `1991-2020`; by default, also for an end left out as in `1991-`, "
+            "the analysed period. WMO's standard normal is 1991–2020; 1961–1990 serves "
+            "climate change. At least 30 years are recommended."
+        ),
+        merges=MergedOptions(
+            (
+                replace(FIRST_YEAR, name="reference_first_year"),
+                replace(LAST_YEAR, name="reference_last_year"),
             ),
-            description=(
-                f"{last} year of the reference period; default the result's "
-                "`last_year`. At least 30 years are recommended."
-            ),
-            minimum=1,
+            year_range,
         ),
     )
 
@@ -285,7 +265,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate precipitation",
         operation_id="meteorolog_climate_precipitation",
-        computation_version=3,
+        computation_version=4,
         summary_pl=(
             "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, "
             "natężenie, opady duże, reżim"
@@ -385,7 +365,7 @@ COMMANDS: tuple[Command, ...] = (
             ),
             *_PRECIPITATION_SERIES,
             *_PERIOD,
-            *_reference_years(
+            _reference_years(
                 "sums, heavy and seasonality",
                 "sums, heavy i seasonality",
                 "the normals, the wet-day percentiles and the regime",
@@ -465,25 +445,22 @@ COMMANDS: tuple[Command, ...] = (
                 "index": "intensity",
                 "input_file": _METEO_DAILY,
                 "year_type": "hydrological",
-                "first_year": 2020,
-                "last_year": 2023,
+                "years": "2020-2023",
             },
             {"index": "heavy", "input_file": _METEO_DAILY},
             {"index": "seasonality", "input_file": _METEO_DAILY},
             {
                 "index": "sums",
                 "input_file": _METEO_DAILY,
-                "first_year": 2022,
-                "last_year": 2023,
-                "reference_first_year": 2019,
-                "reference_last_year": 2021,
+                "years": "2022-2023",
+                "reference_years": "2019-2021",
             },
         ),
     ),
     Command(
         name="climate spells",
         operation_id="meteorolog_climate_spells",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i "
             "liczebnościami lat"
@@ -583,7 +560,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate spi",
         operation_id="meteorolog_climate_spi",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach "
             "i latach"
@@ -647,10 +624,11 @@ COMMANDS: tuple[Command, ...] = (
                 default=(1, 3, 6, 12),
                 minimum=1,
                 maximum=48,
+                unit="mo",
             ),
             *_PRECIPITATION_SERIES,
             *_PERIOD,
-            *_reference_years(
+            _reference_years(
                 None,
                 None,
                 "the gamma fits and the normals",
@@ -669,15 +647,14 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "input_file": _METEO_DAILY,
                 "scales_months": [1],
-                "reference_first_year": 2019,
-                "reference_last_year": 2021,
+                "reference_years": "2019-2021",
             },
         ),
     ),
     Command(
         name="climate temperature",
         operation_id="meteorolog_climate_temperature",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
             "charakterystyczne, stopniodni"
@@ -759,58 +736,58 @@ COMMANDS: tuple[Command, ...] = (
             _TMAX_COLUMN,
             _TMIN_COLUMN,
             *_PERIOD,
-            *_reference_years("means", "means", "the normals", "normalnych"),
+            _reference_years("means", "means", "the normals", "normalnych"),
             _celsius(
-                "frost_tmin_c",
+                "frost_tmin",
                 "Only for `index` days: a frost day (and a freeze-thaw day) has Tmin "
                 "below this [°C]; default 0 (FD).",
                 "Tylko dla `index` days: dzień z przymrozkiem (i przymrozkowy) ma Tmin "
                 "poniżej [°C]; domyślnie 0 (FD).",
             ),
             _celsius(
-                "ice_tmax_c",
+                "ice_tmax",
                 "Only for `index` days: an ice day has Tmax below this, a freeze-thaw "
                 "day above it [°C]; default 0 (ID).",
                 "Tylko dla `index` days: dzień mroźny ma Tmax poniżej, przymrozkowy "
                 "powyżej [°C]; domyślnie 0.",
             ),
             _celsius(
-                "summer_tmax_c",
+                "summer_tmax",
                 "Only for `index` days: a summer day has Tmax above this [°C]; "
                 "default 25 (SU).",
                 "Tylko dla `index` days: dzień gorący ma Tmax powyżej [°C]; "
                 "domyślnie 25.",
             ),
             _celsius(
-                "hot_tmax_c",
+                "hot_tmax",
                 "Only for `index` days: a hot day has Tmax above this [°C]; default "
                 "30.",
                 "Tylko dla `index` days: dzień upalny ma Tmax powyżej [°C]; "
                 "domyślnie 30.",
             ),
             _celsius(
-                "tropical_tmin_c",
+                "tropical_tmin",
                 "Only for `index` days: a tropical night has Tmin above this [°C]; "
                 "default 20 (TR).",
                 "Tylko dla `index` days: noc tropikalna ma Tmin powyżej [°C]; "
                 "domyślnie 20.",
             ),
             _celsius(
-                "growing_base_c",
+                "growing_base",
                 "Only for `index` degree_days: base of the growing degree days [°C]; "
                 "default 5.",
                 "Tylko dla `index` degree_days: próg stopniodni wzrostu [°C]; "
                 "domyślnie 5.",
             ),
             _celsius(
-                "heating_base_c",
+                "heating_base",
                 "Only for `index` degree_days: reference temperature of the heating "
                 "degree days, HDD = Σ (this − Tmean) [°C]; default 18.",
                 "Tylko dla `index` degree_days: temperatura bazowa stopniodni grzania, "
                 "HDD = Σ (ta − Tśr) [°C]; domyślnie 18.",
             ),
             _celsius(
-                "heating_limit_c",
+                "heating_limit",
                 "Only for `index` degree_days: heating threshold (Eurostat's base "
                 "temperature), a day heats when Tmean is at most this [°C]; "
                 "default 15.",
@@ -827,21 +804,20 @@ COMMANDS: tuple[Command, ...] = (
                 "index": "degree_days",
                 "input_file": _METEO_DAILY,
                 "year_type": "hydrological",
-                "first_year": 2020,
+                "years": "2020-",
             },
-            {"index": "range", "input_file": _METEO_DAILY, "last_year": 2021},
+            {"index": "range", "input_file": _METEO_DAILY, "years": "-2021"},
             {
                 "index": "means",
                 "input_file": _METEO_DAILY,
-                "reference_first_year": 2019,
-                "reference_last_year": 2021,
+                "reference_years": "2019-2021",
             },
         ),
     ),
     Command(
         name="climate snow",
         operation_id="meteorolog_climate_snow",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i "
             "ostatni dzień, śnieg świeży"
@@ -923,8 +899,7 @@ COMMANDS: tuple[Command, ...] = (
                     "it."
                 ),
             ),
-            _WINTER_FIRST_YEAR,
-            _WINTER_LAST_YEAR,
+            _WINTERS,
             ATTRIBUTION,
         ),
         one_of=(("dates", "snow_cover_cm"), ("input_file",)),
@@ -933,7 +908,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate hydrothermal",
         operation_id="meteorolog_climate_hydrothermal",
-        computation_version=2,
+        computation_version=3,
         summary_pl=(
             "Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni "
             "IV–IX z Tśr > 10 °C"
@@ -973,11 +948,10 @@ COMMANDS: tuple[Command, ...] = (
             _PRECIPITATION_COLUMN,
             _PRECIPITATION_FLAG_COLUMN,
             _TMEAN_COLUMN,
-            _CALENDAR_FIRST_YEAR,
-            _CALENDAR_LAST_YEAR,
+            _CALENDAR_YEARS,
             ATTRIBUTION,
         ),
-        one_of=(("dates", "precipitation_mm", "tmean_c"), ("input_file",)),
+        one_of=(("dates", "precipitation_mm", "tmean_degc"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
     ),
 )

@@ -1,6 +1,6 @@
 {
   "command": "climate snow",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -190,8 +190,7 @@
       "name": "years",
       "options": {
         "input_file": "tests/fixtures/meteo_daily.csv",
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",

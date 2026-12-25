@@ -143,7 +143,7 @@ class TestReadTableCsv:
         path = tmp_path / "nope.csv"
         error = failure(lambda: read_table(path), NotFoundError)
         assert error.code == "not_found"
-        assert error.details == {"path": str(path)}
+        assert error.details == {"path": str(path), "reason": "path_missing"}
 
     def test_directory_is_not_a_file(self, tmp_path):
         """A directory is a data error, not a crash."""
@@ -534,7 +534,7 @@ class TestParseDates:
             error = failure(
                 lambda dates=dates: parse_dates(dates), InvalidParameterError
             )
-            assert error.details == {"option": "dates", "reason": "type"}
+            assert error.details == {"option": "dates", "reason": "wrong_type"}
 
 
 class TestParseTimes:
@@ -602,7 +602,7 @@ class TestParseTimes:
             error = failure(
                 lambda times=times: parse_times(times), InvalidParameterError
             )
-            assert error.details == {"option": "times", "reason": "type"}
+            assert error.details == {"option": "times", "reason": "wrong_type"}
 
 
 # --- series documents -----------------------------------------------------------------
@@ -657,7 +657,9 @@ class TestSeriesDocuments:
         path = write(tmp_path, "raba.json", json.dumps(self.DAILY))
         table = read_table(path)
         assert table.columns == ("date", "Q")
-        assert table.series == SeriesColumns(value="Q", date="date", year=None)
+        assert table.series == SeriesColumns(
+            value="Q", date="date", year=None, unit="m3/s"
+        )
         assert table.dates("date").astype(str).tolist() == self.DAILY["dates"]
         values = table.numbers("Q")
         assert np.isnan(values[1]) and values[2] == 2.0
@@ -669,7 +671,9 @@ class TestSeriesDocuments:
         lines = table.attribution.to_dict()
         assert self.LINES["attribution"][0] in lines["attribution"]
         assert self.LINES["terms_notice"][0] in lines["terms_notice"]
-        assert table.series == SeriesColumns(value="Q", date=None, year="year")
+        assert table.series == SeriesColumns(
+            value="Q", date=None, year="year", unit="m3/s"
+        )
         assert table.data["year"] == [2001, 2002, 2004]
 
     def test_a_handoff_of_a_network_is_refused(self, tmp_path):
@@ -684,13 +688,13 @@ class TestSeriesDocuments:
         [
             ({"step": "month"}, "invalid_value"),
             ({"years": [2001]}, "unknown_field"),
-            ({"dates": None}, "type"),
-            ({"values": [1.0, "2", 3.0]}, "type"),
-            ({"values": [1.0, True, 3.0]}, "type"),
+            ({"dates": None}, "wrong_type"),
+            ({"values": [1.0, "2", 3.0]}, "wrong_type"),
+            ({"values": [1.0, True, 3.0]}, "wrong_type"),
             ({"values": [1.0, 2.0]}, "length_mismatch"),
             ({"variable": "Q [m3/s]"}, "invalid_value"),
             ({"variable": "date"}, "duplicate_column"),
-            ({"name": ""}, "type"),
+            ({"name": ""}, "wrong_type"),
         ],
     )
     def test_a_series_that_breaks_its_schema_is_a_data_error(
@@ -716,3 +720,26 @@ class TestSeriesDocuments:
             "invalid_value",
             "year_type",
         )
+
+
+def test_the_json_export_of_obserwator_is_read_as_its_csv(tmp_path):
+    line = "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej"
+    line += " – Państwowy Instytut Badawczy"
+    export = {
+        "schema": "obserwator-series-export/1",
+        "variables": {"Q": {"unit": "m3/s", "note": "Daily mean"}},
+        "attribution": [line],
+        "terms_notice": [],
+        "columns": {
+            "date": ["2023-11-01", "2023-11-02"],
+            "Q": [1.5, None],
+            "Q_flag": ["value", "missing"],
+        },
+    }
+    path = write(tmp_path, "q.json", json.dumps(export, ensure_ascii=False))
+
+    table = read_table(path)
+
+    assert table.columns == ("date", "Q [m3/s]", "Q_flag")
+    assert table.data["Q [m3/s]"] == [1.5, None]
+    assert line in table.attribution.to_dict()["attribution"]

@@ -231,7 +231,7 @@ def _choice(option: str, value: object, allowed: Sequence[object]) -> None:
             f"Option {option!r}: {value!r} is not one of: {listed}",
             details={
                 "option": option,
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(allowed),
                 "value": str(value),
             },
@@ -248,7 +248,7 @@ def _number(option: str, value: float, *, minimum: float, exclusive: bool) -> fl
     if isinstance(value, bool) or not math.isfinite(number):
         raise InvalidParameterError(
             f"Option {option!r}: must be a finite number, got {value!r}",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     if number < minimum or (exclusive and number == minimum):
         word = "above" if exclusive else "at least"
@@ -256,7 +256,7 @@ def _number(option: str, value: float, *, minimum: float, exclusive: bool) -> fl
             f"Option {option!r}: must be {word} {minimum:g}, got {number:g}",
             details={
                 "option": option,
-                "reason": "exclusive_minimum" if exclusive else "minimum",
+                "reason": "out_of_range" if exclusive else "minimum",
                 "value": str(number),
             },
         )
@@ -272,12 +272,12 @@ def _series(
     except (TypeError, ValueError):
         raise InvalidParameterError(
             f"Option {option!r}: must be a list of numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         ) from None
     if array.ndim != 1 or bool(np.isinf(array).any()):
         raise InvalidParameterError(
             f"Option {option!r}: must be a list of finite numbers or NaN",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     if array.size != size:
         raise InvalidParameterError(
@@ -320,12 +320,12 @@ def _times(times: Sequence[object] | NDArray[Any]) -> NDArray[np.datetime64]:
     except (TypeError, ValueError):
         raise InvalidParameterError(
             "Option 'times': must be a list of instants",
-            details={"option": "times", "reason": "type"},
+            details={"option": "times", "reason": "wrong_type"},
         ) from None
     if array.ndim != 1 or bool(np.isnat(array).any()):
         raise InvalidParameterError(
             "Option 'times': must be a list of instants without gaps",
-            details={"option": "times", "reason": "type"},
+            details={"option": "times", "reason": "wrong_type"},
         )
     return array
 
@@ -451,8 +451,8 @@ def speed_classes(
     >>> speed_classes([0.0, 2.0, 4.0], 0.0)
     [0.0, 2.0, 4.0]
     """
-    calm = _number("calm_ms", calm_ms, minimum=0.0, exclusive=False)
-    bounds = check_bounds("class_bounds_ms", class_bounds_ms)
+    calm = _number("calm_m_per_s", calm_ms, minimum=0.0, exclusive=False)
+    bounds = check_bounds("class_bounds_m_per_s", class_bounds_ms)
     return [calm, *(float(bound) for bound in bounds if bound > calm)]
 
 
@@ -868,7 +868,14 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
                 name="speeds_in_another_unit",
                 inputs={"speeds_ms": 1.0},
                 outputs={"power_density_wm2": 3.0},
-                tolerance=_EXACT_IN_BINARY,
+                tolerance=Tolerance(
+                    abs=1e-300,
+                    rel=1e-13,
+                    reason="the platform's power function rounds v^3 and (2v)^3 on "
+                    "their own, each within an ulp, and the sums of the cubes round "
+                    "a few ulps per level of NumPy's pairwise sum; a result below the "
+                    "smallest normal float, 2.2e-308, keeps fewer digits",
+                ),
             ),
             Scaling(
                 name="density_in_another_unit",
@@ -1367,6 +1374,85 @@ def step_minutes(times: NDArray[np.datetime64]) -> float | None:
     return float(np.median(steps)) / 60.0
 
 
+class ChangedStep(NamedTuple):
+    """The tables that hold observations of different steps.
+
+    Attributes
+    ----------
+    tables : list of int or str
+        The keys of the tables.
+    shortest, longest : float
+        The shortest and the longest median step of a month of theirs [min].
+    first_change : str
+        The first month whose step is another than that of the month before,
+        ``YYYY-MM``.
+    """
+
+    tables: list[int | str]
+    shortest: float
+    longest: float
+    first_change: str
+
+
+_STEP_RATIO: Final = 1.5
+"""Two months differ in their step from this ratio on: clocks jitter, steps double."""
+_MONTH_STEPS: Final = 10
+"""The steps between neighbours that show the step of a month."""
+
+
+def changed_step(
+    times: NDArray[np.datetime64], speeds_ms: NDArray[np.float64], by: str
+) -> ChangedStep | None:
+    """Find the tables whose months have different steps, hourly and then 10 minutes.
+
+    A table counts observations, so the months of the shorter step weigh more in it. The
+    step of a calendar month is the median distance between its neighbouring
+    observations with a speed, which gaps do not move; a month with fewer than 10 such
+    pairs has none.
+
+    Parameters
+    ----------
+    times, speeds_ms : numpy.ndarray
+        The series, as :func:`wind_speed` takes it.
+    by : str
+        The tables (:func:`table_groups`).
+
+    Returns
+    -------
+    ChangedStep or None
+        The tables, ``None`` without one.
+    """
+    known = times[~np.isnan(speeds_ms)]
+    months = known.astype("datetime64[M]")
+    inside = months[1:] == months[:-1]
+    steps = np.diff(known.astype("datetime64[s]")).astype(np.float64)[inside] / 60.0
+    names, starts, counts = np.unique(
+        months[1:][inside], return_index=True, return_counts=True
+    )
+    enough = counts >= _MONTH_STEPS
+    names = names[enough]
+    medians = np.array(
+        [
+            np.median(steps[start : start + count])
+            for start, count in zip(starts[enough], counts[enough], strict=True)
+        ]
+    )
+    tables: list[int | str] = []
+    held = np.zeros(names.size, dtype=bool)
+    for key, rows in table_groups(known, by):
+        mine = np.isin(names, months[rows])
+        if mine.any() and medians[mine].max() >= _STEP_RATIO * medians[mine].min():
+            tables.append(_key_value(key))
+            held |= mine
+    if not tables:
+        return None
+    found, of = medians[held], names[held]
+    ratio = found[1:] / found[:-1]
+    change = np.flatnonzero((ratio >= _STEP_RATIO) | (ratio <= 1.0 / _STEP_RATIO))
+    first = int(change[0]) + 1 if change.size else int(np.argmax(found != found[0]))
+    return ChangedStep(tables, float(found.min()), float(found.max()), str(of[first]))
+
+
 def _weibull(speeds: NDArray[np.float64], density: float) -> SpeedWeibull | None:
     """Fit the speeds above zero; ``None`` with fewer than two different ones."""
     positive = speeds[speeds > 0.0]
@@ -1398,15 +1484,16 @@ def _percentiles(values: Sequence[float] | NDArray[Any] | None) -> list[float]:
 def _thresholds(values: Sequence[float] | NDArray[Any] | None) -> list[float]:
     if values is None:
         return list(DEFAULT_THRESHOLDS_MS)
-    array = _list("thresholds_ms", values)
+    array = _list("thresholds_m_per_s", values)
     found = np.flatnonzero(array <= 0.0)
     if found.size:
         index = int(found[0])
         raise InvalidParameterError(
-            f"Option 'thresholds_ms': item {index} ({array[index]:g}) is not above 0",
+            f"Option 'thresholds_m_per_s': item {index} ({array[index]:g}) is not "
+            "above 0",
             details={
-                "option": "thresholds_ms",
-                "reason": "exclusive_minimum",
+                "option": "thresholds_m_per_s",
+                "reason": "out_of_range",
                 "index": index,
                 "value": float(array[index]),
             },
@@ -1422,7 +1509,7 @@ def _list(option: str, values: Sequence[float] | NDArray[Any]) -> NDArray[np.flo
     if array.ndim != 1 or array.size == 0 or not bool(np.isfinite(array).all()):
         raise InvalidParameterError(
             f"Option {option!r}: must be a non-empty list of finite numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     return array
 
@@ -1555,10 +1642,10 @@ def wind_speed(
         percentiles=_percentiles(percentiles),
         thresholds_ms=_thresholds(thresholds_ms),
         air_density_kgm3=_number(
-            "air_density_kgm3", air_density_kgm3, minimum=0.0, exclusive=True
+            "air_density_kg_per_m3", air_density_kgm3, minimum=0.0, exclusive=True
         ),
         gust_factor_min_speed_ms=_number(
-            "gust_factor_min_speed_ms",
+            "gust_factor_min_speed_m_per_s",
             gust_factor_min_speed_ms,
             minimum=0.0,
             exclusive=False,
@@ -1780,7 +1867,7 @@ def wind_direction(
         If no observation has a speed, or every table's observations are missing.
     """
     _choice("sectors", sectors, SECTOR_CHOICES)
-    calm = _number("calm_ms", calm_ms, minimum=0.0, exclusive=False)
+    calm = _number("calm_m_per_s", calm_ms, minimum=0.0, exclusive=False)
     stamps = _times(times)
     speeds = _series("speeds_ms", speeds_ms, stamps.size)
     directions = _series("directions_deg", directions_deg, stamps.size)
@@ -1850,6 +1937,17 @@ TIER_B: Final = (
         "a speed below the calm threshold is a calm whatever its direction; an "
         "observation without a speed, or above the threshold without a direction, is "
         "missing; the shares are of the observations counted, calms included",
+        source=_WMO_100,
+    ),
+    TierBSpec(
+        name="changed_step",
+        function="meteorolog.wind.changed_step",
+        definition="the tables with two calendar months whose steps differ by a factor "
+        "of 1.5 or more; the step of a month is the median distance between its "
+        "neighbouring observations with a speed",
+        convention="the tables are named in a notice, their observations are not "
+        "weighted by time; a month with fewer than 10 pairs of neighbours has no step; "
+        "a table by calendar month over all years holds that month of each year",
         source=_WMO_100,
     ),
     TierBSpec(

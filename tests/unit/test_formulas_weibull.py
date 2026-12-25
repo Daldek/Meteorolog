@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from scipy.optimize import brentq
 from scipy.stats import weibull_min
 from szkarpawa.nogat_formulas import (
@@ -28,10 +28,9 @@ from szkarpawa.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from meteorolog.tool import TOOL
 from meteorolog.weibull import (
@@ -92,6 +91,13 @@ def test_fit_properties(inputs):
     assert_properties(WEIBULL_MAXIMUM_LIKELIHOOD, function, inputs, ERRORS)
 
 
+@example(  # the power function rounds c^3 and (2c)^3 apart: E differs by an ulp
+    inputs={
+        "shape_k": 3.0,
+        "scale_c_ms": 44.868318397676134,
+        "air_density_kgm3": 1.225,
+    }
+)
 @given(inputs=strategies(WEIBULL_MOMENTS))
 def test_moments_properties(inputs):
     function = as_standard(weibull_moments)
@@ -162,8 +168,8 @@ def test_the_wind_speed_records_the_versions_of_its_formulas():
         "wind speed",
         {
             "times": times,
-            "speed_ms": [3.2, 4.4, 5.8, 7.1, 6.4, 4.4],
-            "gust_ms": [5.1, 6.0, 9.0, 11.4, 9.9, 6.8],
+            "speed_m_per_s": [3.2, 4.4, 5.8, 7.1, 6.4, 4.4],
+            "gust_m_per_s": [5.1, 6.0, 9.0, 11.4, 9.9, 6.8],
         },
     ).to_dict()
 
