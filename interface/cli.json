@@ -1162,6 +1162,16 @@
               "unit": "deg"
             },
             {
+              "name": "--direction-variable",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-variable-column",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--input-file",
               "required": false,
               "type": "string"
@@ -1278,6 +1288,16 @@
               "required": false,
               "type": "string",
               "unit": "deg"
+            },
+            {
+              "name": "--direction-variable",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-variable-column",
+              "required": false,
+              "type": "string"
             },
             {
               "name": "--force",

@@ -4487,8 +4487,23 @@
             "minItems": 1,
             "type": "array"
           },
+          "direction_variable": {
+            "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+            "items": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "direction_variable_column": {
+            "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -4855,7 +4870,7 @@
         "readOnlyHint": true,
         "title": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
       },
-      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of the observations counted, calms included.",
+      "description": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG\n\nThe observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms and variable winds apart. `output`: the roses as one SVG with the data's attribution.\n\nDirections are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of every observation counted, calms and variable winds too.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4966,13 +4981,28 @@
             "minItems": 1,
             "type": "array"
           },
+          "direction_variable": {
+            "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+            "items": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "direction_variable_column": {
+            "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+            "minLength": 1,
+            "type": "string"
+          },
           "force": {
             "default": false,
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -5441,7 +5471,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"

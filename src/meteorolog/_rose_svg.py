@@ -223,7 +223,9 @@ class RosePanel:
     calm_share : float
         The share of the calms.
     total : int
-        The observations counted, calms included.
+        The observations counted, calms and variable winds included.
+    variable_share : float
+        The share of the winds without one direction; they are in no sector.
     """
 
     title: str
@@ -232,6 +234,7 @@ class RosePanel:
     shares: Sequence[Sequence[float]]
     calm_share: float
     total: int
+    variable_share: float = 0.0
 
 
 def _nice_step(maximum: float) -> float:
@@ -491,11 +494,14 @@ def rose_svg(
                 anchor="middle",
             )
         )
+        observed = f"n{_NBSP}={_NBSP}{panel.total}"
+        if panel.variable_share:
+            observed += f", variable direction{_NBSP}{_percent(panel.variable_share)}"
         body.append(
             _text(
                 cx,
                 cell_top + 25,
-                f"n{_NBSP}={_NBSP}{panel.total}",
+                observed,
                 size=_TICK_SIZE,
                 fill=INK_3,
                 anchor="middle",

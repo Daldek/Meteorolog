@@ -6,6 +6,17 @@ All notable changes to Meteorolog. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `wind rose` and `wind direction` count a variable wind apart instead of as missing
+  ([ADR-004](docs/decisions/004-variable-wind.md)): `direction_variable`, 1 where the
+  wind had no one direction, inline or from the file's column (`wind_variable` by
+  default, `direction_variable_column`), as Obserwator's hourly series of IMGW-PIB's
+  synoptic stations has it. The results gain `variable_count` and, in the rose,
+  `variable_share`; the total and every share take these observations in, and the drawing
+  names their share. Without the column no number changes. The `computation_version` of
+  both commands is 5.
+
 ### The data model: the new names are written (Nogat DAT-4.1, AGI-4.1)
 
 Fields of the results of `climate temperature` and of the three `wind` commands end in

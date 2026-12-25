@@ -44,7 +44,7 @@ from szkarpawa import (
 
 from meteorolog import run_command
 from meteorolog._rose_svg import MARK_PATHS
-from meteorolog.wind import speed_classes, table_groups
+from meteorolog.wind import speed_classes, table_groups, wind_direction, wind_rose
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 COUNTED = str(FIXTURES / "wind_rose_counted.csv")
@@ -90,6 +90,76 @@ def test_the_rose_counts_sectors_classes_and_calms_as_by_hand():
     assert math.fsum(table["sector_shares"]) + table["calm_share"] == pytest.approx(
         1.0, rel=1e-15
     )
+
+
+def _variable(function):
+    """Eight hours: a direction, a calm, four variable winds, two gaps."""
+    nan = math.nan
+    return function(
+        [time.rstrip("Z") for time in _hours(8)],
+        [3.0, 5.0, 0.2, 2.0, 2.0, 1.0, 4.0, nan],
+        [90.0, 90.0, nan, nan, nan, nan, nan, 180.0],
+        direction_variable=[0, 1, 1, 1, 1, 1, 0, nan],
+    ).to_dict()["tables"]
+
+
+def test_a_variable_wind_is_counted_apart_and_not_missing():
+    (rose,) = _variable(wind_rose)
+    (direction,) = _variable(wind_direction)
+
+    # The direction beside the 1 of the second hour is not read; the third is a calm.
+    assert rose["sector_counts"][4] == sum(rose["sector_counts"]) == 1
+    assert (rose["calm_count"], rose["variable_count"], rose["missing"]) == (1, 4, 2)
+    assert rose["total"] == 6
+    assert rose["variable_share"] == pytest.approx(4 / 6, rel=1e-15)
+    shares = [*rose["sector_shares"], rose["calm_share"], rose["variable_share"]]
+    assert math.fsum(shares) == pytest.approx(1.0, rel=1e-15)
+    assert math.fsum(rose["class_shares"]) == math.fsum(rose["sector_shares"])
+    assert (direction["count"], direction["calm_count"]) == (1, 1)
+    assert (direction["variable_count"], direction["missing"]) == (4, 2)
+    assert direction["calm_share"] == rose["calm_share"]
+    assert direction["prevailing_share"] == 1.0
+
+
+def test_a_file_without_the_variable_column_counts_as_before(tmp_path: Path):
+    text = Path(COUNTED).read_text(encoding="utf-8")
+    table = _rose(input_file=COUNTED)["result"]["tables"][0]
+    assert (table["variable_count"], table["variable_share"]) == (0, 0.0)
+
+    # The row with a speed and no direction, now known to be a variable wind.
+    lines = [line for line in text.splitlines() if not line.startswith("#")]
+    header, rows = lines[0], lines[1:]
+    names = [name.partition(" [")[0] for name in header.split(",")]
+    speed, blows = names.index("wind_speed"), names.index("wind_direction")
+    file = tmp_path / "wind.csv"
+    out = [f"{header},wind_variable [0/1]"]
+    for row in rows:
+        cells = row.split(",")
+        varied = cells[speed] not in ("", "0.0") and not cells[blows]
+        out.append(f"{row},{int(varied)}")
+    file.write_text("\n".join(out) + "\n", encoding="utf-8")
+    drawing = tmp_path / "rose.svg"
+
+    found = _rose(input_file=str(file))["result"]["tables"][0]
+    _rose(input_file=str(file), output=str(drawing))
+
+    assert (found["variable_count"], found["missing"]) == (1, table["missing"] - 1)
+    assert found["counts"] == table["counts"]
+    assert "variable direction" in drawing.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("command", ["wind rose", "wind direction"])
+def test_a_variable_wind_is_0_or_1(command):
+    with pytest.raises(InvalidParameterError) as error:
+        run_command(
+            command,
+            times=_hours(2),
+            speed_m_per_s=[3.0, 4.0],
+            direction_deg=[90.0, 90.0],
+            direction_variable=[0, 0.5],
+        )
+    assert error.value.details["option"] == "direction_variable"
+    assert error.value.details["index"] == 1
 
 
 def test_the_classes_start_at_the_calm_threshold():
