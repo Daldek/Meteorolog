@@ -1188,7 +1188,7 @@ TIER_B: Final = (
         "rounded, sums equal in decimal are equal numbers (ties of the Mann-Kendall "
         "test, the first of equal windows); at most 5e-7 mm per sum",
         source=Source(
-            citation="Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a "
+            citation="Hydrolog (2026): meteorological statistics of a "
             "station, the group meteo",
             locator="the sums of daily precipitation",
             url="https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/"

@@ -1687,8 +1687,7 @@ TIER_B: Final = (
         definition="DTR: Tmax - Tmin of each day with both, its mean in a month with "
         "fewer than 11 missing days and fewer than 5 in a row, and of a year the mean "
         "of its twelve monthly means",
-        convention="a day with Tmax below Tmin is taken as it is (no check; an open "
-        "question of the audit of 2026-11-18)",
+        convention="a day with Tmax below Tmin is taken as it is (no check)",
         source=_ETCCDI_T,
     ),
 )

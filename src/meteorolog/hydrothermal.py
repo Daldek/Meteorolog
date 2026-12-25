@@ -317,7 +317,7 @@ SIELIANINOV: Final = FormulaSpec(
         "computed as 10 P / sum t, the factor 1 / 0.1 exact",
         "the series function gives a month's sum and mean times its days (April to "
         "September, a mean above 0 °C) or the sums over the days of April to September "
-        "above 10 °C (Miś 2026; Tier B hydrothermal_season)",
+        "above 10 °C (Miś 2026; hydrothermal_season)",
     ),
     traps={
         "singular_at_bound": "preconditions a_positive_temperature_sum and "

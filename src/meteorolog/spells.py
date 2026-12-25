@@ -334,7 +334,7 @@ SPELL_LENGTHS: Final = FormulaSpec(
         "a missing day (NaN) is neither dry nor wet: it ends a spell and has L = 0; "
         "the series function marks such a spell open",
         "the length of a spell stands on its last day, so that the series function "
-        "credits each spell whole to the year of its end (Tier B spell_year)",
+        "credits each spell whole to the year of its end (spell_year)",
     ),
     traps={
         "gap_propagation": "type case precipitation_mm-nan_element and limit "
@@ -708,7 +708,7 @@ TIER_B: Final = (
         "spell that ends later has no longest spell",
         convention="the year of the spell's end, as climdex.pcic 1.1-11 (its default "
         "spells.can.span.years = TRUE) and ECA&D; the ETCCDI's definition read "
-        "literally cuts a spell at the start of the year (ADR-0044)",
+        "literally cuts a spell at the start of the year",
         source=_ECAD,
     ),
     TierBSpec(
