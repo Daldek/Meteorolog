@@ -35,8 +35,9 @@ mean_ms = 1.0
 power_density_wm2 = 3.0
 
 [properties.scalings.tolerance]
-reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
+reason = "the platform's power function rounds c^3 and (2c)^3 on their own, each within an ulp; a result below the smallest normal float, 2.2e-308, keeps fewer digits"
 abs = 1e-300
+rel = 1e-15
 
 [[properties.scalings]]
 name = "density_in_another_unit"
