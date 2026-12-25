@@ -2563,6 +2563,21 @@
                     "minItems": 1,
                     "type": "array"
                   },
+                  "direction_variable": {
+                    "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+                    "items": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "direction_variable_column": {
+                    "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "sectors": {
                     "default": 16,
                     "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. Directions in tens of degrees need 36: 8 and 16 favour some of them.",
@@ -2705,7 +2720,7 @@
     },
     "/wind/rose": {
       "post": {
-        "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nRules: Directions are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of the observations counted, calms included.\n\nExample: meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
+        "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms and variable winds apart. `output`: the roses as one SVG with the data's attribution.\n\nRules: Directions are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of every observation counted, calms and variable winds too.\n\nExample: meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
         "operationId": "meteorolog_wind_rose",
         "parameters": [
           {
@@ -2824,6 +2839,21 @@
                     },
                     "minItems": 1,
                     "type": "array"
+                  },
+                  "direction_variable": {
+                    "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+                    "items": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "direction_variable_column": {
+                    "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+                    "minLength": 1,
+                    "type": "string"
                   },
                   "force": {
                     "default": false,

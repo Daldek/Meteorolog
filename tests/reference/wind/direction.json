@@ -1,6 +1,6 @@
 {
   "command": "wind direction",
-  "computation_version": 6,
+  "computation_version": 7,
   "cases": [
     {
       "name": "example-1",
@@ -27,6 +27,7 @@
               "count": 4107,
               "calm_count": 246,
               "calm_share": 0.05651274982770503,
+              "variable_count": 0,
               "missing": 15,
               "prevailing_sector": 11,
               "prevailing_direction_deg": 247.5,
@@ -43,7 +44,7 @@
         },
         "notices": []
       },
-      "sha256": "1a4662ee7b4e7ba6decff4d06bc6a5aed817adb48f5a2951b42cea9308206169"
+      "sha256": "3885ddd18c7e59aacb6735efce7b23260dcc927577051a8807387a628b821fb8"
     },
     {
       "name": "example-2",
@@ -72,6 +73,7 @@
               "count": 2059,
               "calm_count": 113,
               "calm_share": 0.05202578268876611,
+              "variable_count": 0,
               "missing": 12,
               "prevailing_sector": 2,
               "prevailing_direction_deg": 90.0,
@@ -90,6 +92,7 @@
               "count": 1354,
               "calm_count": 107,
               "calm_share": 0.0732375085557837,
+              "variable_count": 0,
               "missing": 3,
               "prevailing_sector": 6,
               "prevailing_direction_deg": 270.0,
@@ -108,6 +111,7 @@
               "count": 694,
               "calm_count": 26,
               "calm_share": 0.03611111111111111,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 6,
               "prevailing_direction_deg": 270.0,
@@ -124,7 +128,7 @@
         },
         "notices": []
       },
-      "sha256": "5b41ed22084ca42f671ef5d078aa20757c7eef7a25bd01a539b8a5d7561e3818"
+      "sha256": "aa8fe1458fd439d8c6a25cbddc1a7c76702e7ec02404d0513c27df7e4a62b725"
     },
     {
       "name": "example-3",
@@ -174,6 +178,7 @@
               "count": 5,
               "calm_count": 1,
               "calm_share": 0.16666666666666666,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 12,
               "prevailing_direction_deg": 270.0,
@@ -190,7 +195,7 @@
         },
         "notices": []
       },
-      "sha256": "5d660129b9db773f0e49ddff807a290678aae1cf619c8bd8e2f5ea9917af83b1"
+      "sha256": "dc63bb0262cabd77c8e712a053056a81289abce6ed91ff480b3cae114c54f368"
     },
     {
       "name": "by-year",
@@ -219,6 +224,7 @@
               "count": 1369,
               "calm_count": 95,
               "calm_share": 0.06489071038251366,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 26,
               "prevailing_direction_deg": 260.0,
@@ -237,6 +243,7 @@
               "count": 2738,
               "calm_count": 151,
               "calm_share": 0.05226722049151956,
+              "variable_count": 0,
               "missing": 15,
               "prevailing_sector": 11,
               "prevailing_direction_deg": 110.0,
@@ -253,7 +260,7 @@
         },
         "notices": []
       },
-      "sha256": "89a429269d41fc364f3831a8841194e38fdef202f8ec53414e87fbdb4e30aaa8"
+      "sha256": "190d3e327401958591acfaba90e86d1f770c6cac742e0ec40074b4bfc674caab"
     },
     {
       "name": "by-month",
@@ -282,6 +289,7 @@
               "count": 660,
               "calm_count": 72,
               "calm_share": 0.09836065573770492,
+              "variable_count": 0,
               "missing": 12,
               "prevailing_sector": 4,
               "prevailing_direction_deg": 90.0,
@@ -300,6 +308,7 @@
               "count": 690,
               "calm_count": 6,
               "calm_share": 0.008620689655172414,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 8,
               "prevailing_direction_deg": 180.0,
@@ -318,6 +327,7 @@
               "count": 654,
               "calm_count": 87,
               "calm_share": 0.11740890688259109,
+              "variable_count": 0,
               "missing": 3,
               "prevailing_sector": 11,
               "prevailing_direction_deg": 247.5,
@@ -336,6 +346,7 @@
               "count": 652,
               "calm_count": 68,
               "calm_share": 0.09444444444444444,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 12,
               "prevailing_direction_deg": 270.0,
@@ -354,6 +365,7 @@
               "count": 675,
               "calm_count": 45,
               "calm_share": 0.0625,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 11,
               "prevailing_direction_deg": 247.5,
@@ -372,6 +384,7 @@
               "count": 649,
               "calm_count": 95,
               "calm_share": 0.12768817204301075,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 7,
               "prevailing_direction_deg": 157.5,
@@ -388,7 +401,7 @@
         },
         "notices": []
       },
-      "sha256": "a6a8dbfeadbbbd0caeae0cdacc2cffe47710b18effe843d98081ca4926a731b3"
+      "sha256": "147e69a74609134165decfb8d4c17dfc5446c75ceaceb7af3cc805130a8b14e1"
     },
     {
       "name": "ten-minutes",
@@ -416,6 +429,7 @@
               "count": 287,
               "calm_count": 1,
               "calm_share": 0.003472222222222222,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 1,
               "prevailing_direction_deg": 45.0,
@@ -432,7 +446,7 @@
         },
         "notices": []
       },
-      "sha256": "11fab201e21a3bdcae221584a3fa3ee5240372440cbfb804c064032e632bcdff"
+      "sha256": "1b82507ea3c638bcfee979f93485359a48da91eebcef79597a094aa724c0cecb"
     },
     {
       "name": "inline-edges",
@@ -488,6 +502,7 @@
               "count": 7,
               "calm_count": 1,
               "calm_share": 0.125,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 0,
               "prevailing_direction_deg": 0.0,
@@ -504,7 +519,7 @@
         },
         "notices": []
       },
-      "sha256": "7c5768dc9f3567602bbad3de4d108c820971a9e83d15031892f1fc67751c3edf"
+      "sha256": "a45c3d1e9be1c58a10e8bfe383d197ff00aab14405026bfe56d9e289946fd367"
     },
     {
       "name": "left-out-year",
@@ -532,6 +547,7 @@
               "count": 3,
               "calm_count": 0,
               "calm_share": 0.0,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 8,
               "prevailing_direction_deg": 180.0,
@@ -561,7 +577,7 @@
           }
         ]
       },
-      "sha256": "8b9280547827806123ac2789ff3d8a7f3567b18461b3452b3a6739085fdd6d60"
+      "sha256": "dda024ccaad7ef5c00c8ec6345853f91909775e0c37c665a526ae2a74beb431f"
     },
     {
       "name": "inline-calms",
@@ -605,6 +621,7 @@
               "count": 0,
               "calm_count": 4,
               "calm_share": 1.0,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": null,
               "prevailing_direction_deg": null,
@@ -621,7 +638,7 @@
         },
         "notices": []
       },
-      "sha256": "d40256d2c86a35956e590777863f3ed7d5aa37553a56cb021f826fce458ef740"
+      "sha256": "f2766569e7b0da62f147867102a03fb46a611137cfbd2c41a3f6c661e3b7db13"
     },
     {
       "name": "error-times",
@@ -715,6 +732,7 @@
               "count": 4,
               "calm_count": 1,
               "calm_share": 0.2,
+              "variable_count": 0,
               "missing": 0,
               "prevailing_sector": 0,
               "prevailing_direction_deg": 0.0,
@@ -745,7 +763,7 @@
           }
         ]
       },
-      "sha256": "ac18d47634be462640373cb4a87cc80b10ae1357e6233f4c8fe4deff2ea62b4a"
+      "sha256": "07317a0d02ba32f076892f37975a0ac39eccca921828a7a274b37da320707ec0"
     },
     {
       "name": "error-gap-code",
@@ -808,6 +826,132 @@
         }
       },
       "sha256": "81784dc1cacdacf4c8b30ae9066c9ca72ef20e636f48574f44dfaf74df48a426"
+    },
+    {
+      "name": "variable-wind",
+      "options": {
+        "input_file": "synop.csv",
+        "sectors": 36
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 1993,
+          "last_year": 1993,
+          "first_time": "1993-04-23T00:00:00Z",
+          "last_time": "1993-04-30T23:00:00Z",
+          "sectors": 36,
+          "sector_width_deg": 10.0,
+          "calm_m_per_s": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 145,
+              "calm_count": 5,
+              "calm_share": 0.026041666666666668,
+              "variable_count": 42,
+              "missing": 0,
+              "prevailing_sector": 12,
+              "prevailing_direction_deg": 120.0,
+              "prevailing_share": 0.14482758620689656,
+              "resultant_direction_deg": 130.69843327727617,
+              "resultant_speed_m_per_s": 2.309898083315939,
+              "mean_speed_m_per_s": 2.9517241379310346,
+              "steadiness": 0.7825589300953532,
+              "mean_direction_deg": 126.79807214303803,
+              "mean_resultant_length": 0.7937820368450745
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": []
+      },
+      "sha256": "c736998ef33ffcc8525febffdc006dbb2e18dd4ee696bb78222d3686f0cb39dd"
+    },
+    {
+      "name": "variable-inline",
+      "options": {
+        "times": [
+          "2024-07-01T00:00Z",
+          "2024-07-01T01:00Z",
+          "2024-07-01T02:00Z",
+          "2024-07-01T03:00Z"
+        ],
+        "speed_m_per_s": [
+          3.2,
+          0.3,
+          1.0,
+          2.0
+        ],
+        "direction_deg": [
+          270.0,
+          90.0,
+          90.0,
+          180.0
+        ],
+        "direction_variable": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "meteorolog-wind-direction/1",
+          "by": "period",
+          "first_year": 2024,
+          "last_year": 2024,
+          "first_time": "2024-07-01T00:00:00Z",
+          "last_time": "2024-07-01T03:00:00Z",
+          "sectors": 16,
+          "sector_width_deg": 22.5,
+          "calm_m_per_s": 0.5,
+          "tables": [
+            {
+              "year": null,
+              "season": null,
+              "month": null,
+              "count": 2,
+              "calm_count": 1,
+              "calm_share": 0.25,
+              "variable_count": 1,
+              "missing": 0,
+              "prevailing_sector": 8,
+              "prevailing_direction_deg": 180.0,
+              "prevailing_share": 0.5,
+              "resultant_direction_deg": 237.99461679191648,
+              "resultant_speed_m_per_s": 1.8867962264113207,
+              "mean_speed_m_per_s": 2.6,
+              "steadiness": 0.7256908563120464,
+              "mean_direction_deg": 224.99999999999997,
+              "mean_resultant_length": 0.7071067811865476
+            }
+          ],
+          "tables_left_out": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "directions_in_tens",
+            "details": {
+              "by": "period",
+              "tables": [
+                "period"
+              ],
+              "sectors": 16,
+              "most": 3,
+              "fewest": 2
+            }
+          }
+        ]
+      },
+      "sha256": "7cabb392cf6f8f334e80918f6cc51daf28e380444addcec788114ae6578da314"
     }
   ]
 }

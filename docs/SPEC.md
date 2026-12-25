@@ -73,6 +73,7 @@ Meteorolog is not:
 | Accumulated total | a precipitation value flagged `accumulated`: the total of the missing days before it |
 | Sector | one of 8, 16 or 36 equal direction ranges, sector 0 centred on north, each half-open [c − w/2, c + w/2) |
 | Calm | an observation whose speed is below `calm_m_per_s`; its direction is not read |
+| Variable wind | an observation that is no calm and whose wind had no one direction, as the station reported |
 | Table | one summary of a `wind` command: the period, or a year, a season (DJF, MAM, JJA, SON over all years) or a calendar month over all years (`by`) |
 | Envelope | the document `meteorolog-result/1` a command returns |
 | Result schema | the id of a command's document, `meteorolog-<group>-<verb>/1` |
@@ -103,8 +104,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-The `wind` commands have `computation_version` 6, `climate precipitation` and `climate
-temperature` 4, the other commands 3; every command has a route
+`wind rose` and `wind direction` have `computation_version` 7, `wind speed` 6, `climate
+precipitation` and `climate temperature` 4, the other commands 3; every command has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -294,6 +295,11 @@ An option that belongs to one `index` has no catalog default: its description sa
 - **Shares** are of the observations counted, which is of time for a regular series;
   hourly and 10-minute series are read alike. A calm needs no direction; an
   observation without a speed, or above the calm without a direction, is missing.
+- **Variable wind** (`wind rose`, `wind direction`;
+  [ADR-005](decisions/005-variable-wind.md)): `direction_variable`, 1 where the wind had
+  no one direction, inline or from `direction_variable_column` (`wind_variable` when the
+  file has it). Such an observation is counted apart, not missing, and the direction
+  beside it is not read.
 - **Notices:** `groups_left_out` (a table whose every observation is missing, left out
   of `tables` and named in `tables_left_out`; details `by`, `tables`).
 
@@ -306,12 +312,13 @@ An option that belongs to one `index` has no catalog default: its description sa
   `force`, `check`.
 - **Result `meteorolog-wind-rose/1`:** the options and the period, and per table its
   counts and shares by sector and class, the totals of each sector and each class, the
-  calm count and share, the missing observations and the prevailing sector.
+  calm and variable counts and shares, the missing observations and the prevailing
+  sector.
 - **Rules:** sector 0 is centred on north and each sector is half-open
   [c − w/2, c + w/2), 360 ≡ 0; the classes are half-open [b_k, b_k+1), the last open;
   the bounds at or below `calm_m_per_s` are dropped and `calm_m_per_s` is the first; a speed
   below `calm_m_per_s` is a calm, whatever its direction; shares are fractions of all
-  observations counted, calms included. The
+  observations counted, calms and variable winds included. The
   counting is Statystyk's `statystyk.rose` ([ADR-001](decisions/001-the-cut-from-hydrolog-and-the-wind.md)). With `output` the
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
@@ -348,7 +355,8 @@ An option that belongs to one `index` has no catalog default: its description sa
 ### 4.11 `wind direction` (new)
 
 - **Options:** `sectors` (8, 16 or 36; default 16), `calm_m_per_s` (default 0.5).
-- **Result `meteorolog-wind-direction/1`:** per table, calms excluded, the prevailing
+- **Result `meteorolog-wind-direction/1`:** per table, calms and variable winds
+  excluded and counted (`calm_count`, `variable_count`), the prevailing
   direction (the sector with most observations and its share), the speed-weighted
   resultant (direction, speed, the mean speed and the steadiness, resultant speed /
   mean speed; Berkovic, 2018) and the unit-vector mean direction with its mean

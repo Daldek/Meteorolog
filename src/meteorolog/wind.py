@@ -490,17 +490,22 @@ class RoseTable(JsonResultMixin):
     year, season, month : int, str or None
         The key of the table (:class:`TableKey`); all ``None`` for the period.
     total : int
-        Observations counted, calms included.
+        Observations counted, calms and variable winds included.
     missing : int
-        Observations without a speed, or above the calm threshold without a
-        direction.
+        Observations without a speed, or above the calm threshold with neither a
+        direction nor the word that it varied.
     calm_count : int
         Calms: speeds below the threshold, whatever their direction.
     calm_share : float
         ``calm_count`` over ``total``.
+    variable_count : int
+        Variable winds: speeds at or above the threshold without one direction. They
+        are in no sector and no class.
+    variable_share : float
+        ``variable_count`` over ``total``.
     counts : list of list of int
         Observations per sector (rows, the first centred on north) and speed class
-        (columns), calms left out.
+        (columns), calms and variable winds left out.
     shares : list of list of float
         ``counts`` over ``total``.
     sector_counts, class_counts : list of int
@@ -509,7 +514,7 @@ class RoseTable(JsonResultMixin):
         Those sums over ``total``.
     prevailing_sector : int or None
         The sector with the most observations, the first of a tie; ``None`` when
-        every observation is a calm.
+        no observation has a direction.
     prevailing_direction_deg : float or None
         The centre of the prevailing sector [degrees].
     """
@@ -521,6 +526,8 @@ class RoseTable(JsonResultMixin):
     missing: int
     calm_count: int
     calm_share: float
+    variable_count: int
+    variable_share: float
     counts: list[list[int]]
     shares: list[list[float]]
     sector_counts: list[int]
@@ -558,9 +565,9 @@ class WindRose(JsonResultMixin):
         The lower bound of each speed class [m/s], the first the calm threshold; the
         last class is open.
     tables : list of RoseTable
-        One rose per table with an observation counted, in time or calendar order.
+        One rose per table with a calm or a direction, in time or calendar order.
     tables_left_out : list of int or str
-        The keys of the tables whose every observation is missing.
+        The keys of the other tables.
     """
 
     by: str
@@ -587,14 +594,16 @@ def wind_rose(
     class_bounds_m_per_s: Sequence[float] | NDArray[Any] = BEAUFORT_BOUNDS_MS,
     calm_m_per_s: float = DEFAULT_CALM_MS,
     by: str = "period",
+    direction_variable: NDArray[np.float64] | Sequence[float] | None = None,
 ) -> WindRose:
     """Count the observations of each table by direction sector and speed class.
 
     Each table is :func:`statystyk.rose` of its observations: sector 0 centred on north,
     each sector half-open ``[c - w/2, c + w/2)`` and 360 north; the classes of
     :func:`speed_classes`, half-open, the last open; a speed below ``calm_m_per_s`` is a
-    calm whatever its direction. An observation without a speed, or above the calm
-    threshold without a direction, is missing.
+    calm whatever its direction, and one at or above it whose direction varied
+    (``direction_variable``) is counted apart like the calms. An observation without a
+    speed, or above the calm threshold with neither, is missing.
 
     Parameters
     ----------
@@ -614,6 +623,9 @@ def wind_rose(
         The calm threshold [m/s], by default 0.5.
     by : {"period", "year", "season", "month"}, optional
         The tables (:func:`table_groups`), by default one of the whole period.
+    direction_variable : array_like of float, optional
+        1 where the wind had no one direction, else 0; ``NaN`` is not known. The
+        direction beside a 1 is not read.
 
     Returns
     -------
@@ -635,6 +647,7 @@ def wind_rose(
     _outside("speeds_m_per_s", speeds, 0.0, None)
     _outside("directions_deg", directions, 0.0, 360.0)
     classes = speed_classes(class_bounds_m_per_s, calm_m_per_s)
+    varied, directions = _varied(direction_variable, speeds, directions, classes[0])
     groups = table_groups(stamps, by)
     first_year, last_year, first_time, last_time = _period(stamps, speeds)
     tables: list[RoseTable] = []
@@ -652,21 +665,25 @@ def wind_rose(
         except CalculationError:
             left_out.append(_key_value(key))
             continue
+        variable = int(varied[rows].sum())
+        total = found.total + variable
         tables.append(
             RoseTable(
                 year=key.year,
                 season=key.season,
                 month=key.month,
-                total=found.total,
-                missing=found.missing,
+                total=total,
+                missing=found.missing - variable,
                 calm_count=found.calm_count,
-                calm_share=found.calm_share,
+                calm_share=found.calm_count / total,
+                variable_count=variable,
+                variable_share=variable / total,
                 counts=found.counts,
-                shares=found.shares,
+                shares=[_shares(counts, total) for counts in found.counts],
                 sector_counts=found.sector_counts,
-                sector_shares=found.sector_shares,
+                sector_shares=_shares(found.sector_counts, total),
                 class_counts=found.class_counts,
-                class_shares=found.class_shares,
+                class_shares=_shares(found.class_counts, total),
                 prevailing_sector=found.prevailing_sector,
                 prevailing_direction_deg=found.prevailing_direction,
             )
@@ -688,6 +705,37 @@ def wind_rose(
         tables=tables,
         tables_left_out=left_out,
     )
+
+
+def _shares(counts: Sequence[int], total: int) -> list[float]:
+    return [count / total for count in counts]
+
+
+def _varied(
+    direction_variable: NDArray[np.float64] | Sequence[float] | None,
+    speeds: NDArray[np.float64],
+    directions: NDArray[np.float64],
+    calm: float,
+) -> tuple[NDArray[np.bool_], NDArray[np.float64]]:
+    """Return the variable winds, no calms, and the directions without theirs."""
+    if direction_variable is None:
+        return np.zeros(speeds.size, dtype=bool), directions
+    said = _series("direction_variable", direction_variable, speeds.size)
+    neither = np.flatnonzero(~np.isnan(said) & (said != 0.0) & (said != 1.0))
+    if neither.size:
+        index = int(neither[0])
+        raise InvalidParameterError(
+            f"Option 'direction_variable': item {index} ({said[index]:g}) is neither "
+            "0 nor 1",
+            details={
+                "option": "direction_variable",
+                "reason": "out_of_range",
+                "index": index,
+                "value": float(said[index]),
+            },
+        )
+    varies = said == 1.0
+    return varies & (speeds >= calm), np.where(varies, np.nan, directions)
 
 
 def _key_value(key: TableKey) -> int | str:
@@ -1706,13 +1754,17 @@ class DirectionTable(JsonResultMixin):
     calm_count : int
         Calms: speeds below the threshold, whatever their direction.
     calm_share : float
-        ``calm_count`` over ``count`` plus ``calm_count``.
+        ``calm_count`` over the sum of ``count``, ``calm_count`` and
+        ``variable_count``.
+    variable_count : int
+        Variable winds: speeds at or above the threshold without one direction. They
+        are in no other number but ``calm_share``.
     missing : int
-        Observations without a speed, or above the calm threshold without a
-        direction.
+        Observations without a speed, or above the calm threshold with neither a
+        direction nor the word that it varied.
     prevailing_sector : int or None
         The sector with the most observations, the first of a tie, sector 0 centred
-        on north; ``None`` when every observation is a calm.
+        on north; ``None`` when no observation has a direction.
     prevailing_direction_deg : float or None
         Its centre [degrees].
     prevailing_share : float or None
@@ -1739,6 +1791,7 @@ class DirectionTable(JsonResultMixin):
     count: int
     calm_count: int
     calm_share: float
+    variable_count: int
     missing: int
     prevailing_sector: int | None
     prevailing_direction_deg: float | None
@@ -1793,6 +1846,7 @@ def _direction_table(
     directions: NDArray[np.float64],
     sectors: int,
     calm: float,
+    variable: int,
 ) -> DirectionTable | None:
     calms = speeds < calm
     used = ~calms & ~np.isnan(speeds) & ~np.isnan(directions)
@@ -1805,8 +1859,9 @@ def _direction_table(
         month=key.month,
         count=count,
         calm_count=calm_count,
-        calm_share=calm_count / (count + calm_count),
-        missing=int(speeds.size) - count - calm_count,
+        calm_share=calm_count / (count + calm_count + variable),
+        variable_count=variable,
+        missing=int(speeds.size) - count - calm_count - variable,
         prevailing_sector=None,
         prevailing_direction_deg=None,
         prevailing_share=None,
@@ -1843,6 +1898,7 @@ def wind_direction(
     sectors: int = DEFAULT_SECTORS,
     calm_m_per_s: float = DEFAULT_CALM_MS,
     by: str = "period",
+    direction_variable: NDArray[np.float64] | Sequence[float] | None = None,
 ) -> WindDirection:
     """Summarise the directions of each table, the calms left out.
 
@@ -1867,6 +1923,9 @@ def wind_direction(
         The calm threshold [m/s], by default 0.5.
     by : {"period", "year", "season", "month"}, optional
         The tables (:func:`table_groups`), by default one of the whole period.
+    direction_variable : array_like of float, optional
+        1 where the wind had no one direction, else 0; ``NaN`` is not known. Such an
+        observation is counted, not missing, and the direction beside it not read.
 
     Returns
     -------
@@ -1888,13 +1947,19 @@ def wind_direction(
     directions = _series("directions_deg", directions_deg, stamps.size)
     _outside("speeds_m_per_s", speeds, 0.0, None)
     _outside("directions_deg", directions, 0.0, 360.0)
+    varied, directions = _varied(direction_variable, speeds, directions, calm)
     groups = table_groups(stamps, by)
     first_year, last_year, first_time, last_time = _period(stamps, speeds)
     tables: list[DirectionTable] = []
     left_out: list[int | str] = []
     for key, rows in groups:
         table = _direction_table(
-            key, speeds[rows], directions[rows], int(sectors), calm
+            key,
+            speeds[rows],
+            directions[rows],
+            int(sectors),
+            calm,
+            int(varied[rows].sum()),
         )
         if table is None:
             left_out.append(_key_value(key))
