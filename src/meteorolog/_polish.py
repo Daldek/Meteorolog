@@ -44,6 +44,20 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Sprawdź jednostkę i kody braku danych",
         ),
     ),
+    "unit_mismatch": (
+        (
+            "Kolumna {column} pliku {path} jest w jednostce {unit}, której nie da się "
+            "przeliczyć na {expected}, jednostkę komendy",
+            "Podaj wartości w {expected} i popraw jednostkę w nazwie kolumny",
+        ),
+    ),
+    "thousands_separator": (
+        (
+            "Plik {path}, kolumna {column}: liczby mają i kropki, i przecinki, więc "
+            "{value} w wierszu {row} może mieć separator tysięcy",
+            "Zapisz liczby bez separatora tysięcy",
+        ),
+    ),
     "bad_time": (
         (
             "Plik {path}, wiersz {row}: {value} to nie jest chwila",

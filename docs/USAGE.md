@@ -66,6 +66,12 @@ obserwator series export --dataset pl.imgw.meteo_climate_daily --station CODE --
 meteorolog climate precipitation --index sums --input-file /data/meteorolog/meteo_daily.csv --json
 ```
 
+The unit in a header is heeded ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)):
+`P [cm]`, `Tmax [K]`, `Tmax [degF]` or `snow_cover [m]` is converted, and a unit that does
+not convert is refused (`validation_error`, `details.reason` `unit_mismatch`), such as
+`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1`. A column without a unit is taken
+in the unit of the table above.
+
 A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's
 code of a gap is a number and is refused: `validation_error` with `details.reason`
 `gap_code`, `variable`, `value` (the code), `count`, `first_row` and `first_date`. The
@@ -143,7 +149,10 @@ speed or a gust is refused as in a daily series (above), with `first_time` inste
 `first_date`: any code below 0 or above 113.2 m/s, the highest gust measured (999, 999.9,
 -999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
 other values within a tenth of it, unless it stands beside values at least half as large.
-A direction outside 0 to 360 (999) is refused as `out_of_range`.
+A direction outside 0 to 360 (999) is refused as `out_of_range`. The unit in a header is
+heeded as in a daily series: `wind_speed [km/h]`, `wind_gust [kn]` and
+`wind_direction [rad]` are refused (`unit_mismatch`). Give speeds in m/s (km/h divided by
+3.6, knots times 0.514444) and directions in degrees.
 
 ### The providers' lines
 

@@ -7,7 +7,8 @@ Obserwator's export of a station (``obserwator series export``: ``time`` in UTC,
 export's name; the unit suffix may be left out), or from inline lists with ``times``
 (ISO 8601 instants; ``Z``, an offset, or no zone, which is UTC). The instants must
 increase strictly; a speed or gust is at least 0 and a direction lies from 0 to 360,
-or the call is refused naming the item or the row of the file. A provider's code of a
+or the call is refused naming the item or the row of the file, and so is a column in a
+unit that does not convert to these (``wind_speed [km/h]``). A provider's code of a
 gap in a speed or a gust (999.9) is refused too (``gap_code``,
 :func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
@@ -81,16 +82,17 @@ _MONTHS = (
 
 
 class _Variable(NamedTuple):
-    """A wind variable: its inline option, its column option and the export's name."""
+    """A wind variable: its options, the export's name and its unit."""
 
     inline: str
     column: str
     default: str
+    unit: str
 
 
-_SPEED = _Variable("speed_m_per_s", "speed_column", "wind_speed")
-_DIRECTION = _Variable("direction_deg", "direction_column", "wind_direction")
-_GUST = _Variable("gust_m_per_s", "gust_column", "wind_gust")
+_SPEED = _Variable("speed_m_per_s", "speed_column", "wind_speed", "m/s")
+_DIRECTION = _Variable("direction_deg", "direction_column", "wind_direction", "deg")
+_GUST = _Variable("gust_m_per_s", "gust_column", "wind_gust", "m/s")
 _WIND_LIMITS: Final = (0.0, 113.2)
 """Up to the highest wind measured at the ground, a gust of 113.2 m/s on Barrow Island
 in 1996 (WMO's archive of weather and climate extremes). Only codes of a gap are
@@ -203,8 +205,9 @@ def _load(
     InvalidParameterError
         If both or neither source is given, a needed list is missing, a file option
         is given with inline lists, the lengths differ, the instants do not increase,
-        a value is out of its range or a speed or gust holds a provider's code of a gap
-        (``gap_code``).
+        a value is out of its range, a speed or gust holds a provider's code of a gap
+        (``gap_code``) or a column declares a unit that does not convert
+        (``unit_mismatch``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column, has
         instants that do not increase or a value out of its range.
@@ -231,17 +234,14 @@ def _load(
             name = column if column is not None else variable.default
             if column is None and not need and not has_column(table, name):
                 continue
-            array = table.numbers(name, option=variable.column)
-            if variable is not _DIRECTION:
-                refuse_gap_codes(
-                    array,
-                    variable=variable.default,
-                    limits=_WIND_LIMITS,
-                    option=variable.column,
-                    dates=stamps,
-                    path=table.source,
-                    column=table.resolve_column(name),
-                )
+            array = table.read(
+                name,
+                option=variable.column,
+                variable=variable.default,
+                unit=variable.unit,
+                limits=None if variable is _DIRECTION else _WIND_LIMITS,
+                dates=stamps,
+            )
             _check_file_values(table, variable, name, array)
             values[variable.inline] = array
         return _Wind(stamps, values)
