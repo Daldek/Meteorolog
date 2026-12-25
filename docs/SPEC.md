@@ -102,8 +102,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` and the `wind` commands have `computation_version` 3, the other
-commands 2; every command has a route
+`climate precipitation` and the `wind` commands have `computation_version` 4, the other
+commands 3; every command has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -130,6 +130,10 @@ An option that belongs to one `index` has no catalog default: its description sa
   `climate hydrothermal` calendar years; `years` (`1991-2020`, `1991-`, `-2020`,
   `2024`) are of that kind, by default every one with a value. A period keeps the days of its
   years only (ADR-0032).
+- **Units:** the unit a column or a `hydrolog-series/1` declares is converted to the
+  command's (`P [cm]`, `Tmax [K]`) or refused (`unit_mismatch`); without one the values are
+  in the command's unit. The same holds for `wind`
+  ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)).
 - **Codes of a gap:** a series that holds a provider's code (99.9, 999, -999, 9999.9) is
   `validation_error` `gap_code` with the code, its count and first day. A number the
   variable can have (a day of 99.9 mm) is a code only when the series says so: it repeats

@@ -10,6 +10,8 @@ work with:
 * :func:`parse_dates` -- a list of inline ISO dates, not necessarily increasing;
 * :func:`parse_times` -- a list of inline ISO 8601 instants (the ``time`` of a
   sub-daily series), not necessarily increasing;
+* :meth:`Table.read` -- a column as numbers in the unit a command computes in, its
+  codes of a gap refused;
 * :func:`refuse_gap_codes` -- the check of a series for a provider's code of a
   gap (99.9, -999), which is a number and no value.
 
@@ -48,9 +50,22 @@ cited the same way.
 Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN``,
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
-finds ``Q [m3/s]``). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is ignored).
+finds ``Q [m3/s]``). A column of a file that has decimal points and a cell such as
+``1,234`` holds separators of thousands and is refused (``thousands_separator``), and
+so is one with decimal commas and ``1.234``. Dates are ISO ``YYYY-MM-DD`` (a midnight
+time part is ignored).
 Instants are ISO 8601 ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z``, an offset (``+01:00``) or
 no zone, which is UTC (Obserwator writes ``Z``); they are kept as UTC to the second.
+
+Units
+-----
+The ``[unit]`` suffix declares the unit of a column (``P [mm]``, ``Tmax [degF]``), as a
+known unit in parentheses does (``P (cm)``), and the ``unit`` of a
+``hydrolog-series/1`` that of its variable (:meth:`Table.unit_of`). The values are
+converted by Nogat's units table to the unit of the command (:meth:`Table.read`; ``cm``
+to mm, ``K`` to degC), or refused when the declared unit does not convert to it
+(``details.reason`` ``unit_mismatch``). A column that declares none is in the command's
+unit.
 
 Errors
 ------
@@ -75,6 +90,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import (
     Any,
     Final,
@@ -84,6 +100,7 @@ from typing import (
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
+from szkarpawa.nogat_formulas import UNITS, Unit, convert
 
 from meteorolog._attribution import (
     CSV_COLUMNS,
@@ -113,6 +130,12 @@ _TIME = re.compile(
     re.IGNORECASE,
 )
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
+_DECLARED_UNIT = re.compile(r"\[([^\]]*)\]\s*$")
+_IN_PARENTHESES = re.compile(r"\(([^()]*)\)\s*$")
+_THOUSANDS: Final = tuple(
+    re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
+)
+"""A number whose mark may part its thousands (``1,234``, ``1.234``)."""
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
@@ -153,6 +176,43 @@ def _shown(value: object) -> str:
 def _listed(names: Sequence[str]) -> str:
     shown = ", ".join(names[:_MAX_LISTED])
     return shown + (", ..." if len(names) > _MAX_LISTED else "")
+
+
+# --- units ----------------------------------------------------------------------------
+
+_UNIT_SPELLINGS: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
+    {
+        "in": ("inch", "inches"),
+        "degC": ("°c", "c", "deg c", "celsius", "degrees c", "st. c"),
+        "degF": ("°f", "f", "deg f", "fahrenheit", "degrees f"),
+        "K": ("kelvin",),
+        "m/s": ("m s-1", "m s^-1", "m.s-1", "m/sec", "mps"),
+        "deg": ("°", "degree", "degrees", "degrees_true", "deg true", "st.", "stopnie"),
+    }
+)
+"""Other spellings of a unit in a header, in lower case."""
+_UNITS_BY_TEXT: Final[Mapping[str, Unit]] = MappingProxyType(
+    {
+        spelling: unit
+        for unit in UNITS.values()
+        for spelling in (unit.text.lower(), *_UNIT_SPELLINGS.get(unit.text, ()))
+    }
+)
+"""The units of Nogat's table by their texts and other spellings, in lower case."""
+_NOT_CONVERTED: Final = frozenset(
+    {"km/h", "kmh", "kph", "kn", "kt", "kts", "knots", "mph", "0.1 mm", "0,1 mm"}
+    | {"0.1 °c", "0.1 degc", "0,1 °c", "0,1 degc"}
+)
+"""Units of weather files that Nogat's table lacks, for a header in parentheses."""
+_NOISE_DECIMALS: Final = 9
+"""Converted values are rounded to them: 273.15 K, stored as 273.149999..., is 0 degC,
+no frost."""
+
+
+def _plain(unit: str) -> str:
+    """Return the text of a unit without its case, exponents and doubled spaces."""
+    text = unit.lower().replace("³", "3").replace("²", "2").replace("⁻¹", "-1")
+    return " ".join(text.replace("·", " ").replace("º", "°").split())
 
 
 # --- reading files --------------------------------------------------------------------
@@ -348,9 +408,11 @@ class Table:
         ------
         InputDataError
             If the column is missing or a cell is not a finite number
-            (``details.row``, ``details.value``).
+            (``details.row``, ``details.value``), or its marks part thousands
+            (``thousands_separator``).
         """
         column = self.resolve_column(name, option=option)
+        self._refuse_thousands(column)
         values = np.empty(self.n_rows, dtype=np.float64)
         for row, cell in enumerate(self.data[column]):
             try:
@@ -368,6 +430,142 @@ class Table:
                     },
                 ) from None
         return values
+
+    def _refuse_thousands(self, column: str) -> None:
+        """Refuse a column with one mark for its decimals and the other in thousands."""
+        cells = [cell for cell in self.data[column] if isinstance(cell, str)]
+        if not (any("," in cell for cell in cells) and any("." in c for c in cells)):
+            return
+        for row, cell in enumerate(self.data[column]):
+            text = cell.strip() if isinstance(cell, str) else ""
+            if any(mark.fullmatch(text) for mark in _THOUSANDS):
+                raise InputDataError(
+                    f"{self.source}: column {column!r} has both points and commas in "
+                    f"its numbers, so {text!r} of row {row + 1} may be thousands",
+                    details={
+                        "path": str(self.source),
+                        "reason": "thousands_separator",
+                        "column": column,
+                        "row": row + 1,
+                        "value": text,
+                    },
+                    hint="Write the numbers without a separator of thousands.",
+                )
+
+    def unit_of(self, column: str) -> str | None:
+        """Return the unit the file declares for a column, ``None`` when it has none.
+
+        A column declares its unit in square brackets at the end of its name (``P
+        [mm]``), or in parentheses when they hold a unit (``P (cm)``, not ``wind (10
+        m)``); the variable of a ``hydrolog-series/1`` has the document's ``unit``.
+
+        Parameters
+        ----------
+        column : str
+            The name of the column in the file.
+        """
+        if self.series is not None and column == self.series.value:
+            return self.series.unit.strip() or None
+        if found := _DECLARED_UNIT.search(column):
+            return found[1].strip() or None
+        if found := _IN_PARENTHESES.search(column):
+            text = _plain(found[1])
+            if text in _UNITS_BY_TEXT or text in _NOT_CONVERTED:
+                return found[1].strip()
+        return None
+
+    def read(
+        self,
+        name: str,
+        *,
+        option: str,
+        variable: str,
+        unit: str,
+        also: Sequence[str] = (),
+        limits: tuple[float, float] | None = None,
+        dates: NDArray[np.datetime64],
+    ) -> NDArray[np.float64]:
+        """Read a variable in the unit of the command, its codes of a gap refused.
+
+        Parameters
+        ----------
+        name : str
+            Column name (see :meth:`resolve_column`).
+        option : str
+            Name of the option that gives the column, for the errors.
+        variable : str
+            The variable, for the error of a code (``"Tmax"``).
+        unit : str
+            The unit of the command, a text of Nogat's units table (``"degC"``).
+        also : sequence of str, optional
+            Other texts, in lower case, that are the same as ``unit`` for this variable
+            (``"mm/d"`` of a daily precipitation).
+        limits : tuple of float, optional
+            The lowest and the highest value the variable can have, in ``unit``
+            (:func:`refuse_gap_codes`); ``None`` leaves the codes to the caller.
+        dates : numpy.ndarray
+            The day of each value, or its instant in UTC.
+
+        Returns
+        -------
+        numpy.ndarray
+            ``float64`` values in ``unit``; ``NaN`` where missing.
+
+        Raises
+        ------
+        InputDataError
+            As :meth:`numbers`.
+        InvalidParameterError
+            ``details.reason`` ``unit_mismatch`` (``unit``, the declared one, and
+            ``expected``) if the declared unit does not convert to ``unit``;
+            ``gap_code`` if the column holds a code of a gap.
+        """
+        column = self.resolve_column(name, option=option)
+        values = self.numbers(column)
+        target = _UNITS_BY_TEXT[unit.lower()]
+        source = self._declared(column, target, also, option)
+        if limits is not None:
+            low, high = (convert(limit, target.name, source.name) for limit in limits)
+            refuse_gap_codes(
+                values,
+                variable=variable,
+                limits=(low, high),
+                option=option,
+                dates=dates,
+                path=self.source,
+                column=column,
+            )
+        if source is target:
+            return values
+        # + 0.0: a rounded -2e-14 is a negative zero
+        converted = convert(values, source.name, target.name)
+        rounded: NDArray[np.float64] = np.round(converted, _NOISE_DECIMALS) + 0.0
+        return rounded
+
+    def _declared(
+        self, column: str, target: Unit, also: Sequence[str], option: str
+    ) -> Unit:
+        """Return the unit of a column: ``target`` when it declares none."""
+        declared = self.unit_of(column)
+        if declared is None or _plain(declared) in also:
+            return target
+        source = _UNITS_BY_TEXT.get(_plain(declared))
+        if source is not None and source.quantity == target.quantity:
+            return source
+        raise InvalidParameterError(
+            f"{self.source}: the column {column!r} is in {declared}, which does not "
+            f"convert to {target.text}, the unit of the command",
+            details={
+                "option": option,
+                "reason": "unit_mismatch",
+                "unit": declared,
+                "expected": target.text,
+                "path": str(self.source),
+                "column": column,
+            },
+            hint=f"Give the values in {target.text}, and correct the unit in the "
+            "column's name.",
+        )
 
     def dates(self, name: str, *, option: str | None = None) -> NDArray[np.datetime64]:
         """Read a column as ISO dates.
@@ -526,11 +724,14 @@ class SeriesColumns:
         ``"date"`` for daily values (``step`` ``day``), else ``None``.
     year : str or None
         ``"year"`` for annual values (``step`` ``year``), else ``None``.
+    unit : str
+        The unit of the values, the document's ``unit``.
     """
 
     value: str
     date: str | None
     year: str | None
+    unit: str
 
 
 def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
@@ -635,8 +836,8 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             reason="missing_field",
             fields=missing,
         )
-    for name in ("name", "unit"):
-        _series_field(payload, name, source)
+    _series_field(payload, "name", source)
+    unit = _series_field(payload, "unit", source)
     variable = _series_field(payload, "variable", source)
     for name, choices in _SERIES_CHOICES.items():
         if name in allowed and payload[name] not in choices:
@@ -674,6 +875,7 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             value=variable,
             date=key if step == "day" else None,
             year=key if step == "year" else None,
+            unit=unit,
         ),
     )
 
