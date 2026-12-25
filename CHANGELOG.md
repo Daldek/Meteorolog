@@ -58,6 +58,12 @@ All notable changes to Meteorolog. The format follows
 - `computation_version` rises by one for every command
   ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)).
 
+### Changed
+
+- The code between two releases carries the development version `0.4.0.dev0` (Nogat REL-1.1); it
+  called itself 0.3.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
