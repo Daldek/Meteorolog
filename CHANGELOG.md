@@ -45,6 +45,9 @@ All notable changes to Meteorolog. The format follows
 
 ### Fixed
 
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
 - **The unit in the header of a file's column was ignored**, in every release so far:
   `P [cm]` was read as mm, `Tmax [K]` and `Tmax [degF]` as °C, `snow_cover [m]` as cm,
   `wind_speed [km/h]` as m/s, `wind_direction [rad]` as degrees, and the `unit` of a

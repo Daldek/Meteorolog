@@ -26,7 +26,8 @@ written by Obserwator ``export_series``
 loads without preprocessing.
 JSON may be a list of records, an object of equal-length columns, or a plain list of
 numbers (one column called ``values``); a missing JSON value is ``null`` (``NaN`` is
-not JSON and is rejected).
+not JSON and is rejected). Obserwator's JSON export (``obserwator-series-export/1``) is
+read as its CSV: the same columns, each variable with its unit in brackets.
 
 A station's series ``hydrolog-series/1`` (ADR-0020), alone or as the payload of
 Archiwista's hand-off ``nogat-handoff/1``, is read as two columns (ADR-0068): ``date``
@@ -691,6 +692,8 @@ SERIES_SCHEMA = "hydrolog-series/1"
 """The ``schema`` of a station's series (ADR-0020), read as a table (ADR-0068)."""
 HANDOFF_SCHEMA = "nogat-handoff/1"
 """The ``schema`` of Nogat's hand-off, read when its payload is a series (ADR-0068)."""
+EXPORT_SCHEMA: Final = "obserwator-series-export/1"
+"""The ``schema`` of Obserwator's ``series export --format json``, read as its CSV."""
 _SERIES_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
     "day": ("schema", "name", "variable", "unit", "step", "dates", "values"),
     "year": (
@@ -880,11 +883,30 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
     )
 
 
+def _export_columns(document: Mapping[str, Any], source: _Source) -> dict[str, Any]:
+    """Return the columns of an ``obserwator-series-export/1``, named as in its CSV.
+
+    A variable's column gets its unit in brackets (``Q`` with ``m3/s`` is ``Q [m3/s]``),
+    so the unit of the document is read like the one of a CSV header.
+    """
+    columns, variables = document.get("columns"), document.get("variables")
+    if not isinstance(columns, Mapping) or not isinstance(variables, Mapping):
+        source.fail(
+            f"the {EXPORT_SCHEMA} has no 'columns' or no 'variables'", reason="shape"
+        )
+    named: dict[str, Any] = {}
+    for name, values in columns.items():
+        about = variables.get(name)
+        unit = about.get("unit") if isinstance(about, Mapping) else None
+        named[f"{name} [{unit}]" if unit else str(name)] = values
+    return named
+
+
 def _table_from_json(path: Path, document: Any) -> Table:
     source = _Source(path=path)
     shapes = (
         "a list of records, an object of equal-length columns, a list of numbers or "
-        f"a {SERIES_SCHEMA} (alone or in a {HANDOFF_SCHEMA})"
+        f"a {SERIES_SCHEMA} (alone or in a {HANDOFF_SCHEMA}) or a {EXPORT_SCHEMA}"
     )
     if isinstance(document, list):
         if not document:
@@ -905,6 +927,8 @@ def _table_from_json(path: Path, document: Any) -> Table:
         payload = _series_payload(document, source)
         if payload is not None:
             return _table_from_series(path, payload, attribution)
+        if document.get("schema") == EXPORT_SCHEMA:
+            document = _export_columns(document, source)
         document = {
             key: value
             for key, value in document.items()
