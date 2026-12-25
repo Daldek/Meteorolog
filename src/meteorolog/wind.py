@@ -868,7 +868,14 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
                 name="speeds_in_another_unit",
                 inputs={"speeds_m_per_s": 1.0},
                 outputs={"power_density_w_per_m2": 3.0},
-                tolerance=_EXACT_IN_BINARY,
+                tolerance=Tolerance(
+                    abs=1e-300,
+                    rel=1e-13,
+                    reason="the platform's power function rounds v^3 and (2v)^3 on "
+                    "their own, each within an ulp, and the sums of the cubes round "
+                    "a few ulps per level of NumPy's pairwise sum; a result below the "
+                    "smallest normal float, 2.2e-308, keeps fewer digits",
+                ),
             ),
             Scaling(
                 name="density_in_another_unit",
