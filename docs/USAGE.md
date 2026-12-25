@@ -488,8 +488,8 @@ subclass.
 framework adds others
 (`meteorolog commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 4 for `climate
-precipitation` and the `wind` commands, 3 for the others. It is raised whenever the
+`computation_version` is an integer per command (Nogat CMP-2.9), which
+`meteorolog commands schema` gives. It is raised whenever the
 command's result or error for the same input and options can change: store it with a
 result and compute again when it differs. The reference corpus
 `tests/reference/<group>/<verb>.json` guards it.

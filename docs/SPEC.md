@@ -102,8 +102,7 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` and the `wind` commands have `computation_version` 4, the other
-commands 3; every command has a route
+Every command has a `computation_version`, which `meteorolog commands schema` gives, a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -411,8 +410,8 @@ Every published name carries the prefix `meteorolog` (`meteorolog-result/1`,
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
   property tests on each spec (CMP-6.5, CMP-6.9); frozen oracles (the SPI of
   `climate-indices` at Warszawa-Okęcie 1991–2020) are in `tests/oracles/`.
-- **Computation versions.** `computation_version` per command (C1), 1 for each in the first
-  release (a moved command keeps its version). It is raised whenever the result or
+- **Computation versions.** `computation_version` per command (C1; a moved command keeps
+  its version). It is raised whenever the result or
   error for the same input and options can change: a formula, a default, input
   handling, a dependency's numerics (Statystyk's rose and resultant vector among
   them); a new option whose default keeps the result needs none, a new output field
