@@ -1,14 +1,14 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-24): the
+**Status:** living specification of version `0.4.0` (tag `v0.4.0`, 2026-12-26): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.8.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.4.0` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.5.0` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
