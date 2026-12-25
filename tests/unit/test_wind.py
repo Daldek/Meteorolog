@@ -476,6 +476,60 @@ def test_directions_in_tens_are_named_per_table(command):
     assert run_command(command, **series, sectors=36).to_dict()["notices"] == []
 
 
+def _stepped(*parts: tuple[str, str, int]) -> dict[str, list]:
+    """Return a wind of 4 and 8 m/s from each start to each end by its step [min]."""
+    times = [
+        str(time) + "Z"
+        for start, end, step in parts
+        for time in np.arange(start, end, step, dtype="datetime64[m]")
+    ]
+    count = len(times)
+    return {
+        "times": times,
+        "speed_m_per_s": [4.0 + 4.0 * (n % 2) for n in range(count)],
+        "direction_deg": [n * 7.0 % 360 for n in range(count)],
+    }
+
+
+def _step_changes(command: str, wind: dict[str, list], by: str) -> list[dict]:
+    if command == "wind speed":
+        wind = {name: wind[name] for name in ("times", "speed_m_per_s")}
+    notices = run_command(command, **wind, by=by).to_dict()["notices"]
+    return [item["details"] for item in notices if item["code"] == "step_changes"]
+
+
+@pytest.mark.parametrize("command", ["wind rose", "wind speed", "wind direction"])
+@pytest.mark.parametrize(
+    ("by", "tables"), [("period", ["period"]), ("year", [2024]), ("season", ["DJF"])]
+)
+def test_a_step_that_changes_is_told(command, by, tables):
+    """Hourly in December and January, every 10 minutes in February."""
+    wind = _stepped(("2023-12-01", "2024-02-01", 60), ("2024-02-01", "2024-03-01", 10))
+    assert _step_changes(command, wind, by) == [
+        {
+            "by": by,
+            "tables": tables,
+            "shortest_step_min": 10.0,
+            "longest_step_min": 60.0,
+            "first_change": "2024-02",
+        }
+    ]
+    assert _step_changes(command, wind, "month") == []
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        [("2023-12-01", "2023-12-20", 60), ("2024-01-15", "2024-03-01", 60)],
+        # a month with a few observations of a failing gauge shows no step
+        [("2023-12-01", "2024-01-01", 60), ("2024-01-03", "2024-01-20", 4000)],
+        [("2024-01-01", "2024-01-01T05:00", 60)],
+    ],
+)
+def test_gaps_are_no_other_step(parts):
+    assert _step_changes("wind speed", _stepped(*parts), "period") == []
+
+
 def test_the_ten_minute_export_reads_its_gusts_and_lines():
     envelope = run_command("wind speed", input_file=TEN_MINUTES).to_dict()
     table = envelope["result"]["tables"][0]

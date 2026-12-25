@@ -104,8 +104,8 @@ Meteorolog is not:
 
 ## 4. Commands
 
-`climate precipitation` has `computation_version` 3, the other commands 2; every command
-has a route
+`wind rose` and `wind direction` have `computation_version` 7, `wind speed` 6, `climate
+precipitation` and `climate temperature` 4, the other commands 3; every command has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden` (`wind rose` also
 `conflict` and `io_error` for its SVG). Every analysis takes the providers' lines as
@@ -132,6 +132,10 @@ An option that belongs to one `index` has no catalog default: its description sa
   `climate hydrothermal` calendar years; `years` (`1991-2020`, `1991-`, `-2020`,
   `2024`) are of that kind, by default every one with a value. A period keeps the days of its
   years only (ADR-0032).
+- **Units:** the unit a column or a `hydrolog-series/1` declares is converted to the
+  command's (`P [cm]`, `Tmax [K]`) or refused (`unit_mismatch`); without one the values are
+  in the command's unit. The same holds for `wind`
+  ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)).
 - **Codes of a gap:** a series that holds a provider's code (99.9, 999, -999, 9999.9) is
   `validation_error` `gap_code` with the code, its count and first day. A number the
   variable can have (a day of 99.9 mm) is a code only when the series says so: it repeats
@@ -292,7 +296,7 @@ An option that belongs to one `index` has no catalog default: its description sa
   hourly and 10-minute series are read alike. A calm needs no direction; an
   observation without a speed, or above the calm without a direction, is missing.
 - **Variable wind** (`wind rose`, `wind direction`;
-  [ADR-004](decisions/004-variable-wind.md)): `direction_variable`, 1 where the wind had
+  [ADR-005](decisions/005-variable-wind.md)): `direction_variable`, 1 where the wind had
   no one direction, inline or from `direction_variable_column` (`wind_variable` when the
   file has it). Such an observation is counted apart, not missing, and the direction
   beside it is not read.
@@ -319,7 +323,9 @@ An option that belongs to one `index` has no catalog default: its description sa
   roses (one per table, as small multiples) are drawn as one SVG in the Nogat kit's
   colours with the data's attribution under them; `check` plans the write and an
   existing file is replaced only with `force`.
-- **Notices:** `directions_in_tens` (tables whose every direction is a multiple of 10°
+- **Notices:** `step_changes` (tables whose months have different steps, by their
+  medians: they count observations, not time; so for the three commands),
+  `directions_in_tens` (tables whose every direction is a multiple of 10°
   while the sectors hold different numbers of them: 3 or 2 in 16, 5 or 4 in 8; details
   `by`, `tables`, `sectors`, `most`, `fewest`; the counts are not corrected),
   `groups_left_out`.

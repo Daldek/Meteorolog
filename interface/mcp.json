@@ -43,7 +43,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_degc` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A column in another unit of its quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused (`unit_mismatch`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` + `tmean_degc` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -495,7 +495,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A column in another unit of its quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused (`unit_mismatch`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -935,7 +935,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A column in another unit of its quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused (`unit_mismatch`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `snow_cover_cm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -1324,7 +1324,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A column in another unit of its quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused (`unit_mismatch`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -1754,7 +1754,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A column in another unit of its quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused (`unit_mismatch`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` + `precipitation_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -2224,7 +2224,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` or `input_file`.",
+            "description": "CSV or JSON file with the station's daily series, e.g. Obserwator's export (`obserwator series export`): the columns `date`, `P [mm]`, `P_flag`, `Tmax [degC]`, `Tmin [degC]`, `Tmean [degC]`, `snow_cover [cm]`, `fresh_snow [cm]`, found by the `*_column` options. A daily `hydrolog-series/1` (alone or in a hand-off `nogat-handoff/1`) has the columns `date` and its variable (e.g. `P`). A column in another unit of its quantity (`P [cm]`, `Tmax [K]`) is converted, in any other refused (`unit_mismatch`). A missing value is an empty cell; a provider's code of a gap (99.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `dates` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -4503,7 +4503,7 @@
             "type": "string"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -5002,7 +5002,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -5471,7 +5471,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"

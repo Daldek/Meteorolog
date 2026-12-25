@@ -1,4 +1,4 @@
-# ADR-004: A variable wind is counted, not missing
+# ADR-005: A variable wind is counted, not missing
 
 Status: accepted · Date: 2026-12-25
 
@@ -26,7 +26,7 @@ evenly spread over the speeds: it comes with weak winds.
 4. The drawing writes the share under the title of each rose that has one.
 5. The codes themselves are still refused: what 999 means is for the reader of the
    provider's file.
-6. The `computation_version` of both commands is 5. Without the column every number is as
+6. The `computation_version` of both commands is 7. Without the column every number is as
    before.
 
 ## Alternatives

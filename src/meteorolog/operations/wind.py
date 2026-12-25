@@ -8,8 +8,10 @@ its column (``speed_column`` and the like, by default the export's name; the uni
 suffix may be left out), or from inline lists with ``times`` (ISO 8601 instants; ``Z``,
 an offset, or no zone, which is UTC). The instants must
 increase strictly; a speed or gust is at least 0 and a direction lies from 0 to 360,
-or the call is refused naming the item or the row of the file. A provider's code of a
-gap in a speed or a gust (999.9) is refused too (``gap_code``,
+or the call is refused naming the item or the row of the file. A speed in km/h or
+knots is converted (``wind_speed [km/h]``), and a column in a unit that does not convert
+refused (``wind_direction [rad]``). A provider's code of a gap in a speed or a gust
+(999.9) is refused too (``gap_code``,
 :func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
 ``years`` choose calendar years in UTC (by default the whole
@@ -82,25 +84,28 @@ _MONTHS = (
 
 
 class _Variable(NamedTuple):
-    """A wind variable: its inline option, its column option and the export's name.
+    """A wind variable: its options, the export's name and its unit.
 
-    ``high`` is its highest value, None where only a code of a gap has one, and
-    ``wrong`` what a message says of a value outside 0 to it.
+    ``unit`` is None of a mark that has none, ``high`` its highest value, None where
+    only a code of a gap has one, and ``wrong`` what a message says of a value outside 0
+    to it.
     """
 
     inline: str
     column: str
     default: str
+    unit: str | None
     high: float | None = None
     wrong: str = "is negative"
     hint: str | None = None
 
 
-_SPEED = _Variable("speed_m_per_s", "speed_column", "wind_speed")
+_SPEED = _Variable("speed_m_per_s", "speed_column", "wind_speed", "m/s")
 _DIRECTION = _Variable(
     "direction_deg",
     "direction_column",
     "wind_direction",
+    "deg",
     360.0,
     "is not a direction from 0 to 360",
     "Remove the codes of a missing or variable direction first.",
@@ -109,10 +114,11 @@ _VARIED = _Variable(
     "direction_variable",
     "direction_variable_column",
     "wind_variable",
+    None,
     1.0,
     "is neither 0 nor 1",
 )
-_GUST = _Variable("gust_m_per_s", "gust_column", "wind_gust")
+_GUST = _Variable("gust_m_per_s", "gust_column", "wind_gust", "m/s")
 _WIND_LIMITS: Final = (0.0, 113.2)
 """Up to the highest wind measured at the ground, a gust of 113.2 m/s on Barrow Island
 in 1996 (WMO's archive of weather and climate extremes). Only codes of a gap are
@@ -228,8 +234,9 @@ def _load(
     InvalidParameterError
         If both or neither source is given, a needed list is missing, a file option
         is given with inline lists, the lengths differ, the instants do not increase,
-        a value is out of its range or a speed or gust holds a provider's code of a gap
-        (``gap_code``).
+        a value is out of its range, a speed or gust holds a provider's code of a gap
+        (``gap_code``) or a column declares a unit that does not convert
+        (``unit_mismatch``).
     NotFoundError, InputDataError
         If the file does not exist, cannot be read, lacks a needed column, has
         instants that do not increase or a value out of its range.
@@ -256,16 +263,16 @@ def _load(
             name = column if column is not None else variable.default
             if column is None and not need and not has_column(table, name):
                 continue
-            array = table.numbers(name, option=variable.column)
-            if variable in (_SPEED, _GUST):
-                refuse_gap_codes(
-                    array,
-                    variable=variable.default,
-                    limits=_WIND_LIMITS,
+            if variable.unit is None:
+                array = table.numbers(name, option=variable.column)
+            else:
+                array = table.read(
+                    name,
                     option=variable.column,
+                    variable=variable.default,
+                    unit=variable.unit,
+                    limits=None if variable is _DIRECTION else _WIND_LIMITS,
                     dates=stamps,
-                    path=table.source,
-                    column=table.resolve_column(name),
                 )
             _check_file_values(table, variable, name, array)
             values[variable.inline] = array
@@ -408,6 +415,23 @@ def _in_tens(wind: _Wind, by: str, sectors: int, calm_m_per_s: float) -> list[No
             sectors=sectors,
             most=found.most,
             fewest=found.fewest,
+        )
+    ]
+
+
+def _step_notices(wind: _Wind, by: str) -> list[Notice]:
+    """Return the notice of tables that hold observations of different steps."""
+    found = stats.changed_step(wind.times, wind.values[_SPEED.inline], by)
+    if found is None:
+        return []
+    return [
+        notice(
+            "step_changes",
+            by=by,
+            tables=found.tables,
+            shortest_step_min=found.shortest,
+            longest_step_min=found.longest,
+            first_change=found.first_change,
         )
     ]
 
@@ -639,6 +663,7 @@ def wind_rose(
     )
     notices = [
         *_left_out(by, result.tables_left_out),
+        *_step_notices(wind, by),
         *_in_tens(wind, by, sectors, calm_m_per_s),
     ]
     if target is None:
@@ -739,6 +764,7 @@ def wind_speed(
     unfitted = [_key(table) for table in result.tables if table.weibull is None]
     if unfitted:
         notices.append(notice("weibull_not_fitted", by=by, tables=unfitted))
+    notices.extend(_step_notices(wind, by))
     notices.extend(_gust_notices(wind, result))
     return OperationOutput(result, notices)
 
@@ -840,6 +866,7 @@ def wind_direction(
         result,
         [
             *_left_out(by, result.tables_left_out),
+            *_step_notices(wind, by),
             *_in_tens(wind, by, sectors, calm_m_per_s),
         ],
     )
