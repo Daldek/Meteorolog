@@ -1,6 +1,6 @@
 {
   "command": "climate temperature",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
