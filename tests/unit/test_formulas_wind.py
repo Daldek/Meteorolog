@@ -15,10 +15,9 @@ from szkarpawa.nogat_formulas import (
     assert_property_contract,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from meteorolog.wind import (
     GUST_FACTOR,
