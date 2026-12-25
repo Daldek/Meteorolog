@@ -69,7 +69,8 @@ meteorolog climate precipitation --index sums --input-file /data/meteorolog/mete
 The unit in a header is heeded ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)):
 `P [cm]`, `Tmax [K]`, `Tmax [degF]` or `snow_cover [m]` is converted, and a unit that does
 not convert is refused (`validation_error`, `details.reason` `unit_mismatch`), such as
-`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1`. A column without a unit is taken
+`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1` and the end of a name
+(`P_cm`, `Tmax_K`, `wind_speed_kmh`; not `_m` and `_in`). A column without a unit is taken
 in the unit of the table above.
 
 A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's

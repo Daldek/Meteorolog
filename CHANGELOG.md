@@ -58,6 +58,9 @@ rises by one, so a consumer that keeps results by it computes them once more.
 - A `wind_speed` or `wind_gust` whose header declares `km/h` or `kn` (`knots`, `kt`, `kts`)
   is converted to m/s; Nogat's units table has them now. `computation_version` rises
   once more for the three `wind` commands: such a file was refused before.
+- The unit at the end of a column's name counts too ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)):
+  `wind_speed_kmh`, `Tmean_K` and `P_cm` were taken in m/s, °C and mm without a word.
+  Compute such files again.
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 

@@ -224,6 +224,41 @@ _NOISE_DECIMALS: Final = 9
 no frost."""
 
 
+_NAME_ENDS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
+    {
+        **{
+            unit.suffix: (unit.text, unit.quantity)
+            for unit in UNITS.values()
+            if unit.suffix is not None and len(unit.suffix) > 1
+        },
+        "k": ("K", "temperature"),
+        "f": ("degF", "temperature"),
+        "kmh": ("km/h", "velocity"),
+        "kph": ("km/h", "velocity"),
+        "kt": ("kn", "velocity"),
+        "kts": ("kn", "velocity"),
+        "knots": ("kn", "velocity"),
+        "mph": ("mph", "velocity"),
+    }
+)
+"""The ends of a column's name that state a unit, with its quantity (Nogat DEV-8.2)."""
+
+
+def _unit_of_name(column: str, quantity: str) -> str | None:
+    """Return the unit that the end of a column's name states: ``wind_speed_kmh``.
+
+    It counts when it is a unit of ``quantity``, or a rate (``P_mm_per_h``), which no
+    name has by chance. ``_m`` and ``_in`` never do: ``P_m`` may be a mean.
+    """
+    name = column.strip().lower()
+    ends = [end for end in _NAME_ENDS if name.endswith(f"_{end}")]
+    if not ends:
+        return None
+    longest = max(ends, key=len)
+    text, measured = _NAME_ENDS[longest]
+    return text if measured == quantity or "_per_" in longest else None
+
+
 def _plain(unit: str) -> str:
     """Return the text of a unit without its case, exponents and doubled spaces."""
     text = unit.lower().replace("³", "3").replace("²", "2").replace("⁻¹", "-1")
@@ -576,7 +611,7 @@ class Table:
         self, column: str, target: Unit, also: Sequence[str], option: str
     ) -> Unit:
         """Return the unit of a column: ``target`` when it declares none."""
-        declared = self.unit_of(column)
+        declared = self.unit_of(column) or _unit_of_name(column, target.quantity)
         if declared is None or _plain(declared) in also:
             return target
         source = _UNITS_BY_TEXT.get(_plain(declared))
