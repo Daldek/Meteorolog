@@ -42,6 +42,12 @@ rises by one, so a consumer that keeps results by it computes them once more.
 - The hydrological year is Statystyk's (`statystyk.hydrological_year`, DAT-3.4); the
   years are the same.
 
+### Speeds in km/h and knots
+
+- A `wind_speed` or `wind_gust` whose header declares `km/h` or `kn` (`knots`, `kt`, `kts`)
+  is converted to m/s; Nogat's units table has them now. `computation_version` rises
+  once more for the three `wind` commands: such a file was refused before.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |

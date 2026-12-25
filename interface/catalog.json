@@ -2367,7 +2367,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Per table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
       "effects": {
         "destructive": false,
@@ -2532,13 +2532,13 @@
           "unit": "deg"
         },
         {
-          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`).",
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`).",
           "examples": [
             "tests/fixtures/wind_hourly.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`), a kolumna w jednostce, której nie da się przeliczyć (`wind_speed [km/h]`), też (`unit_mismatch`)."
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana (`unit_mismatch`)."
             }
           },
           "name": "input_file",
@@ -2692,7 +2692,7 @@
     },
     {
       "check": "wind rose",
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.",
       "effects": {
         "destructive": true,
@@ -2890,14 +2890,14 @@
           "unit": "deg"
         },
         {
-          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`).",
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`).",
           "examples": [
             "tests/fixtures/wind_hourly.csv",
             "tests/fixtures/wind_10min.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`), a kolumna w jednostce, której nie da się przeliczyć (`wind_speed [km/h]`), też (`unit_mismatch`)."
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana (`unit_mismatch`)."
             }
           },
           "name": "input_file",
@@ -3119,7 +3119,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_m_per_s`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
       "effects": {
         "destructive": false,
@@ -3312,14 +3312,14 @@
           "unit": "m/s"
         },
         {
-          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`).",
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`).",
           "examples": [
             "tests/fixtures/wind_hourly.csv",
             "tests/fixtures/wind_10min.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`), a kolumna w jednostce, której nie da się przeliczyć (`wind_speed [km/h]`), też (`unit_mismatch`)."
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana (`unit_mismatch`)."
             }
           },
           "name": "input_file",
