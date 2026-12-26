@@ -71,6 +71,14 @@ rises by one, so a consumer that keeps results by it computes them once more.
 - The envelope has `provenance.inputs`: the SHA-256 of the input file and what is known of
   it (DAT-7.1).
 
+### Speeds in km/h and knots
+
+- The unit at the end of a column's name counts too ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)):
+  `wind_speed_kmh`, `Tmean_K` and `P_cm` were taken in m/s, °C and mm without a word.
+  Compute such files again.
+
+## [0.4.2] - 2026-12-26
+
 ### The data model: both names are read (Nogat DAT)
 
 - A series `hydrolog-series/1` may name its `provider`, `station_code` (or `station`),
@@ -87,11 +95,8 @@ rises by one, so a consumer that keeps results by it computes them once more.
 ### Speeds in km/h and knots
 
 - A `wind_speed` or `wind_gust` whose header declares `km/h` or `kn` (`knots`, `kt`, `kts`)
-  is converted to m/s; Nogat's units table has them now. `computation_version` rises
-  once more for the three `wind` commands: such a file was refused before.
-- The unit at the end of a column's name counts too ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)):
-  `wind_speed_kmh`, `Tmean_K` and `P_cm` were taken in m/s, °C and mm without a word.
-  Compute such files again.
+  is converted to m/s; Nogat's units table has them now. `computation_version` 5 of the
+  three `wind` commands: such a file was refused before.
 
 ## [0.4.1] - 2026-12-26
 
