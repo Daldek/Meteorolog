@@ -8,6 +8,11 @@ All notable changes to Meteorolog. The format follows
 
 ### Fixed
 
+- **`climate spi` with `--years`: the sums of k months take the months of the file before the
+  first analysed year.** They stopped at its January, so the SPI-12 of 2024 in a file of
+  1991 to 2024 was null from January to November, and its SPI-24 all year. The fits of the
+  reference period keep their sums within its years and do not change; neither does any
+  SPI that had a number. `computation_version` rises.
 - **A multi-day total at the start of the analysed years is judged on the days of the whole record.** With `years` 2020 the total of 1 January
   2020 that covers 27 December to 1 January counted whole in January, though it is of more days than WMO-No. 1203 allows (4.4.1 c) and is
   left out without `years`: January had a sum where it has none. A total that begins the record is left out too, since nothing says how many

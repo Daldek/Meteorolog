@@ -1046,11 +1046,14 @@ class PrecipitationPeriods(NamedTuple):
         are the analysed years.
     period : ReferencePeriod
         The reference period.
+    record : PrecipitationRecord
+        The whole series, the years of neither period too.
     """
 
     data: DailyPrecipitation
     reference: DailyPrecipitation
     period: ReferencePeriod
+    record: PrecipitationRecord
 
     @property
     def reference_period_years(self) -> int:
@@ -1095,7 +1098,7 @@ def precipitation_periods(
         reference_last_year,
     )
     reference = data if period.is_period_of(data.grid) else record.on_grid(period.keep)
-    return PrecipitationPeriods(data, reference, period)
+    return PrecipitationPeriods(data, reference, period, record)
 
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()

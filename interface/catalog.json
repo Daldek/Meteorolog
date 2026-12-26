@@ -1086,7 +1086,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "The SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.",
       "effects": {
         "destructive": false,

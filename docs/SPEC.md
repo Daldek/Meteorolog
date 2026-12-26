@@ -216,7 +216,9 @@ An option that belongs to one `index` has no catalog default: its description sa
 - **Rules:** a gamma distribution of the positive k-month sums per calendar month with
   the probability of zero, by Thom's estimates (McKee et al., 1993; WMO-No. 1090),
   fitted when the sums are known in at least 80 % of the reference years and 3 are
-  positive; the SPI is held within ±3.09. Years are classed by Kaczorowska (1962), the
+  positive; the sum of an analysed month takes the months of the file before the
+  analysed years, those of the reference period stay within it; the SPI is held
+  within ±3.09. Years are classed by Kaczorowska (1962), the
   percentage rounded to a whole percent, a half up; months by the monthly limits of
   Tomaszewska (1994) (ADR-0032, ADR-0059).
 - **Notices:** `spi_not_fitted`, `normal_not_computed`, `accumulated_totals`,
