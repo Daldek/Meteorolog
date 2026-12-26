@@ -13,11 +13,6 @@ All notable changes to Meteorolog. The format follows
   1991 to 2024 was null from January to November, and its SPI-24 all year. The fits of the
   reference period keep their sums within its years and do not change; neither does any
   SPI that had a number. `computation_version` rises.
-- **A multi-day total at the start of the analysed years is judged on the days of the whole record.** With `years` 2020 the total of 1 January
-  2020 that covers 27 December to 1 January counted whole in January, though it is of more days than WMO-No. 1203 allows (4.4.1 c) and is
-  left out without `years`: January had a sum where it has none. A total that begins the record is left out too, since nothing says how many
-  days it covers. `climate precipitation` (`sums`, `seasonality`) has `computation_version` 5 and `climate spi` 4. Only the first months of
-  such a period change, and the normals and indices made of them. **Release 0.4.0 and those before are affected.**
 - The refusal of a negative precipitation or snow depth names the column of the file, not the default one, and that of a period without a
   value is written as `from 2025` instead of `2025 to None`. `scales_months` and `min_duration_days` that are not numbers are refused as
   invalid.
@@ -62,7 +57,6 @@ rises by one, so a consumer that keeps results by it computes them once more.
 | `…_ms`: `mean_ms`, `calm_ms`, `scale_c_ms` … | `…_m_per_s` |
 | `air_density_kgm3` | `air_density_kg_per_m3` |
 | `power_density_wm2` | `power_density_w_per_m2` |
-
 - A time in `times` without a zone is refused (`time_without_zone`, Nogat DAT-3.2);
   write `Z` or an offset. In a file it is still read as UTC, with a notice.
 - The options replaced by the convention of the command line are gone, with
@@ -95,6 +89,37 @@ rises by one, so a consumer that keeps results by it computes them once more.
   `wind_speed_kmh`, `Tmean_K` and `P_cm` were taken in m/s, °C and mm without a word.
   Compute such files again.
 
+## [0.4.1] - 2026-12-26
+
+A patch for daily series with gaps and with totals of several days. **After the upgrade,
+compute again:**
+
+- each `climate temperature` whose series has days with only one of Tmax and Tmin, if the
+  freeze-thaw days are of use;
+- each `climate precipitation` (`sums`, `seasonality`) and `climate spi` whose precipitation
+  has totals of several days (`precipitation_flag`), when it was computed for chosen `years`
+  or when the record begins with such a total.
+
+Every other result stays as it is.
+
+### Fixed
+
+- **`climate temperature`: a day that the temperature it has rules out is no missing
+  freeze-thaw day.** A day with a Tmin of 0 °C or more, or a Tmax of 0 °C or less, is not
+  one whatever the other was, but it counted as missing. In a March of 10 frost days and
+  five days without Tmax the month had 11.9 freeze-thaw days, more than frost days, or no
+  number, and with it the year, when the five days came in a row. A series without gaps
+  does not change. `formula_version` 2 of `threshold_days`, `computation_version` 4 of
+  `climate temperature`. Release 0.4.0 and those before are affected.
+- **A multi-day total at the start of the analysed years is judged on the days of the whole record.** With `years` 2020 a total
+  measured on 1 January 2020 for five or more days counted whole in January, though it is of more days than WMO-No. 1203 allows (4.4.1 c)
+  and is left out without `years`: January had a sum where it has none. A total that begins the record is left out too, since nothing
+  says how many days it covers. `climate precipitation` has `computation_version` 5 and `climate spi` 4. Only the first months of such a
+  period change, with the normals, quantiles and indices made of them. **Release 0.4.0 and those before are affected.** Compute
+  `climate precipitation` (`sums`, `seasonality`) and `climate spi` again where the precipitation has accumulated totals (`precipitation_flag`).
+
+## [0.4.0] - 2026-12-26
+
 ### Documentation
 
 - USAGE and SPEC of 0.3.0 gave the `computation_version` of the `wind` commands as 2; in
@@ -125,6 +150,13 @@ rises by one, so a consumer that keeps results by it computes them once more.
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes by the names.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
 
 ### Added
 
