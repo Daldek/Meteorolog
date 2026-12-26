@@ -134,7 +134,7 @@ __all__ = [
 ]
 
 DEFAULT_SCALES_MONTHS: tuple[int, ...] = (1, 3, 6, 12)
-"""Scales of the SPI [months] (McKee et al., 1993; WMO-No. 1090)."""
+"""Scales of the SPI [months] (WMO-No. 1090; McKee et al., 1993, from 3 months)."""
 KACZOROWSKA_CLASSES: tuple[str, ...] = (
     "extremely_dry",
     "very_dry",

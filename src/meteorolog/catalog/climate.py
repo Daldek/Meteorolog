@@ -643,7 +643,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate temperature",
         operation_id="meteorolog_climate_temperature",
-        computation_version=4,
+        computation_version=5,
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normy, dni "
             "charakterystyczne, stopniodni"

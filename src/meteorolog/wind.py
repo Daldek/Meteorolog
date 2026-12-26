@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Any, Final, NamedTuple
 
@@ -565,9 +565,10 @@ class WindRose(JsonResultMixin):
         The lower bound of each speed class [m/s], the first the calm threshold; the
         last class is open.
     tables : list of RoseTable
-        One rose per table with a calm or a direction, in time or calendar order.
+        One rose per table with an observation counted, a calm, a direction or a
+        variable wind, in time or calendar order.
     tables_left_out : list of int or str
-        The keys of the other tables.
+        The keys of the tables whose every observation is missing.
     """
 
     by: str
@@ -663,8 +664,14 @@ def wind_rose(
                 calm=classes[0],
             )
         except CalculationError:
-            left_out.append(_key_value(key))
-            continue
+            if not varied[rows].any():
+                left_out.append(_key_value(key))
+                continue
+            # variable winds alone: a rose of zeros, from one calm taken out again
+            one_calm = rose([0.0], [0.0], sectors=int(sectors), bounds=classes, calm=1)
+            found = replace(
+                one_calm, calm_count=0, total=0, missing=int(speeds[rows].size)
+            )
         variable = int(varied[rows].sum())
         total = found.total + variable
         tables.append(
@@ -1851,7 +1858,7 @@ def _direction_table(
     calms = speeds < calm
     used = ~calms & ~np.isnan(speeds) & ~np.isnan(directions)
     count, calm_count = int(used.sum()), int(calms.sum())
-    if count + calm_count == 0:
+    if count + calm_count + variable == 0:
         return None
     table = DirectionTable(
         year=key.year,
@@ -2028,7 +2035,11 @@ TIER_B: Final = (
         convention="the tables are named in a notice, their observations are not "
         "weighted by time; a month with fewer than 10 pairs of neighbours has no step; "
         "a table by calendar month over all years holds that month of each year",
-        source=_WMO_100,
+        source=Source(
+            citation="Meteorolog's own rule",
+            locator="no source gives a number: a factor of 1.5 lies between a clock "
+            "that jitters and a step that doubles, 10 pairs show the step of a month",
+        ),
     ),
     TierBSpec(
         name="directions_in_tens_of_degrees",

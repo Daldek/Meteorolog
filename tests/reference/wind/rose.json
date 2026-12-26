@@ -1,6 +1,6 @@
 {
   "command": "wind rose",
-  "computation_version": 7,
+  "computation_version": 8,
   "cases": [
     {
       "name": "example-1",

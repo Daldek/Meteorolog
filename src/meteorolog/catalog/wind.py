@@ -244,7 +244,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind rose",
         operation_id="meteorolog_wind_rose",
-        computation_version=7,
+        computation_version=8,
         summary_pl=(
             "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach "
             "prędkości; rysunek SVG"
@@ -556,7 +556,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="wind direction",
         operation_id="meteorolog_wind_direction",
-        computation_version=7,
+        computation_version=8,
         summary_pl=(
             "Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr "
             "wypadkowy, stałość"

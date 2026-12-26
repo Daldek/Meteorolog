@@ -1340,7 +1340,8 @@ class ThresholdDays(NamedTuple):
     ----------
     frost, freeze_thaw, ice, summer, hot, tropical : numpy.ndarray
         1 on a frost (freeze-thaw, ice, summer, hot) day or a tropical night, 0 on
-        any other day, ``NaN`` where a temperature it needs is missing.
+        any other day, ``NaN`` where a temperature it needs is missing; a freeze-thaw
+        day needs one only when the other does not rule it out.
     """
 
     frost: NDArray[np.float64]
@@ -1362,7 +1363,12 @@ def _threshold_days(x: Values) -> dict[str, NDArray[np.float64]]:
         thaw = tmax > x.real("ice_tmax_degc")
         return {
             "frost": _flags(tmin, frost),
-            "freeze_thaw": _flags(tmin + tmax, frost & thaw),
+            "freeze_thaw": np.where(
+                (np.isnan(tmin) & ~(tmax <= x.real("ice_tmax_degc")))
+                | (np.isnan(tmax) & frost),
+                np.nan,
+                (frost & thaw).astype(np.float64),
+            ),
             "ice": _flags(tmax, tmax < x.real("ice_tmax_degc")),
             "summer": _flags(tmax, tmax > x.real("summer_tmax_degc")),
             "hot": _flags(tmax, tmax > x.real("hot_tmax_degc")),
@@ -1392,8 +1398,9 @@ def _counted_days(run: Callable[..., Values]) -> None:
     for high, low in zip(tmax.tolist(), tmin.tolist(), strict=True):
         no_high, no_low = math.isnan(high), math.isnan(low)
         expected["frost"].append(math.nan if no_low else float(low < 0.0))
+        no_frost, no_thaw = low >= 0.0, high <= 0.0
         expected["freeze_thaw"].append(
-            math.nan if no_low or no_high else float(low < 0.0 and high > 0.0)
+            0.0 if no_frost or no_thaw else math.nan if no_low or no_high else 1.0
         )
         expected["ice"].append(math.nan if no_high else float(high < 0.0))
         expected["summer"].append(math.nan if no_high else float(high > 25.0))
@@ -1493,7 +1500,12 @@ THRESHOLD_DAYS: Final = FormulaSpec(
         )
         for name, description, source in (
             ("frost", "1 on a frost day.", "tmin_degc"),
-            ("freeze_thaw", "1 on a freeze-thaw day; NaN without both.", None),
+            (
+                "freeze_thaw",
+                "1 on a freeze-thaw day; 0 where one temperature rules it out, NaN "
+                "where the missing one decides.",
+                None,
+            ),
             ("ice", "1 on an ice day.", "tmax_degc"),
             ("summer", "1 on a summer day.", "tmax_degc"),
             ("hot", "1 on a hot day.", "tmax_degc"),
@@ -1533,14 +1545,17 @@ THRESHOLD_DAYS: Final = FormulaSpec(
         ),
     ),
     validation="none: a classification of a day",
-    formula_version=1,
+    formula_version=2,
     status="referenced",
     conventions=(
         "strict signs as the ETCCDI: a day exactly at a threshold is none of these "
         "days; IMGW-PIB's yearbooks count Tmin <= 0 and Tmax >= 25 or 30 °C",
         "the freeze-thaw day is the „dzień przymrozkowy” of the Słownik "
         "meteorologiczny and of IMGW-PIB's normals (PRZYMROZKI); the frost day is FD",
-        "a flag is missing (NaN) where a temperature it needs is; the series function "
+        "a flag is missing (NaN) where a temperature it needs is; a day whose Tmin is "
+        "not below Tf, or whose Tmax is not above Ti, is no freeze-thaw day whatever "
+        "the other was, so no month has more of them than frost days for a missing "
+        "Tmax; the series function "
         "gives an all-missing series for one it lacks",
     ),
     traps={
@@ -1687,7 +1702,10 @@ TIER_B: Final = (
         definition="DTR: Tmax - Tmin of each day with both, its mean in a month with "
         "fewer than 11 missing days and fewer than 5 in a row, and of a year the mean "
         "of its twelve monthly means",
-        convention="a day with Tmax below Tmin is taken as it is (no check)",
+        convention="the twelve months weigh the same, as in the other means of a year "
+        "(WMO-No. 1203, 4.3.3 a), where the ETCCDI's mean over a year weighs the days: "
+        "about 0.01 °C more in Poland; a day with Tmax below Tmin is taken as it is "
+        "(no check)",
         source=_ETCCDI_T,
     ),
 )
@@ -1723,7 +1741,8 @@ class TemperatureRangeYear(JsonResultMixin):
     year : int
         The year.
     dtr_degc : float or None
-        The mean of the twelve monthly ranges (DTR of the ETCCDI) [°C].
+        The mean of the twelve monthly ranges (DTR of the ETCCDI, which weighs the
+        days of a year and not its months) [°C].
     months : list of TemperatureRangeMonth
         The twelve months in the order of the year.
     """
