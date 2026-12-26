@@ -1,7 +1,7 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.4.0` (tag `v0.4.0`, 2026-12-26): the
+**Status:** living specification of version `0.4.1` (tag `v0.4.1`, 2026-12-26): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
@@ -455,7 +455,9 @@ lists each with its source; `.env.example` describes them.
 
 `0.1.0` is the first release, tagged on 2026-12-08; `0.1.1` (2026-12-08) only
 re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`; `0.3.0` (2026-12-24) refuses a
-provider's code of a gap. Semantic versioning
+provider's code of a gap; `0.4.0` (2026-12-26) gives the options the names of one
+convention; `0.4.1` (2026-12-26) counts no missing freeze-thaw day where one temperature
+rules it out, and judges an accumulated total on the whole record. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y.
