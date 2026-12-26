@@ -59,6 +59,7 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import hydrological_year, hydrological_year_start
 from szkarpawa import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
@@ -123,25 +124,27 @@ def calendar_month(dates: NDArray[np.datetime64]) -> NDArray[np.int64]:
 def year_of(dates: NDArray[np.datetime64], year_type: str) -> NDArray[np.int64]:
     """Return the year of each date.
 
-    Calendar, hydrological (November and December count in the year that follows) or
-    snow season (August to December do).
+    Calendar, hydrological (Statystyk's, Nogat DAT-3.4) or snow season (August to
+    December count in the year that follows).
     """
+    if year_type == "hydrological":
+        return hydrological_year(dates)
     years = calendar_year(dates)
-    start = _START_MONTHS[year_type]
-    if start == 1:
+    if year_type == "calendar":
         return years
     shifted: NDArray[np.int64] = np.where(
-        calendar_month(dates) >= start, years + 1, years
+        calendar_month(dates) >= _START_MONTHS[SNOW_SEASON], years + 1, years
     )
     return shifted
 
 
 def year_start(year: int, year_type: str) -> np.datetime64:
     """Return the first day of a year: 1 January, or 1 November or 1 August before."""
-    start = _START_MONTHS[year_type]
-    if start == 1:
+    if year_type == "hydrological":
+        return hydrological_year_start(year)
+    if year_type == "calendar":
         return np.datetime64(f"{year:04d}-01-01", "D")
-    return np.datetime64(f"{year - 1:04d}-{start:02d}-01", "D")
+    return np.datetime64(f"{year - 1:04d}-{_START_MONTHS[SNOW_SEASON]:02d}-01", "D")
 
 
 class DailyGrid(NamedTuple):
@@ -338,7 +341,7 @@ def check_daily(dates: NDArray[np.datetime64], *arrays: NDArray[np.float64]) -> 
         raise InvalidParameterError(
             "values and dates must be non-empty and of the same length"
         )
-    if dates.size > 1 and not bool(np.all(dates[1:] > dates[:-1])):
+    if np.isnat(dates).any() or not bool(np.all(dates[1:] > dates[:-1])):
         raise InvalidParameterError("dates must be strictly increasing")
 
 
@@ -1043,11 +1046,14 @@ class PrecipitationPeriods(NamedTuple):
         are the analysed years.
     period : ReferencePeriod
         The reference period.
+    record : PrecipitationRecord
+        The whole series, the years of neither period too.
     """
 
     data: DailyPrecipitation
     reference: DailyPrecipitation
     period: ReferencePeriod
+    record: PrecipitationRecord
 
     @property
     def reference_period_years(self) -> int:
@@ -1092,7 +1098,7 @@ def precipitation_periods(
         reference_last_year,
     )
     reference = data if period.is_period_of(data.grid) else record.on_grid(period.keep)
-    return PrecipitationPeriods(data, reference, period)
+    return PrecipitationPeriods(data, reference, period, record)
 
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
@@ -1208,7 +1214,7 @@ TIER_B: Final = (
         "rounded, sums equal in decimal are equal numbers (ties of the Mann-Kendall "
         "test, the first of equal windows); at most 5e-7 mm per sum",
         source=Source(
-            citation="Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a "
+            citation="Hydrolog (2026): meteorological statistics of a "
             "station, the group meteo",
             locator="the sums of daily precipitation",
             url="https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/"

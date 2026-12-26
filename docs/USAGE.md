@@ -69,7 +69,8 @@ meteorolog climate precipitation --index sums --input-file /data/meteorolog/mete
 The unit in a header is heeded ([ADR-004](decisions/004-the-unit-in-the-header-of-a-column.md)):
 `P [cm]`, `Tmax [K]`, `Tmax [degF]` or `snow_cover [m]` is converted, and a unit that does
 not convert is refused (`validation_error`, `details.reason` `unit_mismatch`), such as
-`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1`. A column without a unit is taken
+`P [0.1 mm]`. So is the `unit` of a `hydrolog-series/1` and the end of a name
+(`P_cm`, `Tmax_K`, `wind_speed_kmh`; not `_m` and `_in`). A column without a unit is taken
 in the unit of the table above.
 
 A missing value is an empty cell (`null` in a JSON file) or a day left out. A provider's
@@ -131,7 +132,8 @@ direction`, and `gust_m_per_s` [m/s] for `wind speed`, which reads no direction.
 file, Obserwator's hourly or 10-minute export loads unchanged: `time_column` (`time`),
 `speed_column` (`wind_speed`, finds `wind_speed [m/s]`), `direction_column`
 (`wind_direction`, not for `wind speed`), `gust_column` (`wind_gust`, when the file has
-it; `wind speed` only).
+it; `wind speed` only), `direction_variable_column` (`wind_variable`, when the file has
+it; not for `wind speed`).
 
 ```bash
 obserwator series export --dataset pl.gdanskiewody.meteo_hourly --station CODE --variables wind_speed,wind_direction --format csv --output /data/meteorolog/wind_hourly.csv
@@ -152,9 +154,14 @@ speed or a gust is refused as in a daily series (above), with `first_time` inste
 -999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
 other values within a tenth of it, unless it stands beside values at least half as large.
 A direction outside 0 to 360 (999) is refused as `out_of_range`. The unit in a header is
-heeded as in a daily series: `wind_speed [km/h]`, `wind_gust [kn]` and
-`wind_direction [rad]` are refused (`unit_mismatch`). Give speeds in m/s (km/h divided by
-3.6, knots times 0.514444) and directions in degrees.
+heeded as in a daily series: `wind_speed [km/h]` and `wind_gust [kn]` are converted
+(`knots`, `kt` and `kts` too), `wind_direction [rad]` is refused (`unit_mismatch`).
+
+A station may report a wind without one direction. Say so with 1 in `direction_variable`
+(inline) or in the column `wind_variable` of the file (0 elsewhere): `wind rose` and `wind
+direction` do not read the direction beside it and count the observation apart
+(`variable_count`) instead of as missing. Inline, where every item of a list is a number,
+give any direction there. Obserwator's `pl.imgw.meteo_subdaily` has that column.
 
 ### The providers' lines
 
@@ -242,6 +249,7 @@ The SPI of each month for `scales_months` (1 to 48; default 1, 3, 6, 12): per ca
 month a gamma distribution of the positive k-month sums with the probability of zero
 (Thom's estimates; McKee et al., 1993; WMO-No. 1090), fitted on the reference period
 when its sums are known in 80 % of its years; otherwise `null` with `spi_not_fitted`.
+With `--years` the sums of the first months take the months of the file before those years.
 The SPI is held within ±3.09 (probabilities of 0.001 and 0.999): every rarer sum reads
 ±3.09, so two of them cannot be ranked by it.
 Each month and year also in % of its normal with its class: years by Kaczorowska
@@ -300,9 +308,9 @@ MCP: the tool `meteorolog_climate_temperature` with `{"index": "days",
 "input_file": "/data/meteorolog/meteo_daily.csv"}`.
 
 `means` and `degree_days` need Tmean, `days` Tmin and Tmax, `range` Tmax and Tmin. Read
-`years[]` and `period` with their `months[]`: `tmean_c`, `anomaly_c`, `normal_c`
+`years[]` and `period` with their `months[]`: `tmean_degc`, `anomaly_degc`, `normal_degc`
 (`means`); `frost_days`, `freeze_thaw_days`, `ice_days`, `summer_days`, `hot_days`,
-`tropical_nights` (`days`); `growing_degree_days`, `heating_degree_days`; `dtr_c`.
+`tropical_nights` (`days`); `growing_degree_days`, `heating_degree_days`; `dtr_degc`.
 
 ### Snow cover: `climate snow`
 
@@ -363,8 +371,8 @@ The shares of the observations by direction sector and speed class. `sectors` is
 north. `class_bounds_m_per_s` gives the lower bounds of the speed classes, by default the
 Beaufort scale of WMO-No. 8 (2024), Vol. I, Table 5.1 (0, 0.3, 1.6, 3.4, 5.5, 8.0,
 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7 m/s), each class half-open and the last open;
-a bound below `calm_m_per_s` is replaced by it. Calms (speed below `calm_m_per_s`, 0.5 m/s) are
-counted apart. The counting is Statystyk's `statystyk.rose`.
+a bound below `calm_m_per_s` is replaced by it. Calms (speed below `calm_m_per_s`, 0.5 m/s)
+and variable winds are counted apart and belong to the total. The counting is Statystyk's `statystyk.rose`.
 
 Directions given in tens of degrees need `sectors` 36: of 16 sectors those on north,
 east, south and west hold three such directions and the others two, so they come out
@@ -400,7 +408,8 @@ MCP: the tool `meteorolog_wind_rose` with `{"input_file":
 otherwise it returns the plan. Over REST the rose comes back as its table only.
 
 Read, per table, the counts and shares by sector and class with their sector and class
-totals, the calm count and share, the missing observations and the prevailing sector.
+totals, the calm and the variable count and share, the missing observations and the
+prevailing sector. The sector shares, `calm_share` and `variable_share` add up to 1.
 
 ### Speed statistics: `wind speed`
 

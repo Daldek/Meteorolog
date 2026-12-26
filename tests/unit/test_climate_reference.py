@@ -156,13 +156,13 @@ class TestBaselinesOfTheReferencePeriod:
         means = {year: _monthly_means(year) for year in (*REFERENCE, 2023)}
         normal = _mean([_mean(means[year]) for year in REFERENCE])
         july = _mean([means[year][6] for year in REFERENCE])
-        assert result["period"]["normal_c"] == pytest.approx(normal)
-        assert result["period"]["months"][6]["normal_c"] == pytest.approx(july)
+        assert result["period"]["normal_degc"] == pytest.approx(normal)
+        assert result["period"]["months"][6]["normal_degc"] == pytest.approx(july)
         year = next(row for row in result["years"] if row["year"] == 2023)
-        assert year["anomaly_c"] == pytest.approx(_mean(means[2023]) - normal)
-        assert year["months"][6]["anomaly_c"] == pytest.approx(means[2023][6] - july)
+        assert year["anomaly_degc"] == pytest.approx(_mean(means[2023]) - normal)
+        assert year["months"][6]["anomaly_degc"] == pytest.approx(means[2023][6] - july)
         # the mean of the period is that of the analysed years with a mean
-        assert result["period"]["tmean_c"] == pytest.approx(
+        assert result["period"]["tmean_degc"] == pytest.approx(
             _mean([_mean(values) for values in means.values()])
         )
 
@@ -298,8 +298,8 @@ class TestBaselinesOfTheReferencePeriod:
                 "climate temperature",
                 {"index": "means"},
                 lambda r: (
-                    [(y["year"], y["tmean_c"], y["max_c"]) for y in r["years"]]
-                    + [r["period"]["tmean_c"]]
+                    [(y["year"], y["tmean_degc"], y["max_degc"]) for y in r["years"]]
+                    + [r["period"]["tmean_degc"]]
                 ),
             ),
         ],
@@ -488,9 +488,12 @@ class TestErrorsOfTheReferencePeriod:
         heavy = run("climate precipitation", "heavy")
         assert (heavy["wet_day_mm"], heavy["percentiles"]) == (1.0, [95.0, 99.0])
         days = run("climate temperature", "days")
-        assert [days[name] for name in ("frost_tmin_c", "summer_tmax_c")] == [0, 25]
+        assert [days[name] for name in ("frost_tmin_degc", "summer_tmax_degc")] == [
+            0,
+            25,
+        ]
         bases = run("climate temperature", "degree_days")
-        assert [bases[f"{name}_c"] for name in ("growing_base", "heating_base")] == [
+        assert [bases[f"{name}_degc"] for name in ("growing_base", "heating_base")] == [
             5,
             18,
         ]

@@ -49,8 +49,6 @@ TOOL: Final = Tool(
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
     port=8072,
-    # the options renamed under Nogat AGI §3 keep their old names for one minor
-    removed_in="0.5.0",
     error_texts_pl=ERROR_TEXTS_PL,
     guide=GUIDE,
     mcp_instructions=(

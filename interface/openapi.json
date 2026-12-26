@@ -26,6 +26,9 @@
             },
             "type": "array"
           },
+          "provenance": {
+            "type": "object"
+          },
           "result": {},
           "schema": {
             "const": "meteorolog-result/1"
@@ -233,7 +236,7 @@
     "description": "The REST interface of Meteorolog's command catalog: every command with a route is served at /api/v1/<group>/<verb> (GET for options a URL carries, POST with a JSON object of the options otherwise) and answers the meteorolog-result/1 envelope, as `meteorolog <group> <verb> --json` prints it; an error is application/problem+json with the fields of meteorolog-error/1. The server takes no file path: an option with a path_role is refused (forbidden, reason local_option) and its inline form is used instead. A long command (`long` in the catalog) also runs as a job, nogat-job/1, at POST /api/v1/jobs. A command whose rest.key is true needs the server's run key in X-API-Key. A server with a file of its clients' keys asks every request for one of them (Authorization: Bearer) and runs none of those commands. Each client has a limit of requests and of active jobs.",
     "summary": "Climatology of a station: precipitation and temperature indices, SPI, dry and wet spells, snow cover, the hydrothermal coefficient; the wind rose, speed and direction statistics of the wind.",
     "title": "Meteorolog",
-    "version": "0.4.1"
+    "version": "0.5.0.dev0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2560,6 +2563,21 @@
                     "minItems": 1,
                     "type": "array"
                   },
+                  "direction_variable": {
+                    "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+                    "items": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "direction_variable_column": {
+                    "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "sectors": {
                     "default": 16,
                     "description": "Number of direction sectors: 8, 16 or 36; sector 0 centred on north. Directions in tens of degrees need 36: 8 and 16 favour some of them.",
@@ -2587,7 +2605,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -2702,7 +2720,7 @@
     },
     "/wind/rose": {
       "post": {
-        "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.\n\nRules: Directions are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of the observations counted, calms included.\n\nExample: meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
+        "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms and variable winds apart. `output`: the roses as one SVG with the data's attribution.\n\nRules: Directions are where the wind blows from; 360 is north. Bounds at or below `calm_m_per_s` are dropped; it is the first. Shares are of every observation counted, calms and variable winds too.\n\nExample: meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
         "operationId": "meteorolog_wind_rose",
         "parameters": [
           {
@@ -2822,6 +2840,21 @@
                     "minItems": 1,
                     "type": "array"
                   },
+                  "direction_variable": {
+                    "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+                    "items": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "direction_variable_column": {
+                    "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "force": {
                     "default": false,
                     "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
@@ -2854,7 +2887,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -3110,7 +3143,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+                    "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
                     "items": {
                       "minLength": 1,
                       "type": "string"

@@ -21,18 +21,18 @@ conservation = []
 symmetries = []
 
 [properties.monotonic]
-scale_c_ms = 1
-air_density_kgm3 = 1
+scale_c_m_per_s = 1
+air_density_kg_per_m3 = 1
 
 [[properties.scalings]]
 name = "speeds_in_another_unit"
 
 [properties.scalings.inputs]
-scale_c_ms = 1.0
+scale_c_m_per_s = 1.0
 
 [properties.scalings.outputs]
-mean_ms = 1.0
-power_density_wm2 = 3.0
+mean_m_per_s = 1.0
+power_density_w_per_m2 = 3.0
 
 [properties.scalings.tolerance]
 reason = "the platform's power function rounds c^3 and (2c)^3 on their own, each within an ulp; a result below the smallest normal float, 2.2e-308, keeps fewer digits"
@@ -43,10 +43,10 @@ rel = 1e-15
 name = "density_in_another_unit"
 
 [properties.scalings.inputs]
-air_density_kgm3 = 1.0
+air_density_kg_per_m3 = 1.0
 
 [properties.scalings.outputs]
-power_density_wm2 = 1.0
+power_density_w_per_m2 = 1.0
 
 [properties.scalings.tolerance]
 reason = "powers of 2 multiply exactly in binary down to the smallest normal float, 2.2e-308; a result below it keeps fewer digits"
@@ -109,7 +109,7 @@ locator = "section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho
 url = "https://research-api.cbs.dk/ws/portalfiles/portal/96834776/GWA_64011_0347_FinalReport.pdf"
 
 [[variables]]
-name = "scale_c_ms"
+name = "scale_c_m_per_s"
 symbol = "c"
 unit = "m/s"
 kind = "real"
@@ -135,7 +135,7 @@ locator = "Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1
 url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
 
 [[variables]]
-name = "air_density_kgm3"
+name = "air_density_kg_per_m3"
 symbol = "\\rho"
 unit = "kg/m³"
 kind = "real"
@@ -172,7 +172,7 @@ locator = "section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho
 url = "https://research-api.cbs.dk/ws/portalfiles/portal/96834776/GWA_64011_0347_FinalReport.pdf"
 
 [[outputs]]
-name = "mean_ms"
+name = "mean_m_per_s"
 unit = "m/s"
 kind = "real"
 symbol = "U"
@@ -183,7 +183,7 @@ low = 0.0
 low_inclusive = false
 
 [[outputs]]
-name = "power_density_wm2"
+name = "power_density_w_per_m2"
 unit = "W/m²"
 kind = "real"
 symbol = "E"

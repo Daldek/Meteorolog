@@ -302,12 +302,12 @@
       "function": "meteorolog.operations.climate_precipitation",
       "i18n": {
         "pl": {
-          "description": "Jeden wskaźnik `index` na wywołanie: `sums` (miesiące, półrocza, pory roku, lata, normalne i % normalnej), `maxima` (największe sumy 1 i n dni z datami), `days` (dni z P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95p, R99p), `seasonality` (reżim, PCI, SI). Normalne i percentyle z okresu odniesienia. Braki wg WMO-No. 1203; wskaźniki ETCCDI.",
+          "description": "Jeden wskaźnik `index` na wywołanie: `sums` (miesiące, półrocza, pory roku, lata, normy i % normy), `maxima` (największe sumy 1 i n dni z datami), `days` (dni z P ≥ `thresholds_mm`), `intensity` (SDII), `heavy` (R95p, R99p), `seasonality` (reżim, PCI, SI). Normy i percentyle z okresu odniesienia. Braki wg WMO-No. 1203; wskaźniki ETCCDI.",
           "rules": [
             "Podaj dobowy opad [mm]; eksport Obserwatora (`date`, `P`, `P_flag`) wczytuje się wprost.",
             "Kwantyle `maxima`: `series frequency` Statystyka na ich wartościach."
           ],
-          "summary": "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim"
+          "summary": "Oblicz statystyki opadu: sumy i normy, maksima, dni z opadem, natężenie, opady duże, reżim"
         }
       },
       "name": "climate precipitation",
@@ -363,8 +363,8 @@
                 "heavy": "Sumy powyżej percentyli dni mokrych: `sums_mm` [mm] to R95pTOT ETCCDI, `shares_percent` to wskaźnik ClimPACT.",
                 "intensity": "Średnia suma roczna i wskaźnik intensywności opadu (SDII).",
                 "maxima": "Największe sumy dobowe i n-dniowe lat i miesięcy.",
-                "seasonality": "Reżim normalnych, PCI i SI.",
-                "sums": "Sumy miesięcy, półroczy, pór roku, lat; normalne, %."
+                "seasonality": "Reżim norm, PCI i SI.",
+                "sums": "Sumy miesięcy, półroczy, pór roku, lat; normy, %."
               }
             }
           },
@@ -501,7 +501,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Tylko dla `index` sums, heavy i seasonality: lata (rodzaju `year_type`) okresu odniesienia normalnych, percentyli dni mokrych i reżimu, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
+              "description": "Tylko dla `index` sums, heavy i seasonality: lata (rodzaju `year_type`) okresu odniesienia norm, percentyli dni mokrych i reżimu, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Norma standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
             }
           },
           "name": "reference_years",
@@ -1086,7 +1086,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "The SPI of each month for `scales_months` (a gamma distribution with the probability of zero per calendar month, Thom's fit; McKee et al., 1993; WMO-No. 1090) and the precipitation in % of its normal with its class: years by Kaczorowska (1962), months by the monthly limits (Tomaszewska, 1994). The fits and normals come from a reference period, by default the analysed years.",
       "effects": {
         "destructive": false,
@@ -1151,7 +1151,7 @@
       "function": "meteorolog.operations.climate_spi",
       "i18n": {
         "pl": {
-          "description": "SPI każdego miesiąca dla `scales_months` (rozkład gamma z prawdopodobieństwem zera dla każdego miesiąca kalendarzowego, metoda Thoma; McKee i in., 1993; WMO-No. 1090) oraz opad w % normalnej z klasą: lata wg Kaczorowskiej (1962), miesiące wg progów miesięcznych (Tomaszewska, 1994). Dopasowania i normalne pochodzą z okresu odniesienia, domyślnie z okresu analizy.",
+          "description": "SPI każdego miesiąca dla `scales_months` (rozkład gamma z prawdopodobieństwem zera dla każdego miesiąca kalendarzowego, metoda Thoma; McKee i in., 1993; WMO-No. 1090) oraz opad w % normy z klasą: lata wg Kaczorowskiej (1962), miesiące wg progów miesięcznych (Tomaszewska, 1994). Dopasowania i normy pochodzą z okresu odniesienia, domyślnie z okresu analizy.",
           "rules": [
             "Dopasowanie wymaga sum w 80 % lat okresu odniesienia; zalecane co najmniej 30 lat.",
             "SPI jest ograniczone do ±3,09: rzadsze sumy mają wartość ±3,09."
@@ -1326,7 +1326,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Lata (rodzaju `year_type`) okresu odniesienia dopasowań rozkładu gamma i normalnych, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
+              "description": "Lata (rodzaju `year_type`) okresu odniesienia dopasowań rozkładu gamma i norm, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Norma standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
             }
           },
           "name": "reference_years",
@@ -1364,7 +1364,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "One `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal of a reference period and anomaly, extremes), `days` (frost days FD, freeze-thaw Tmin < 0 < Tmax, ice, summer, hot days, tropical nights), `degree_days` (growing above 5 °C; heating 18 − Tmean when Tmean ≤ 15 °C, Eurostat; whole year), `range` (mean daily range). Missing days by WMO-No. 1203.",
       "effects": {
         "destructive": false,
@@ -1386,8 +1386,8 @@
           "result": {
             "index": "means",
             "period": {
-              "max_c": 34.0,
               "max_date": "2021-07-16",
+              "max_degc": 34.0,
               "normal_years": 4
             }
           }
@@ -1425,7 +1425,7 @@
           "result": {
             "index": "means",
             "period": {
-              "normal_c": 8.2895,
+              "normal_degc": 8.2895,
               "normal_years": 3
             },
             "reference_period_years": 3
@@ -1438,11 +1438,11 @@
       "function": "meteorolog.operations.climate_temperature",
       "i18n": {
         "pl": {
-          "description": "Jeden wskaźnik `index` na wywołanie: `means` (średnie miesięczne i roczne Tśr, Tmax, Tmin, normalna okresu odniesienia i anomalia, ekstrema), `days` (dni z przymrozkiem FD, przymrozkowe Tmin < 0 < Tmax wg IMGW-PIB, mroźne, gorące, upalne, noce tropikalne), `degree_days` (stopniodni wzrostu > 5 °C, grzania 18 − Tśr gdy Tśr ≤ 15 °C, Eurostat; cały rok), `range` (średnia amplituda dobowa). Braki wg WMO-No. 1203.",
+          "description": "Jeden wskaźnik `index` na wywołanie: `means` (średnie miesięczne i roczne Tśr, Tmax, Tmin, norma okresu odniesienia i anomalia, ekstrema), `days` (dni z przymrozkiem FD, przymrozkowe Tmin < 0 < Tmax wg IMGW-PIB, mroźne, gorące, upalne, noce tropikalne), `degree_days` (stopniodni wzrostu > 5 °C, grzania 18 − Tśr gdy Tśr ≤ 15 °C, Eurostat; cały rok), `range` (średnia amplituda dobowa). Braki wg WMO-No. 1203.",
           "rules": [
             "Podaj °C: `means` i `degree_days` wymagają Tśr, `range` Tmax i Tmin."
           ],
-          "summary": "Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni"
+          "summary": "Oblicz statystyki temperatury powietrza: średnie i normy, dni charakterystyczne, stopniodni"
         }
       },
       "name": "climate temperature",
@@ -1487,7 +1487,7 @@
               "enum": {
                 "days": "Z przymrozkiem, przymrozkowe, mroźne, gorące, upalne, noce.",
                 "degree_days": "Stopniodni wzrostu i grzania.",
-                "means": "Średnie, normalna, anomalia, ekstrema.",
+                "means": "Średnie, norma, anomalia, ekstrema.",
                 "range": "Średnia amplituda dobowa Tmax - Tmin."
               }
             }
@@ -1660,7 +1660,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Tylko dla `index` means: lata (rodzaju `year_type`) okresu odniesienia normalnych, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Normalna standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
+              "description": "Tylko dla `index` means: lata (rodzaju `year_type`) okresu odniesienia norm, np. `1991-2020`; domyślnie, także dla końca pominiętego w `1991-`, okres analizy. Norma standardowa WMO to 1991–2020; 1961–1990 służy ocenie zmian klimatu. Zalecane co najmniej 30 lat."
             }
           },
           "name": "reference_years",
@@ -1793,7 +1793,7 @@
     },
     {
       "check": "commands batch",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -1864,9 +1864,11 @@
           "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory.",
           "i18n": {
             "pl": {
-              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
+              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu.",
+              "label": "Plik z wywołaniami"
             }
           },
+          "label": "File of the calls",
           "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
@@ -1891,10 +1893,12 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego."
+              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego.",
+              "label": "Wywołania"
             }
           },
           "items": "object",
+          "label": "Calls",
           "name": "calls",
           "one_of": "alternatives",
           "required": false,
@@ -1907,9 +1911,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`."
+              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -1920,9 +1926,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -1935,9 +1943,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -1997,7 +2007,7 @@
       "function": "szkarpawa.catalog.meta.commands_guide",
       "i18n": {
         "pl": {
-          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednego polecenia daje `commands schema`.",
           "rules": [
             "Pobierz przewodnik raz na sesję; `agents` jest duży.",
             "Dla krótkiego przeglądu użyj `format=llms`.",
@@ -2037,9 +2047,11 @@
                 "agents": "Pełny AGENTS.md: zasady, interfejsy, indeks, przepływy.",
                 "agents-md-block": "Zwarty blok między znacznikami BEGIN/END do AGENTS.md projektu korzystającego.",
                 "llms": "Zwięzły llms.txt: lista odnośników w formacie llms.txt."
-              }
+              },
+              "label": "Rodzaj przewodnika"
             }
           },
+          "label": "Kind of guide",
           "name": "format",
           "required": false,
           "type": "string"
@@ -2048,9 +2060,11 @@
           "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`.",
           "i18n": {
             "pl": {
-              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`."
+              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -2060,9 +2074,11 @@
           "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN meteorolog -->` and `<!-- END meteorolog -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing.",
           "i18n": {
             "pl": {
-              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN meteorolog -->` a `<!-- END meteorolog -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia."
+              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN meteorolog -->` a `<!-- END meteorolog -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia.",
+              "label": "Wstaw do AGENTS.md"
             }
           },
+          "label": "Put into AGENTS.md",
           "name": "inject",
           "path_role": "output",
           "required": false,
@@ -2073,9 +2089,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -2085,9 +2103,11 @@
           "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -2144,13 +2164,13 @@
       "function": "szkarpawa.catalog.meta.commands_list",
       "i18n": {
         "pl": {
-          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "description": "Wymienia polecenia narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy polecenie tylko czyta, i jego wersję obliczeń. Użyj go najpierw, by znaleźć polecenie; opcje jednego polecenia daje `commands schema`, cały przewodnik `commands guide`.",
           "rules": [
-            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Wywołaj je najpierw, by wybrać polecenie.",
             "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
             "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
           ],
-          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+          "summary": "Wymień polecenia katalogu: nazwa, operation_id i opis."
         }
       },
       "name": "commands list",
@@ -2164,9 +2184,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Liczba poleceń na jednej stronie.",
+              "label": "Liczba pozycji na stronie"
             }
           },
+          "label": "Page size",
           "max": 500,
           "min": 1,
           "name": "limit",
@@ -2177,9 +2199,11 @@
           "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
           "i18n": {
             "pl": {
-              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony.",
+              "label": "Następna strona"
             }
           },
+          "label": "Next page",
           "name": "cursor",
           "required": false,
           "type": "string"
@@ -2203,7 +2227,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Returns the `meteorolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -2236,12 +2260,12 @@
       "function": "szkarpawa.catalog.meta.commands_schema",
       "i18n": {
         "pl": {
-          "description": "Zwraca dokument `meteorolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "description": "Zwraca dokument `meteorolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednego polecenia i podaje sprawdzane przez nie zakresy typowe (`typical_ranges`); bez `command` katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru polecenia służy `commands list`.",
           "rules": [
-            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Podaj `command`, by dostać jedno polecenie zamiast strony katalogu.",
             "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
           ],
-          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+          "summary": "Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu."
         }
       },
       "name": "commands schema",
@@ -2255,9 +2279,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`meteorolog_commands_list`); pominięta: strona całego katalogu."
+              "description": "Nazwa polecenia (`commands list`) albo jego operation_id (`meteorolog_commands_list`); pominięta: strona całego katalogu.",
+              "label": "Polecenie"
             }
           },
+          "label": "Command",
           "name": "command",
           "required": false,
           "type": "string"
@@ -2267,9 +2293,11 @@
           "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
+              "description": "Najwięcej poleceń na jednej stronie; strona kończy się też przed 20 tys. znaków.",
+              "label": "Liczba pozycji na stronie"
             }
           },
+          "label": "Page size",
           "max": 50,
           "min": 1,
           "name": "limit",
@@ -2280,9 +2308,11 @@
           "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
           "i18n": {
             "pl": {
-              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony.",
+              "label": "Następna strona"
             }
           },
+          "label": "Next page",
           "name": "cursor",
           "required": false,
           "type": "string"
@@ -2367,7 +2397,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 8,
       "description": "Per table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
       "effects": {
         "destructive": false,
@@ -2388,7 +2418,7 @@
           "call": "meteorolog wind direction --input-file tests/fixtures/wind_hourly.csv",
           "result": {
             "by": "period",
-            "calm_ms": 0.5,
+            "calm_m_per_s": 0.5,
             "sectors": 16,
             "tables": [
               {
@@ -2458,7 +2488,7 @@
       "operation_id": "meteorolog_wind_direction",
       "options": [
         {
-          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
           "examples": [
             [
               "2024-07-01T00:00Z",
@@ -2471,7 +2501,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z` albo przesunięciem), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
             }
           },
           "items": "string",
@@ -2532,13 +2562,27 @@
           "unit": "deg"
         },
         {
-          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`).",
+          "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+          "i18n": {
+            "pl": {
+              "description": "Wiatr zmienny każdej obserwacji w treści: 1, gdy wiatr nie miał jednego kierunku, inaczej 0. Kierunek przy 1 nie jest czytany."
+            }
+          },
+          "items": "number",
+          "max": 1,
+          "min": 0,
+          "name": "direction_variable",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`).",
           "examples": [
             "tests/fixtures/wind_hourly.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`), a kolumna w jednostce, której nie da się przeliczyć (`wind_speed [km/h]`), też (`unit_mismatch`)."
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]` i `wind_variable [0/1]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana (`unit_mismatch`)."
             }
           },
           "name": "input_file",
@@ -2577,6 +2621,17 @@
             }
           },
           "name": "direction_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna wiatru zmiennego [0/1]; domyślnie `wind_variable`, gdy plik ją ma."
+            }
+          },
+          "name": "direction_variable_column",
           "required": false,
           "type": "string"
         },
@@ -2692,8 +2747,8 @@
     },
     {
       "check": "wind rose",
-      "computation_version": 4,
-      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms apart (`statystyk.rose`). `output`: the roses as one SVG with the data's attribution.",
+      "computation_version": 8,
+      "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms and variable winds apart. `output`: the roses as one SVG with the data's attribution.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -2715,7 +2770,7 @@
           "call": "meteorolog wind rose --input-file tests/fixtures/wind_hourly.csv",
           "result": {
             "by": "period",
-            "class_bounds_ms": [
+            "class_bounds_m_per_s": [
               0.5,
               1.6,
               3.4
@@ -2793,11 +2848,11 @@
       "function": "meteorolog.operations.wind_rose",
       "i18n": {
         "pl": {
-          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_m_per_s` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_m_per_s`; cisze osobno (`statystyk.rose`). `output`: róże w jednym SVG z przypisaniem danych.",
+          "description": "Obserwacje każdej tabeli (`by`) w `sectors` sektorach kierunku (sektor 0 na północy) i klasach prędkości `class_bounds_m_per_s` (domyślnie skala Beauforta, WMO-No. 8) od ciszy `calm_m_per_s`; cisze i wiatr zmienny osobno. `output`: róże w jednym SVG z przypisaniem danych.",
           "rules": [
             "Kierunek to ten, z którego wieje wiatr; 360 to północ.",
             "Granice nie większe niż `calm_m_per_s` odpadają; ona jest pierwszą.",
-            "Udziały są częścią obserwacji policzonych, z ciszami."
+            "Udziały są częścią wszystkich policzonych, też cisz i wiatru zmiennego."
           ],
           "summary": "Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach prędkości; rysunek SVG"
         }
@@ -2816,7 +2871,7 @@
       "operation_id": "meteorolog_wind_rose",
       "options": [
         {
-          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
           "examples": [
             [
               "2024-07-01T00:00Z",
@@ -2829,7 +2884,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z` albo przesunięciem), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
             }
           },
           "items": "string",
@@ -2890,14 +2945,28 @@
           "unit": "deg"
         },
         {
-          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`).",
+          "description": "Variable wind of each inline observation: 1 where the wind had no one direction, else 0. The direction beside a 1 is not read.",
+          "i18n": {
+            "pl": {
+              "description": "Wiatr zmienny każdej obserwacji w treści: 1, gdy wiatr nie miał jednego kierunku, inaczej 0. Kierunek przy 1 nie jest czytany."
+            }
+          },
+          "items": "number",
+          "max": 1,
+          "min": 0,
+          "name": "direction_variable",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`).",
           "examples": [
             "tests/fixtures/wind_hourly.csv",
             "tests/fixtures/wind_10min.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`), a kolumna w jednostce, której nie da się przeliczyć (`wind_speed [km/h]`), też (`unit_mismatch`)."
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]` i `wind_variable [0/1]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana (`unit_mismatch`)."
             }
           },
           "name": "input_file",
@@ -2936,6 +3005,17 @@
             }
           },
           "name": "direction_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the variable wind [0/1]; default `wind_variable` when the file has it.",
+          "i18n": {
+            "pl": {
+              "description": "Kolumna wiatru zmiennego [0/1]; domyślnie `wind_variable`, gdy plik ją ma."
+            }
+          },
+          "name": "direction_variable_column",
           "required": false,
           "type": "string"
         },
@@ -3053,9 +3133,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik SVG z różami (po jednej na tabelę), do zapisania; brakujące katalogi są tworzone, istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane."
+              "description": "Plik SVG z różami (po jednej na tabelę), do zapisania; brakujące katalogi są tworzone, istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -3066,9 +3148,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -3081,9 +3165,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -3113,13 +3199,13 @@
       "rules": [
         "Directions are where the wind blows from; 360 is north.",
         "Bounds at or below `calm_m_per_s` are dropped; it is the first.",
-        "Shares are of the observations counted, calms included."
+        "Shares are of every observation counted, calms and variable winds too."
       ],
       "summary": "Count the wind rose: the shares of observations by direction sector and speed class; an SVG"
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 6,
       "description": "Per table (`by`): count, mean, standard deviation, minimum, maximum with its time, percentiles, the shares of speeds ≥ `thresholds_m_per_s`, the mean power density ½ρ·mean(v³) (European Wind Atlas), the Weibull distribution by maximum likelihood (Seguro and Lambert, 2000) with its mean and power density; with gusts the largest and the mean gust factor (WMO-No. 8).",
       "effects": {
         "destructive": false,
@@ -3152,13 +3238,13 @@
             "tables": [
               {
                 "count": 4356,
-                "max_ms": 15.1,
+                "max_m_per_s": 15.1,
                 "max_time": "2024-04-15T20:00:00Z",
-                "mean_ms": 4.72291,
+                "mean_m_per_s": 4.72291,
                 "missing": 12,
-                "power_density_wm2": 130.7205,
+                "power_density_w_per_m2": 130.7205,
                 "weibull": {
-                  "scale_c_ms": 5.52775,
+                  "scale_c_m_per_s": 5.52775,
                   "shape_k": 1.970804
                 }
               }
@@ -3172,11 +3258,11 @@
             "tables": [
               {
                 "count": 732,
-                "mean_ms": 4.118033,
+                "mean_m_per_s": 4.118033,
                 "month": 1
               }
             ],
-            "thresholds_ms": [
+            "thresholds_m_per_s": [
               3.0,
               5.0,
               10.0
@@ -3187,13 +3273,13 @@
           "call": "meteorolog wind speed --input-file tests/fixtures/wind_10min.csv",
           "result": {
             "by": "period",
-            "gust_factor_min_speed_ms": 4.0,
+            "gust_factor_min_speed_m_per_s": 4.0,
             "tables": [
               {
                 "count": 288,
                 "gust_factor": 1.373903,
                 "gust_factor_pairs": 199,
-                "gust_max_ms": 13.9
+                "gust_max_m_per_s": 13.9
               }
             ]
           }
@@ -3206,8 +3292,8 @@
               {
                 "count": 6,
                 "gust_factor_pairs": 4,
-                "gust_max_ms": 11.4,
-                "mean_ms": 4.533333
+                "gust_max_m_per_s": 11.4,
+                "mean_m_per_s": 4.533333
               }
             ]
           }
@@ -3240,7 +3326,7 @@
       "operation_id": "meteorolog_wind_speed",
       "options": [
         {
-          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z`, an offset or no zone, which is UTC), strictly increasing; as many as each list of values. Give long series in a file.",
+          "description": "Instants of the inline observations, ISO 8601 (`YYYY-MM-DDTHH:MM[:SS]` with `Z` or an offset), strictly increasing; as many as each list of values. Give long series in a file.",
           "examples": [
             [
               "2024-07-01T00:00Z",
@@ -3253,7 +3339,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z`, przesunięciem albo bez strefy, czyli UTC), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
+              "description": "Chwile obserwacji podanych w treści, ISO 8601 (`RRRR-MM-DDTGG:MM[:SS]` z `Z` albo przesunięciem), ściśle rosnące; tyle samo co każda lista wartości. Długie szeregi podawaj w pliku."
             }
           },
           "items": "string",
@@ -3312,14 +3398,14 @@
           "unit": "m/s"
         },
         {
-          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`).",
+          "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]` and `wind_variable [0/1]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`).",
           "examples": [
             "tests/fixtures/wind_hourly.csv",
             "tests/fixtures/wind_10min.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`), a kolumna w jednostce, której nie da się przeliczyć (`wind_speed [km/h]`), też (`unit_mismatch`)."
+              "description": "Plik CSV albo JSON z szeregiem wiatru stacji, godzinowym albo dziesięciominutowym, np. eksport Obserwatora (`obserwator series export`): kolumny `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` i, gdy są, `wind_gust [m/s]` i `wind_variable [0/1]`, znajdowane przez opcje `*_column`. Kod braku danych w prędkości albo porywie (999.9, -999) jest odrzucany (`gap_code`). Prędkości w km/h i węzłach (`wind_speed [km/h]`, `[kn]`) są przeliczane; kolumna w jednostce, której nie da się przeliczyć (`[rad]`), jest odrzucana (`unit_mismatch`)."
             }
           },
           "name": "input_file",
@@ -3507,5 +3593,5 @@
   ],
   "schema": "meteorolog-commands/1",
   "tool": "meteorolog",
-  "version": "0.4.1"
+  "version": "0.5.0.dev0"
 }

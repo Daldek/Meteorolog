@@ -444,6 +444,7 @@ class TestDates:
 class TestTimes:
     """ISO 8601 instant parsing of cells: UTC, to the second."""
 
+    @pytest.mark.filterwarnings("ignore:Times without a zone")
     def test_a_zone_an_offset_or_none_give_utc(self, tmp_path):
         """``Z`` and no zone are UTC; an offset is taken off, a fraction dropped."""
         path = write(
@@ -540,13 +541,13 @@ class TestParseDates:
 class TestParseTimes:
     """Inline ISO 8601 instants (the ``times`` of a sub-daily series)."""
 
-    def test_a_zone_an_offset_or_none_give_utc(self):
-        """``Z`` and no zone are UTC; an offset is taken off, a fraction dropped."""
+    def test_a_zone_or_an_offset_gives_utc(self):
+        """``Z`` is UTC; an offset is taken off, a fraction dropped."""
         times = parse_times(
             [
                 "2026-01-01T00:30:00+01:00",
                 "2026-01-01T00:00:00Z",
-                "2026-01-01T00:10:30.75",
+                "2026-01-01T00:10:30.75Z",
             ]
         )
         assert times.dtype == np.dtype("datetime64[s]")
@@ -687,7 +688,6 @@ class TestSeriesDocuments:
         ("change", "reason"),
         [
             ({"step": "month"}, "invalid_value"),
-            ({"years": [2001]}, "unknown_field"),
             ({"dates": None}, "wrong_type"),
             ({"values": [1.0, "2", 3.0]}, "wrong_type"),
             ({"values": [1.0, True, 3.0]}, "wrong_type"),

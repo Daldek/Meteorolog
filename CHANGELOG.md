@@ -4,6 +4,91 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Fixed
+
+- **`climate spi` with `--years`: the sums of k months take the months of the file before the
+  first analysed year.** They stopped at its January, so the SPI-12 of 2024 in a file of
+  1991 to 2024 was null from January to November, and its SPI-24 all year. The fits of the
+  reference period keep their sums within its years and do not change; neither does any
+  SPI that had a number. `computation_version` rises.
+- The refusal of a negative precipitation or snow depth names the column of the file, not the default one, and that of a period without a
+  value is written as `from 2025` instead of `2025 to None`. `scales_months` and `min_duration_days` that are not numbers are refused as
+  invalid.
+- **`climate temperature`: a day without Tmax whose Tmin is not below 0 °C is no freeze-thaw
+  day, not an unknown one** (and one without Tmin whose Tmax is not above 0 °C). Such days
+  shortened the month that the count is scaled to, so a month could have more freeze-thaw
+  than frost days: 11.9 for 10 with five days of a March without Tmax; five in a row left
+  the month and the year without a number. Months without gaps keep theirs. Releases up to
+  0.4.0 are affected.
+- **`wind rose` and `wind direction`: a table of variable winds alone is counted** with its
+  `variable_count`; it was left out (`tables_left_out`), and a whole record of them was
+  refused as missing (`calculation_error`).
+- The texts say that the DTR of a year weighs its months alike, where the ETCCDI weighs the
+  days; that McKee et al. (1993) start at 3 months; and that the limits of `step_changes`
+  are Meteorolog's own.
+- `formula_version` 2 of `threshold_days`; `computation_version` rises for the three commands.
+- The Polish errors read more plainly: a time is „data z godziną” with the forms that are read, and a value outside the physical range
+  names a gap code as a possible cause.
+- The Polish texts call a climate normal „norma”, as the handbook's glossary does; it was „normalna”.
+- The cards of the formulas no longer name design decisions by number, nor the date of an audit; they say what the rule is.
+
+### Added
+
+- `wind rose` and `wind direction` count a variable wind apart instead of as missing
+  ([ADR-005](docs/decisions/005-variable-wind.md)): `direction_variable`, 1 where the
+  wind had no one direction, inline or from the file's column (`wind_variable` by
+  default, `direction_variable_column`), as Obserwator's hourly series of IMGW-PIB's
+  synoptic stations has it. The results gain `variable_count` and, in the rose,
+  `variable_share`; the total and every share take these observations in, and the drawing
+  names their share. Without the column no number changes. The `computation_version` of
+  both commands is 7.
+
+### The data model: the new names are written (Nogat DAT-4.1, AGI-4.1)
+
+Fields of the results of `climate temperature` and of the three `wind` commands end in
+their units. The numbers are the same; the `computation_version` of these four commands
+rises by one, so a consumer that keeps results by it computes them once more.
+
+| Before | Now |
+|---|---|
+| `…_c`: `tmax_c`, `normal_c`, `frost_tmin_c` … | `…_degc` |
+| `…_ms`: `mean_ms`, `calm_ms`, `scale_c_ms` … | `…_m_per_s` |
+| `air_density_kgm3` | `air_density_kg_per_m3` |
+| `power_density_wm2` | `power_density_w_per_m2` |
+- A time in `times` without a zone is refused (`time_without_zone`, Nogat DAT-3.2);
+  write `Z` or an offset. In a file it is still read as UTC, with a notice.
+- The options replaced by the convention of the command line are gone, with
+  `first_year`, `last_year`, `reference_first_year` and `reference_last_year`: use the
+  names of the table below.
+- The functions of `meteorolog.temperature`, `.wind` and `.weibull` take the same names
+  (`tmax_degc`, `speeds_m_per_s`).
+- The envelope has `provenance.inputs`: the SHA-256 of the input file and what is known of
+  it (DAT-7.1).
+
+### The data model: both names are read (Nogat DAT)
+
+- A series `hydrolog-series/1` may name its `provider`, `station_code` (or `station`),
+  `dataset` and `interval`. A field the reader does not know no longer refuses the file:
+  it is passed over, with the notice `unknown_field` when the series is a file of its own.
+- The schemas of the `climate` and `wind` results name the fields that will end in
+  `_degc`, `_m_per_s` and `_kg_per_m3` beside those with `_c`, `_ms` and `_kgm3`, which
+  are `deprecated` in them and still written (Nogat AGI-4.1).
+- Times without a zone are read as UTC, as before, and the result now says so
+  (`assumed_utc`, DAT-3.2).
+- The hydrological year is Statystyk's (`statystyk.hydrological_year`, DAT-3.4); the
+  years are the same.
+
+### Speeds in km/h and knots
+
+- A `wind_speed` or `wind_gust` whose header declares `km/h` or `kn` (`knots`, `kt`, `kts`)
+  is converted to m/s; Nogat's units table has them now. `computation_version` rises
+  once more for the three `wind` commands: such a file was refused before.
+- The unit at the end of a column's name counts too ([ADR-004](docs/decisions/004-the-unit-in-the-header-of-a-column.md)):
+  `wind_speed_kmh`, `Tmean_K` and `P_cm` were taken in m/s, °C and mm without a word.
+  Compute such files again.
+
 ## [0.4.1] - 2026-12-26
 
 A patch for daily series with gaps and with totals of several days. **After the upgrade,

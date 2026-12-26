@@ -15,8 +15,8 @@
     "sector_width_deg",
     "sector_centres_deg",
     "sector_edges_deg",
-    "calm_ms",
-    "class_bounds_ms",
+    "calm_m_per_s",
+    "class_bounds_m_per_s",
     "tables",
     "tables_left_out"
   ],
@@ -51,10 +51,10 @@
     "sector_edges_deg": {
       "type": "array"
     },
-    "calm_ms": {
+    "calm_m_per_s": {
       "type": "number"
     },
-    "class_bounds_ms": {
+    "class_bounds_m_per_s": {
       "type": "array"
     },
     "tables": {

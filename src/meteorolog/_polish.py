@@ -11,6 +11,11 @@ from typing import Final
 
 __all__ = ["ERROR_TEXTS_PL"]
 
+_TIME: Final = (
+    "Zapisz czas jak 2026-01-31T13:00:00Z (UTC) albo z przesunięciem strefy, np. +01:00"
+)
+_SHAPE: Final = "Budowę opisuje --help"
+
 ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     "no_values": (
         ("Szereg nie ma ani jednej wartości", "Sprawdź kolumny: nie ma w nich liczb"),
@@ -24,14 +29,14 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "times_not_increasing": (
         (
-            "Plik {path}, wiersz {row}: chwila {value} nie jest późniejsza od "
-            "poprzedniej",
-            "Chwile szeregu mają rosnąć i nie mogą się powtarzać",
+            "Plik {path}, wiersz {row}: czas {value} nie jest późniejszy od "
+            "poprzedniego",
+            "Czasy szeregu mają rosnąć i nie mogą się powtarzać",
         ),
         (
-            "Opcja {flag}, element {index} (licząc od 0): chwila {value} nie jest "
-            "późniejsza od poprzedniej",
-            "Chwile szeregu mają rosnąć i nie mogą się powtarzać",
+            "Opcja {flag}, element {index} (licząc od 0): czas {value} nie jest "
+            "późniejszy od poprzedniego",
+            "Czasy szeregu mają rosnąć i nie mogą się powtarzać",
         ),
     ),
     "negative_value": (
@@ -41,13 +46,13 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         (
             "Element {index} (licząc od 0): {value} leży poza zakresem fizycznym "
             "zmiennej {variable}",
-            "Sprawdź jednostkę i kody braku danych",
+            "Sprawdź jednostkę i to, czy nie jest to kod braku danych, np. -999",
         ),
     ),
     "unit_mismatch": (
         (
             "Kolumna {column} pliku {path} jest w jednostce {unit}, której nie da się "
-            "przeliczyć na {expected}, jednostkę komendy",
+            "przeliczyć na {expected}",
             "Podaj wartości w {expected} i popraw jednostkę w nazwie kolumny",
         ),
     ),
@@ -60,23 +65,27 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "bad_time": (
         (
-            "Plik {path}, wiersz {row}: {value} to nie jest chwila",
-            "Chwile mają postać 2026-01-31T13:00:00Z",
+            "Plik {path}, wiersz {row}: {value} to nie jest data z godziną",
+            _TIME,
         ),
         (
-            "Opcja {flag}, pozycja {row}: {value} to nie jest chwila",
-            "Chwile mają postać 2026-01-31T13:00:00Z",
+            "Opcja {flag}, pozycja {row}: {value} to nie jest data z godziną",
+            _TIME,
         ),
     ),
-    "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
+    "handoff_payload": (
+        (
+            "Plik przekazania {path} nie zawiera szeregu, lecz {value}",
+            "Podaj plik przekazania z szeregiem stacji",
+        ),
+    ),
     "wrong_type": (("Plik {path}: pole {field} szeregu ma zły typ", ""),),
     "invalid_value": (
         ("Plik {path}: niedozwolona wartość pola {field} szeregu: {value}", ""),
     ),
-    "unknown_field": (("Plik {path}: nieznane pola szeregu: {fields}", ""),),
     "missing_field": (("Plik {path}: brakuje pól szeregu: {fields}", ""),),
     "ragged_columns": (("Plik {path}: kolumny mają różne długości", ""),),
-    "shape": (("Plik {path} nie ma układu, który Meteorolog czyta", ""),),
+    "shape": (("Plik {path} ma inną budowę niż ta, którą czyta polecenie", _SHAPE),),
     "too_few_wet_days": (
         (
             "Okres odniesienia ma {count} dni z opadem, a percentyle wymagają "

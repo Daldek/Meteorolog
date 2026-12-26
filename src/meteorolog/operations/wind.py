@@ -3,13 +3,15 @@
 A sub-daily wind series (hourly or ten-minute) comes from
 Obserwator's export of a station (``obserwator series export``: ``time`` in UTC,
 ``wind_speed [m/s]``, ``wind_direction [deg]`` and, in some files, ``wind_gust
-[m/s]``), each variable from its column (``speed_column`` and the like, by default the
-export's name; the unit suffix may be left out), or from inline lists with ``times``
-(ISO 8601 instants; ``Z``, an offset, or no zone, which is UTC). The instants must
+[m/s]`` and ``wind_variable [0/1]``, 1 where the direction varied), each variable from
+its column (``speed_column`` and the like, by default the export's name; the unit
+suffix may be left out), or from inline lists with ``times`` (ISO 8601 instants; ``Z``,
+an offset, or no zone, which is UTC). The instants must
 increase strictly; a speed or gust is at least 0 and a direction lies from 0 to 360,
-or the call is refused naming the item or the row of the file, and so is a column in a
-unit that does not convert to these (``wind_speed [km/h]``). A provider's code of a
-gap in a speed or a gust (999.9) is refused too (``gap_code``,
+or the call is refused naming the item or the row of the file. A speed in km/h or
+knots is converted (``wind_speed [km/h]``), and a column in a unit that does not convert
+refused (``wind_direction [rad]``). A provider's code of a gap in a speed or a gust
+(999.9) is refused too (``gap_code``,
 :func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
 ``years`` choose calendar years in UTC (by default the whole
@@ -82,16 +84,40 @@ _MONTHS = (
 
 
 class _Variable(NamedTuple):
-    """A wind variable: its options, the export's name and its unit."""
+    """A wind variable: its options, the export's name and its unit.
+
+    ``unit`` is None of a mark that has none, ``high`` its highest value, None where
+    only a code of a gap has one, and ``wrong`` what a message says of a value outside 0
+    to it.
+    """
 
     inline: str
     column: str
     default: str
-    unit: str
+    unit: str | None
+    high: float | None = None
+    wrong: str = "is negative"
+    hint: str | None = None
 
 
 _SPEED = _Variable("speed_m_per_s", "speed_column", "wind_speed", "m/s")
-_DIRECTION = _Variable("direction_deg", "direction_column", "wind_direction", "deg")
+_DIRECTION = _Variable(
+    "direction_deg",
+    "direction_column",
+    "wind_direction",
+    "deg",
+    360.0,
+    "is not a direction from 0 to 360",
+    "Remove the codes of a missing or variable direction first.",
+)
+_VARIED = _Variable(
+    "direction_variable",
+    "direction_variable_column",
+    "wind_variable",
+    None,
+    1.0,
+    "is neither 0 nor 1",
+)
 _GUST = _Variable("gust_m_per_s", "gust_column", "wind_gust", "m/s")
 _WIND_LIMITS: Final = (0.0, 113.2)
 """Up to the highest wind measured at the ground, a gust of 113.2 m/s on Barrow Island
@@ -128,42 +154,46 @@ def _file_times(table: Table, time_column: str | None) -> NDArray[np.datetime64]
     return stamps
 
 
+def _impossible(variable: _Variable, values: NDArray[np.float64]) -> NDArray[np.intp]:
+    """Return the items below 0 or above ``high``; of 0 or 1, also those between."""
+    bad = values < 0.0
+    if variable.high is not None:
+        bad |= values > variable.high
+    if variable is _VARIED:
+        bad |= (values > 0.0) & (values < 1.0)
+    return np.flatnonzero(bad)
+
+
 def _check_file_values(
     table: Table, variable: _Variable, column: str, values: NDArray[np.float64]
 ) -> None:
-    """Refuse a negative speed or gust, or a direction outside 0 to 360, of a file."""
-    high = 360.0 if variable is _DIRECTION else None
-    bad = values < 0.0 if high is None else (values < 0.0) | (values > high)
-    found = np.flatnonzero(bad)
+    """Refuse a value of a file that its variable cannot have (:func:`_impossible`)."""
+    found = _impossible(variable, values)
     if not found.size:
         return
     at = int(found[0])
     resolved = table.resolve_column(column)
-    span = "is negative" if high is None else "is not a direction from 0 to 360"
     raise InputDataError(
-        f"{table.source}: row {at + 1}, column {resolved!r}: {values[at]:g} {span}",
+        f"{table.source}: row {at + 1}, column {resolved!r}: {values[at]:g} "
+        f"{variable.wrong}",
         details={
             "path": str(table.source),
-            "reason": "negative_value" if high is None else "out_of_range",
+            "reason": "negative_value" if variable.high is None else "out_of_range",
             "column": resolved,
             "row": at + 1,
             "value": f"{values[at]:g}",
         },
-        hint="Remove the codes of a missing or variable direction first."
-        if high is not None
-        else None,
+        hint=variable.hint,
     )
 
 
 def _check_inline_values(variable: _Variable, values: NDArray[np.float64]) -> None:
-    """Refuse a negative speed or gust, or a direction outside 0 to 360, inline."""
-    high = 360.0 if variable is _DIRECTION else None
-    bad = values < 0.0 if high is None else (values < 0.0) | (values > high)
-    found = np.flatnonzero(bad)
+    """Refuse an inline value that its variable cannot have (:func:`_impossible`)."""
+    found = _impossible(variable, values)
     if not found.size:
         return
     at = int(found[0])
-    if high is None:
+    if variable.high is None:
         raise InvalidParameterError(
             f"Option {variable.inline!r}: item {at} is negative ({values[at]:g})",
             details={
@@ -174,16 +204,15 @@ def _check_inline_values(variable: _Variable, values: NDArray[np.float64]) -> No
             },
         )
     raise InvalidParameterError(
-        f"Option {variable.inline!r}: item {at} ({values[at]:g}) is not a direction "
-        "from 0 to 360",
+        f"Option {variable.inline!r}: item {at} ({values[at]:g}) {variable.wrong}",
         details={
             "option": variable.inline,
             "reason": "out_of_range",
             "minimum": 0,
-            "maximum": 360,
+            "maximum": int(variable.high),
             "index": at,
         },
-        hint="Remove the codes of a missing or variable direction first.",
+        hint=variable.hint,
     )
 
 
@@ -197,8 +226,8 @@ def _load(
     """Read the wind an operation needs, from inline lists or a file.
 
     ``wanted`` lists each variable with its inline values, its column option and
-    whether it is needed; a gust that is not needed is read from the export's column
-    when the file has one.
+    whether it is needed; one that is not is read from the export's column when the
+    file has it.
 
     Raises
     ------
@@ -234,14 +263,17 @@ def _load(
             name = column if column is not None else variable.default
             if column is None and not need and not has_column(table, name):
                 continue
-            array = table.read(
-                name,
-                option=variable.column,
-                variable=variable.default,
-                unit=variable.unit,
-                limits=None if variable is _DIRECTION else _WIND_LIMITS,
-                dates=stamps,
-            )
+            if variable.unit is None:
+                array = table.numbers(name, option=variable.column)
+            else:
+                array = table.read(
+                    name,
+                    option=variable.column,
+                    variable=variable.default,
+                    unit=variable.unit,
+                    limits=None if variable is _DIRECTION else _WIND_LIMITS,
+                    dates=stamps,
+                )
             _check_file_values(table, variable, name, array)
             values[variable.inline] = array
         return _Wind(stamps, values)
@@ -293,7 +325,7 @@ def _load(
                     "values": int(array.size),
                 },
             )
-        if variable is not _DIRECTION:
+        if variable in (_SPEED, _GUST):
             refuse_gap_codes(
                 array,
                 variable=variable.default,
@@ -360,14 +392,17 @@ _GUST_PERIOD_MINUTES: Final = 10.0
 """A series with a step up to it holds gusts and mean speeds of its own steps."""
 
 
-def _in_tens(wind: _Wind, by: str, sectors: int, calm_ms: float) -> list[Notice]:
+def _in_tens(wind: _Wind, by: str, sectors: int, calm_m_per_s: float) -> list[Notice]:
     """Return the notice of directions given in tens of degrees, if a table has them."""
+    directions = wind.values[_DIRECTION.inline]
+    if (varied := wind.values.get(_VARIED.inline)) is not None:
+        directions = np.where(varied == 1.0, np.nan, directions)
     found = stats.tens_of_degrees(
         wind.times,
         wind.values[_SPEED.inline],
-        wind.values[_DIRECTION.inline],
+        directions,
         sectors=sectors,
-        calm_ms=calm_ms,
+        calm_m_per_s=calm_m_per_s,
         by=by,
     )
     if found is None:
@@ -453,13 +488,14 @@ def _drawing(result: stats.WindRose) -> str:
             sector_width=result.sector_width_deg,
             shares=table.shares,
             calm_share=table.calm_share,
+            variable_share=table.variable_share,
             total=table.total,
         )
         for table in result.tables
     ]
     return rose_svg(
         panels,
-        class_bounds_ms=result.class_bounds_ms,
+        class_bounds_m_per_s=result.class_bounds_m_per_s,
         title="Wind rose",
         subtitle=f"{first} to {last} UTC, {result.sectors} sectors",
         footer=(*lines.lines, *lines.terms_notice),
@@ -490,6 +526,8 @@ def wind_rose(
     time_column: str | None = None,
     speed_column: str | None = None,
     direction_column: str | None = None,
+    direction_variable: Sequence[float] | None = None,
+    direction_variable_column: str | None = None,
     years: str | None = None,
     by: Literal["period", "year", "season", "month"] = "period",
     sectors: int = stats.DEFAULT_SECTORS,
@@ -522,6 +560,10 @@ def wind_rose(
         CSV or JSON file with the series, instead of the inline lists.
     time_column, speed_column, direction_column : str, optional
         Its columns; by default ``time``, ``wind_speed`` and ``wind_direction``.
+    direction_variable : list of float, optional
+        1 for each inline observation whose direction varied, else 0.
+    direction_variable_column : str, optional
+        Its column; by default ``wind_variable`` when the file has it.
     years : str, optional
         The calendar years (UTC) of the period, ``"1991-2020"``, ``"1991-"``,
         ``"-2020"`` or ``"2024"``, by default those of the record.
@@ -600,6 +642,12 @@ def wind_rose(
         wanted=[
             (_SPEED, speed_m_per_s, speed_column, True),
             (_DIRECTION, direction_deg, direction_column, True),
+            (
+                _VARIED,
+                direction_variable,
+                direction_variable_column,
+                direction_variable_column is not None,
+            ),
         ],
     )
     wind = _select(wind, *year_bounds(years))
@@ -608,9 +656,10 @@ def wind_rose(
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
-        class_bounds_ms=bounds,
-        calm_ms=calm_m_per_s,
+        class_bounds_m_per_s=bounds,
+        calm_m_per_s=calm_m_per_s,
         by=by,
+        direction_variable=wind.values.get(_VARIED.inline),
     )
     notices = [
         *_left_out(by, result.tables_left_out),
@@ -706,9 +755,9 @@ def wind_speed(
         wind.values[_SPEED.inline],
         wind.values.get(_GUST.inline),
         percentiles=percentiles,
-        thresholds_ms=thresholds_m_per_s,
-        air_density_kgm3=air_density_kg_per_m3,
-        gust_factor_min_speed_ms=gust_factor_min_speed_m_per_s,
+        thresholds_m_per_s=thresholds_m_per_s,
+        air_density_kg_per_m3=air_density_kg_per_m3,
+        gust_factor_min_speed_m_per_s=gust_factor_min_speed_m_per_s,
         by=by,
     )
     notices = _left_out(by, result.tables_left_out)
@@ -729,6 +778,8 @@ def wind_direction(
     time_column: str | None = None,
     speed_column: str | None = None,
     direction_column: str | None = None,
+    direction_variable: Sequence[float] | None = None,
+    direction_variable_column: str | None = None,
     years: str | None = None,
     by: Literal["period", "year", "season", "month"] = "period",
     sectors: int = stats.DEFAULT_SECTORS,
@@ -754,6 +805,10 @@ def wind_direction(
         CSV or JSON file with the series, instead of the inline lists.
     time_column, speed_column, direction_column : str, optional
         Its columns; by default ``time``, ``wind_speed`` and ``wind_direction``.
+    direction_variable : list of float, optional
+        1 for each inline observation whose direction varied, else 0.
+    direction_variable_column : str, optional
+        Its column; by default ``wind_variable`` when the file has it.
     years : str, optional
         The calendar years (UTC) of the period, ``"1991-2020"``, ``"1991-"``,
         ``"-2020"`` or ``"2024"``, by default those of the record.
@@ -789,6 +844,12 @@ def wind_direction(
         wanted=[
             (_SPEED, speed_m_per_s, speed_column, True),
             (_DIRECTION, direction_deg, direction_column, True),
+            (
+                _VARIED,
+                direction_variable,
+                direction_variable_column,
+                direction_variable_column is not None,
+            ),
         ],
     )
     wind = _select(wind, *year_bounds(years))
@@ -797,8 +858,9 @@ def wind_direction(
         wind.values[_SPEED.inline],
         wind.values[_DIRECTION.inline],
         sectors=sectors,
-        calm_ms=calm_m_per_s,
+        calm_m_per_s=calm_m_per_s,
         by=by,
+        direction_variable=wind.values.get(_VARIED.inline),
     )
     return OperationOutput(
         result,

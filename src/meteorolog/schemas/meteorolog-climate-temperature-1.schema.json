@@ -48,28 +48,28 @@
     "period": {
       "type": "object"
     },
-    "frost_tmin_c": {
+    "frost_tmin_degc": {
       "type": "number"
     },
-    "ice_tmax_c": {
+    "ice_tmax_degc": {
       "type": "number"
     },
-    "summer_tmax_c": {
+    "summer_tmax_degc": {
       "type": "number"
     },
-    "hot_tmax_c": {
+    "hot_tmax_degc": {
       "type": "number"
     },
-    "tropical_tmin_c": {
+    "tropical_tmin_degc": {
       "type": "number"
     },
-    "growing_base_c": {
+    "growing_base_degc": {
       "type": "number"
     },
-    "heating_base_c": {
+    "heating_base_degc": {
       "type": "number"
     },
-    "heating_limit_c": {
+    "heating_limit_degc": {
       "type": "number"
     }
   }

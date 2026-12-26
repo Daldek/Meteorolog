@@ -55,7 +55,7 @@ Plain text: `A = ln(mean x) - mean(ln x) over the positive sums x; alpha = (1 + 
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `three_positive_sums` | precondition | at least three of the sums are positive | Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a station, the group meteo, point 5: a calendar month is fitted when 3 of its sums are positive |
+| `three_positive_sums` | precondition | at least three of the sums are positive | Hydrolog (2026): meteorological statistics of a station, the group meteo, point 5: a calendar month is fitted when 3 of its sums are positive |
 | `positive_sums_differ` | precondition | the positive sums are not all equal (A > 0) | McSweeney, C. F. (2007). Daily rainfall variability at point and areal scales: evaluating simulations of present and future climate. PhD thesis, University of East Anglia, Norwich, chapter 4, p. 93, eqs. 4-3 and 4-4: Thom's approximation of the maximum likelihood estimate of the shape |
 
 **Constants**
@@ -84,7 +84,7 @@ Plain text: `A = ln(mean x) - mean(ln x) over the positive sums x; alpha = (1 + 
 
 None stated.
 
-**Validation:** Thom's estimate approximates the maximum likelihood shape: its relative error is 1e-4 at A = 0.1 (alpha near 5), 2e-3 at A = 0.3 and 2.7 % at A = 1 (alpha 0.62), against ln(alpha) - digamma(alpha) = A solved exactly (the audit of 2026-11-18); the sources give no test of the fit against observations
+**Validation:** Thom's estimate approximates the maximum likelihood shape: its relative error is 1e-4 at A = 0.1 (alpha near 5), 2e-3 at A = 0.3 and 2.7 % at A = 1 (alpha 0.62), against ln(alpha) - digamma(alpha) = A solved exactly; the sources give no test of the fit against observations
 
 **Notices:** none
 
@@ -224,7 +224,7 @@ Plain text: `P/N rounded to a whole percent, a half up: below 50 extremely dry, 
 | `wet_from` | $111$ | 111.0 | % | Kaczorowska, Z. (1962). Opady w Polsce w przekroju wieloletnim. Prace Geograficzne IG PAN 33, p. 72: the least whole percent of the class wet |
 | `very_wet_from` | $126$ | 126.0 | % | Kaczorowska, Z. (1962). Opady w Polsce w przekroju wieloletnim. Prace Geograficzne IG PAN 33, p. 72: the least whole percent of the class very_wet |
 | `extremely_wet_from` | $151$ | 151.0 | % | Kaczorowska, Z. (1962). Opady w Polsce w przekroju wieloletnim. Prace Geograficzne IG PAN 33, p. 72: the least whole percent of the class extremely_wet |
-| `rounding_half` | $1/2$ | 0.5 | % | Hydrolog ADR-0059 (2026-11-19): the meteorological indices declared by specs, the classes are ranges of whole percents: a percentage counts in the class of its rounding, a half up |
+| `rounding_half` | $1/2$ | 0.5 | % | Hydrolog (2026): the meteorological indices declared by specs, the classes are ranges of whole percents: a percentage counts in the class of its rounding, a half up |
 
 **Outputs**
 
@@ -358,19 +358,19 @@ Plain text: `frost: Tmin < Tf; freeze-thaw: Tmin < Tf and Tmax > Ti; ice: Tmax <
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `tmax_c` | $T_x$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-16.7, 37.0]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily maximum temperature: -16.7 to 37.0 °C |
-| `tmin_c` | $T_n$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-27.1, 22.8]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily minimum temperature: -27.1 to 22.8 °C |
-| `frost_tmin_c` | $T_f$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `ice_tmax_c` | $T_i$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `summer_tmax_c` | $T_s$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [25.0, 25.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `hot_tmax_c` | $T_h$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [30.0, 30.0]: Kossowska-Cezak, U. (2014). Zmiany wieloletnie liczby termicznych dni charakterystycznych w Warszawie (1951-2010). Prace Geograficzne 136, 9-30, p. 14, after the Słownik meteorologiczny (2003): a hot day („upalny”) has tmax > 30 °C, a freeze-thaw day („przymrozkowy”) tmin < 0 °C and tmax > 0 °C |
-| `tropical_tmin_c` | $T_t$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [20.0, 20.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `tmax_degc` | $T_x$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-16.7, 37.0]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily maximum temperature: -16.7 to 37.0 °C |
+| `tmin_degc` | $T_n$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-27.1, 22.8]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily minimum temperature: -27.1 to 22.8 °C |
+| `frost_tmin_degc` | $T_f$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `ice_tmax_degc` | $T_i$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 0.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `summer_tmax_degc` | $T_s$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [25.0, 25.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `hot_tmax_degc` | $T_h$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [30.0, 30.0]: Kossowska-Cezak, U. (2014). Zmiany wieloletnie liczby termicznych dni charakterystycznych w Warszawie (1951-2010). Prace Geograficzne 136, 9-30, p. 14, after the Słownik meteorologiczny (2003): a hot day („upalny”) has tmax > 30 °C, a freeze-thaw day („przymrozkowy”) tmin < 0 °C and tmax > 0 °C |
+| `tropical_tmin_degc` | $T_t$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [20.0, 20.0]: ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
 
 **Constraints**
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `the_same_days` | precondition | tmax_c and tmin_c hold the same days, one value of each a day | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `the_same_days` | precondition | tmax_degc and tmin_degc hold the same days, one value of each a day | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
 
 **Outputs**
 
@@ -400,12 +400,12 @@ None stated.
 **Numerical traps (CMP-6.6)**
 
 - `class_limit`: reference cases etccdi-*-boundary: each threshold and 0.1 °C beyond it
-- `gap_propagation`: type cases tmax_c-nan_element and tmin_c-nan_element: a missing temperature leaves only its own flags missing
+- `gap_propagation`: type cases tmax_degc-nan_element and tmin_degc-nan_element: a missing temperature leaves only its own flags missing
 
 **Properties (CMP-6.5)**
 
 - units: unit_specific
-- monotonic: `tmin_c` decreasing, `frost_tmin_c` increasing
+- monotonic: `tmin_degc` decreasing, `frost_tmin_degc` increasing
 - limit `counting_oracle`: every flag equals the comparison made day by day in a loop, at the ETCCDI's thresholds and beside them, with gaps
 - conservation `a_freeze_thaw_day_is_a_frost_day`: no freeze-thaw day without a frost day
 
@@ -439,16 +439,16 @@ Plain text: `GDD = max(Tm - Tb, 0); HDD = Tr - Tm if Tm <= Tl, else 0 (Eurostat:
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `tmean_c` | $T_m$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-22.2, 29.3]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily mean temperature: -22.2 to 29.3 °C |
-| `growing_base_c` | $T_b$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 10.0]: Wypych, A., Sulikowska, A., Ustrnul, Z. and Czekierda, D. (2017). Variability of growing degree days in Poland in response to ongoing climate changes in Europe. International Journal of Biometeorology 61, 49-59, eq. 1, p. 50: GDD = sum of (T - Tbase) over the days with T > Tbase; the bases 0, 5 and 10 °C |
-| `heating_base_c` | $T_r$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [18.0, 18.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
-| `heating_limit_c` | $T_l$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [15.0, 15.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
+| `tmean_degc` | $T_m$ | °C | real_array | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [-22.2, 29.3]: Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the daily mean temperature: -22.2 to 29.3 °C |
+| `growing_base_degc` | $T_b$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 10.0]: Wypych, A., Sulikowska, A., Ustrnul, Z. and Czekierda, D. (2017). Variability of growing degree days in Poland in response to ongoing climate changes in Europe. International Journal of Biometeorology 61, 49-59, eq. 1, p. 50: GDD = sum of (T - Tbase) over the days with T > Tbase; the bases 0, 5 and 10 °C |
+| `heating_base_degc` | $T_r$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [18.0, 18.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
+| `heating_limit_degc` | $T_l$ | °C | real | [-273.15, inf), test bound high 56.7 (the highest air temperature on record, 56.7 °C at Furnace Creek, 10 July 1913 (WMO Archive of Weather and Climate Extremes)) | unstated | [15.0, 15.0]: Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
 
 **Constraints**
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `heating_limit_not_above_base` | precondition | heating_limit_c <= heating_base_c: a heating day lies below the reference temperature, so its degree days are not negative | Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
+| `heating_limit_not_above_base` | precondition | heating_limit_degc <= heating_base_degc: a heating day lies below the reference temperature, so its degree days are not negative | Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
 
 **Outputs**
 
@@ -473,13 +473,13 @@ None stated.
 
 **Numerical traps (CMP-6.6)**
 
-- `gap_propagation`: type case tmean_c-nan_element: a missing day gives missing degree days and no other
+- `gap_propagation`: type case tmean_degc-nan_element: a missing day gives missing degree days and no other
 - `difference_denominator`: none divides; precondition heating_limit_not_above_base keeps Tr - Tm of a heating day >= 0
 
 **Properties (CMP-6.5)**
 
 - units: unit_specific
-- monotonic: `tmean_c` increasing, `growing_base_c` decreasing
+- monotonic: `tmean_degc` increasing, `growing_base_degc` decreasing
 - symmetry `shifted_temperatures`: the temperature and the three thresholds shifted by 1 °C, where the shift is exact in binary, give the same degree days
 
 **Reference cases (CMP-6.1)**
@@ -526,7 +526,7 @@ Plain text: `a day is dry when P < P0 and wet when P >= P0, a missing day neithe
 
 - a dry day has P < P0 and a wet day P >= P0 (RR < 1 mm and RR >= 1 mm of the ETCCDI): a day at the threshold is wet
 - a missing day (NaN) is neither dry nor wet: it ends a spell and has L = 0; the series function marks such a spell open
-- the length of a spell stands on its last day, so that the series function credits each spell whole to the year of its end (Tier B spell_year)
+- the length of a spell stands on its last day, so that the series function credits each spell whole to the year of its end (spell_year)
 
 **Assumptions**
 
@@ -674,7 +674,7 @@ Plain text: `x(1) <= ... <= x(n) the precipitation of the days with P >= Pw; h =
 - quantile type 8 of Hyndman and Fan (1996), median-unbiased, as climdex.pcic 1.1-11 (quantile type 8) and NumPy's method median_unbiased
 - computed in fractions of the decimals of the values and rounded once, so that a percentile equal to a day's value is that value: NumPy's can be a rounding beside it, and a day equal to the percentile then counted as above it (formula_version 1)
 - the wet days (P >= Pw) of the period given; a missing day (NaN) is left out
-- the series function gives the wet days of the reference period and needs at least 100 of them (too_few_wet_days, Hydrolog's minimum, ADR-0032)
+- the series function gives the wet days of the reference period and needs at least 100 of them (too_few_wet_days, Hydrolog's minimum)
 
 **Assumptions**
 
@@ -749,7 +749,7 @@ Plain text: `R = the sum of P over the days with P > Pt (R95p for the 95th perce
 **Conventions (CMP-2.3)**
 
 - a day counts above the threshold when P > Pt (strictly), a wet day when P >= Pw; a missing day (NaN) is left out
-- R is R95p of ClimPACT and of the ETCCDI's list (a sum in mm), the share R95pTOT of ClimPACT (100 R / PRCPTOT); ECA&D's R95pTOT divides by the precipitation of every day
+- R is R95p of ClimPACT and R95pTOT of the ETCCDI's list (a sum in mm), the share R95pTOT of ClimPACT (100 R / PRCPTOT); ECA&D's R95pTOT divides by the precipitation of every day
 - the series function takes the days of a complete year, the threshold of wet_day_percentile, and rounds R and PRCPTOT to 1e-6 mm; a year without a wet day has no share
 
 **Assumptions**
@@ -1038,7 +1038,7 @@ Plain text: `k = P / (0.1 sum t): P the precipitation [mm] and sum t the sum of 
 **Conventions (CMP-2.3)**
 
 - computed as 10 P / sum t, the factor 1 / 0.1 exact
-- the series function gives a month's sum and mean times its days (April to September, a mean above 0 °C) or the sums over the days of April to September above 10 °C (Miś 2026; Tier B hydrothermal_season)
+- the series function gives a month's sum and mean times its days (April to September, a mean above 0 °C) or the sums over the days of April to September above 10 °C (Miś 2026; hydrothermal_season)
 
 **Assumptions**
 
@@ -1232,7 +1232,7 @@ Plain text: `k solves sum v_i^k ln v_i / sum v_i^k - 1/k - (1/n) sum ln v_i = 0,
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `speeds_ms` | $v_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
+| `speeds_m_per_s` | $v_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
 
 **Constraints**
 
@@ -1245,7 +1245,7 @@ Plain text: `k solves sum v_i^k ln v_i / sum v_i^k - 1/k - (1/n) sum ln v_i = 0,
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
 | `shape_k` | - | real | (0.0, inf) | 4 ulp of the bound |
-| `scale_c_ms` | m/s | real | (0.0, inf) | 4 ulp of the bound |
+| `scale_c_m_per_s` | m/s | real | (0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1270,7 +1270,7 @@ None stated.
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_ms` e = 1.0) give outputs times 2^e (`scale_c_ms` e = 1.0)
+- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_m_per_s` e = 1.0) give outputs times 2^e (`scale_c_m_per_s` e = 1.0)
 - limit `likelihood_oracle`: k and c equal the root of eq. (4) found by bisection at 50 digits and eq. (5), on Seguro and Lambert's sample, two speeds, nearly equal speeds and seeded Weibull samples
 - limit `seguro_lambert_sample`: the 72 hourly speeds of Seguro and Lambert's Table 3 give k = 2.93 and c = 5.75 m/s
 - symmetry `speeds_in_another_order`: the speeds in reverse order give the same distribution
@@ -1308,8 +1308,8 @@ Plain text: `U = c Gamma(1 + 1/k); E = (1/2) rho c^3 Gamma(1 + 3/k)`
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
 | `shape_k` | $k$ | - | real | (0.0, inf), test bound high 1000.0 (a shape of 1000 is a spread of about 0.1 % of the speeds, far narrower than any wind) | unstated | [2.0, 3.0]: Badger, J., Hahmann, A., Larsén, X. G., Badger, M., Kelly, M., Olsen, B. T. and Mortensen, N. G. (2015). The Global Wind Atlas: an EUDP project carried out by DTU Wind Energy. Final report, DTU Wind Energy, section 5.6, eqs. (5.9) U = A Gamma(1 + 1/k) and (5.10) E = (1/2) rho A^3 Gamma(1 + 3/k), rho the mean density of the air |
-| `scale_c_ms` | $c$ | m/s | real | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
-| `air_density_kgm3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eqs. (5.3) E = (1/2) rho <u^3> and (5.4), the mean power density in terms of the Weibull parameters; section 6.1: the standard density 1.225 kg m^-3 of standard sea level pressure and 15 °C |
+| `scale_c_m_per_s` | $c$ | m/s | real | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [2.0, 10.4]: Seguro, J. V. and Lambert, T. W. (2000). Modern estimation of the parameters of the Weibull wind speed distribution for wind energy analysis. Journal of Wind Engineering and Industrial Aerodynamics 85, 75-84, Table 3: 72 hourly speeds of three days, 2.0 to 10.4 m/s; section 5.1: the maximum likelihood method gives k = 2.93 and c = 5.75 m/s |
+| `air_density_kg_per_m3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eqs. (5.3) E = (1/2) rho <u^3> and (5.4), the mean power density in terms of the Weibull parameters; section 6.1: the standard density 1.225 kg m^-3 of standard sea level pressure and 15 °C |
 
 **Constraints**
 
@@ -1321,8 +1321,8 @@ Plain text: `U = c Gamma(1 + 1/k); E = (1/2) rho c^3 Gamma(1 + 3/k)`
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `mean_ms` | m/s | real | (0.0, inf) | 4 ulp of the bound |
-| `power_density_wm2` | W/m² | real | (0.0, inf) | 4 ulp of the bound |
+| `mean_m_per_s` | m/s | real | (0.0, inf) | 4 ulp of the bound |
+| `power_density_w_per_m2` | W/m² | real | (0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1344,9 +1344,9 @@ None stated.
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `scale_c_ms` increasing, `air_density_kgm3` increasing
-- scaling `speeds_in_another_unit`: inputs times 2^e (`scale_c_ms` e = 1.0) give outputs times 2^e (`mean_ms` e = 1.0, `power_density_wm2` e = 3.0)
-- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kgm3` e = 1.0) give outputs times 2^e (`power_density_wm2` e = 1.0)
+- monotonic: `scale_c_m_per_s` increasing, `air_density_kg_per_m3` increasing
+- scaling `speeds_in_another_unit`: inputs times 2^e (`scale_c_m_per_s` e = 1.0) give outputs times 2^e (`mean_m_per_s` e = 1.0, `power_density_w_per_m2` e = 3.0)
+- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kg_per_m3` e = 1.0) give outputs times 2^e (`power_density_w_per_m2` e = 1.0)
 - limit `gamma_oracle`: U and E equal the equations with the gamma function at 50 digits (mpmath)
 - limit `exponential_distribution`: k = 1 is the exponential distribution: U = c and E = 3 rho c^3
 - limit `rayleigh_distribution`: k = 2 is the Rayleigh distribution: U = c sqrt(pi) / 2 and E = 3 sqrt(pi) rho c^3 / 8
@@ -1380,14 +1380,14 @@ Plain text: `E = (1/2) rho (1/n) sum v_i^3`
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `speeds_ms` | $v_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
-| `air_density_kgm3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eq. (5.3) E = (1/2) rho <u^3>, the mean power density of the wind; section 6.1: the standard density 1.225 kg m^-3 |
+| `speeds_m_per_s` | $v_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [0.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
+| `air_density_kg_per_m3` | $\rho$ | kg/m³ | real | (0.0, inf), test bound high 1.5 (air at sea level and -40 °C has 1.5 kg/m³, denser than any surface air) | unstated | [1.225, 1.225]: Troen, I. and Lundtang Petersen, E. (1989). European Wind Atlas. Risø National Laboratory, Roskilde, chapter 5, eq. (5.3) E = (1/2) rho <u^3>, the mean power density of the wind; section 6.1: the standard density 1.225 kg m^-3 |
 
 **Outputs**
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `power_density_wm2` | W/m² | real | [0.0, inf) | 4 ulp of the bound |
+| `power_density_w_per_m2` | W/m² | real | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1404,15 +1404,15 @@ Plain text: `E = (1/2) rho (1/n) sum v_i^3`
 
 **Numerical traps (CMP-6.6)**
 
-- `gap_propagation`: type case speeds_ms-nan: a gap is refused, the caller leaves missing speeds out
+- `gap_propagation`: type case speeds_m_per_s-nan: a gap is refused, the caller leaves missing speeds out
 - `many_small_terms`: limit exact_sums: 10,000 cubes against their exact sum in fractions
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `air_density_kgm3` increasing
-- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_ms` e = 1.0) give outputs times 2^e (`power_density_wm2` e = 3.0)
-- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kgm3` e = 1.0) give outputs times 2^e (`power_density_wm2` e = 1.0)
+- monotonic: `air_density_kg_per_m3` increasing
+- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_m_per_s` e = 1.0) give outputs times 2^e (`power_density_w_per_m2` e = 3.0)
+- scaling `density_in_another_unit`: inputs times 2^e (`air_density_kg_per_m3` e = 1.0) give outputs times 2^e (`power_density_w_per_m2` e = 1.0)
 - limit `steady_wind`: a steady wind of 10 m/s in air of 1.225 kg/m³ carries (1/2) 1.225 1000 = 612.5 W/m²
 - limit `calm`: calm air carries no power
 - limit `exact_sums`: E equals eq. (5.3) with the cubes summed exactly in fractions, on the typical speeds, calms, the record gust and seeded samples of up to 10,000 speeds
@@ -1447,8 +1447,8 @@ Plain text: `G = (1/n) sum g_i / u_i`
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `speeds_ms` | $u_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors |
-| `gusts_ms` | $g_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
+| `speeds_m_per_s` | $u_i$ | m/s | real_array | (0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors |
+| `gusts_m_per_s` | $g_i$ | m/s | real_array | [0.0, inf), test bound high 113.2 (a speed is below the highest wind gust on record, 113.2 m/s at Barrow Island, Australia, 10 April 1996 (WMO Archive of Weather and Climate Extremes)) | unstated | [4.0, 32.7]: WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
 
 **Constraints**
 
@@ -1478,15 +1478,15 @@ Plain text: `G = (1/n) sum g_i / u_i`
 
 **Numerical traps (CMP-6.6)**
 
-- `singular_at_bound`: range cases of speeds_ms at 0: a mean speed of 0 is refused, its ratio has no value
-- `gap_propagation`: type case speeds_ms-nan: a gap is refused, the caller leaves incomplete pairs out
+- `singular_at_bound`: range cases of speeds_m_per_s at 0: a mean speed of 0 is refused, its ratio has no value
+- `gap_propagation`: type case speeds_m_per_s-nan: a gap is refused, the caller leaves incomplete pairs out
 - `many_small_terms`: limit exact_sums: 10,000 ratios against their exact sum in fractions
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_ms` e = 1.0, `gusts_ms` e = 1.0) give outputs times 2^e (`gust_factor` e = 0.0)
-- scaling `gusts_doubled`: inputs times 2^e (`gusts_ms` e = 1.0) give outputs times 2^e (`gust_factor` e = 1.0)
+- scaling `speeds_in_another_unit`: inputs times 2^e (`speeds_m_per_s` e = 1.0, `gusts_m_per_s` e = 1.0) give outputs times 2^e (`gust_factor` e = 0.0)
+- scaling `gusts_doubled`: inputs times 2^e (`gusts_m_per_s` e = 1.0) give outputs times 2^e (`gust_factor` e = 1.0)
 - limit `steady_wind`: gusts equal to the mean speeds give a gust factor of 1
 - limit `exact_sums`: G equals the mean of the ratios summed exactly in fractions, on the typical pairs, a single pair, a gust of 0 and seeded samples of up to 10,000 pairs
 - symmetry `pairs_in_another_order`: the pairs in reverse order give the same gust factor
@@ -1505,22 +1505,22 @@ None.
 
 | Formula | Function | Definition | Constants | Convention | Source |
 |---|---|---|---|---|---|
-| `spi_k_month_sums` | `meteorolog.spi.standardized_precipitation_index` | the k-month sum of a month is the sum of the monthly sums of the k months that end in it, missing unless all k are known; the sums of each calendar month over the reference period are fitted (spi_gamma_fit) when they are known in at least 80 % of its years, those without data counted | normal_share = 4/5 - (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9: values in at least 80 % of the years of the period; section 4.3.3, p. 6: the normal of several months from the monthly normals) | the k-month sums of the reference period stay within its years (climate_indices 3.2.0 lets those of its first k - 1 months reach before it); every analysed month gets the SPI of its own sum under the fit of its calendar month; a month whose sums the fit refuses has no SPI (notice spi_not_fitted) | WMO (2012). Standardized Precipitation Index User Guide. WMO-No. 1090, Geneva, chapter 2 and section 6.1: the gamma distribution of the sums of each calendar month transformed to the standard normal (McKee et al. 1993) |
+| `spi_k_month_sums` | `meteorolog.spi.standardized_precipitation_index` | the k-month sum of a month is the sum of the monthly sums of the k months that end in it, missing unless all k are known; the sums of each calendar month over the reference period are fitted (spi_gamma_fit) when they are known in at least 80 % of its years, those without data counted | normal_share = 4/5 - (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9: values in at least 80 % of the years of the period; section 4.3.3, p. 6: the normal of several months from the monthly normals) | the k-month sums of the reference period stay within its years (climate_indices 3.2.0 lets those of its first k - 1 months reach before it), so a period fits the same in every record; the sum of an analysed month takes the months of the record before the first analysed year, and the month gets the SPI of that sum under the fit of its calendar month; a month whose sums the fit refuses has no SPI (notice spi_not_fitted) | WMO (2012). Standardized Precipitation Index User Guide. WMO-No. 1090, Geneva, chapter 2 and section 6.1: the gamma distribution of the sums of each calendar month transformed to the standard normal (McKee et al. 1993) |
 | `relative_precipitation` | `meteorolog.spi.standardized_precipitation_index` | 100 P / N: a month's sum in % of the normal of its calendar month, a year's in % of the sum of the twelve monthly normals (classed by month_precipitation_class and kaczorowska_class) | – | the normals of the reference period; no percentage without a normal or with a normal of 0 | Gąsiorek, E. and Musiał, E. (2011). Porównanie i klasyfikacja warunków opadowych na podstawie wskaźnika standaryzowanego opadu i wskaźnika względnego opadu. Woda-Środowisko-Obszary Wiejskie 11, 4(36), 107-119 (after Tomaszewska 1994), eq. 1, p. 109: RPI = P / P-bar 100 % |
 | `temperature_monthly_means` | `meteorolog.temperature.temperature_means` | the mean of the daily Tmean, Tmax and Tmin of a month with fewer than 11 missing days and fewer than 5 in a row; of a year, the mean of its twelve monthly means, needing each | – | the twelve months weigh the same (WMO-No. 1203, 4.3.3 a, footnote 1: weighting by days not recommended) | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, sections 4.3.1 (a) and 4.4.1 (a), pp. 5-7; 4.3.3 (a), p. 6 |
 | `temperature_normals_and_anomalies` | `meteorolog.temperature.temperature_means` | the normal of Tmean of a calendar month: the mean of its monthly means in the years of the reference period that have one, when they are at least 80 % of its years; the annual normal, the mean of the twelve monthly normals; an anomaly, a mean less its normal | – | the reference period is by default the analysed years; its years without data count among its years | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9; section 4.3.3 (a), p. 6 |
 | `temperature_extremes` | `meteorolog.temperature.temperature_means` | the highest Tmax and the lowest Tmin of a month, a year and the period, with their dates, from the days that have a value | – | an extreme takes whatever days there are (WMO-No. 1203, 4.4.1 b); the first of equal extremes and its date | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (b), p. 7 |
 | `temperature_day_counts` | `meteorolog.temperature.temperature_days` | the days of each kind of threshold_days in a month with fewer than 11 missing days and fewer than 5 in a row, scaled to the days of the month; of a year, the sum of its twelve months, needing each | – | with gaps a month's count is not a whole number (climdex.pcic counts the days it has) | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.3.1 (d) and 4.4.1 (d), pp. 5-8 |
 | `degree_day_sums` | `meteorolog.temperature.degree_days` | the sum of the degree_days of each day of a month, needing every day; of a year, the sum of its twelve months, needing each | – | no growing or heating season is cut out (Eurostat: computed daily and summed to the year) | Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024, section 3.4: HDD = 18 °C - Tm if Tm <= 15 °C, else 0; examples 12 °C gives 6, 16 °C gives 0 (Commission Directive (EU) 2015/1127, Annex) |
-| `daily_temperature_range` | `meteorolog.temperature.temperature_range` | DTR: Tmax - Tmin of each day with both, its mean in a month with fewer than 11 missing days and fewer than 5 in a row, and of a year the mean of its twelve monthly means | – | a day with Tmax below Tmin is taken as it is (no check; an open question of the audit of 2026-11-18) | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
-| `spell_year` | `meteorolog.spells.precipitation_spells` | a spell (spell_lengths) counts, whole, in the year of its last day: a spell over the start of a year is not cut, and a year wholly inside a spell that ends later has no longest spell | – | the year of the spell's end, as climdex.pcic 1.1-11 (its default spells.can.span.years = TRUE) and ECA&D; the ETCCDI's definition read literally cuts a spell at the start of the year (ADR-0044) | ECA&D (2021). European Climate Assessment & Dataset, Algorithm Theoretical Basis Document (ATBD), version 11. KNMI, De Bilt, section 5.1, p. 20: a spell can continue into the next year and is counted against the year in which the spell ends |
+| `daily_temperature_range` | `meteorolog.temperature.temperature_range` | DTR: Tmax - Tmin of each day with both, its mean in a month with fewer than 11 missing days and fewer than 5 in a row, and of a year the mean of its twelve monthly means | – | the twelve months weigh the same, as in the other means of a year (WMO-No. 1203, 4.3.3 a), where the ETCCDI's mean over a year weighs the days: about 0.01 °C more in Poland; a day with Tmax below Tmin is taken as it is (no check) | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, FD: days with TN < 0 °C; SU: TX > 25 °C; ID: TX < 0 °C; TR: TN > 20 °C; DTR: the monthly mean of TX - TN |
+| `spell_year` | `meteorolog.spells.precipitation_spells` | a spell (spell_lengths) counts, whole, in the year of its last day: a spell over the start of a year is not cut, and a year wholly inside a spell that ends later has no longest spell | – | the year of the spell's end, as climdex.pcic 1.1-11 (its default spells.can.span.years = TRUE) and ECA&D; the ETCCDI's definition read literally cuts a spell at the start of the year | ECA&D (2021). European Climate Assessment & Dataset, Algorithm Theoretical Basis Document (ATBD), version 11. KNMI, De Bilt, section 5.1, p. 20: a spell can continue into the next year and is counted against the year in which the spell ends |
 | `spell_summaries` | `meteorolog.spells.precipitation_spells` | per year with a value on every day: the spells that end in it, the longest of them (CDD, CWD) with its days, and the spells of at least 10, 15 and 20 days; per period: their means over those years and the distribution of the durations of their spells that are not open, per year | – | a year needs every day (climdex.pcic accepts up to 15 missing days); an open spell, beside a missing day or an end of the series, is left out of the distribution of durations only; min_duration_days shortens the list of spells, not the summaries | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, CDD: the largest number of consecutive days with RR < 1 mm; CWD: the largest number of consecutive days with RR >= 1 mm (RR the daily precipitation) |
 | `precipitation_sums` | `meteorolog.precipitation.precipitation_sums` | the sum of the daily precipitation of a month, needing every day or accumulated totals that cover the missing days; of a half-year (XI-IV, V-X), a season (DJF with the December before, MAM, JJA, SON) and a year, the sum of its months, needing each; a sum in % of its normal, 100 P / N | – | every sum of daily precipitation rounded to 1e-6 mm (round_sums); no percentage without a normal or with a normal of 0 | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.3.1 (c) and 4.4.1 (c), pp. 5-8: a sum needs complete data or accumulated observations covering the missing days |
 | `precipitation_normals` | `meteorolog.precipitation.precipitation_sums` | the normal of a calendar month: the mean of its sums in the years of the reference period that have one, when they are at least 80 % of its years; of a half-year, a season or the year: the sum of the normals of its months | normal_share = 4/5 - (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2) | the reference period is by default the analysed years; its years without data count among its years | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9: values in at least 80 % of the years; section 4.3.3, p. 6: the normal of several months from the monthly normals |
 | `precipitation_maxima` | `meteorolog.precipitation.precipitation_maxima` | Rx1day and the largest n-day sums (Rx5day for 5): the n-day sum of a day is the sum of the n days ending on it, credited to the year of its last day and missing unless all n are known; a month's maximum takes the days it has, a year's needs every day of the year | – | the first of equal maxima, with its dates; climdex.pcic 1.1-11 credits a 5-day window to its middle day and takes a missing day as 0 | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, Rx1day, the largest daily precipitation of a period; Rx5day, the largest precipitation of 5 consecutive days (the interval ending on a day) |
 | `precipitation_days` | `meteorolog.precipitation.precipitation_days` | the days with P at or above each threshold (R10mm and R20mm for 10 and 20 mm); a month's count scaled to its days when fewer than 11 days, and fewer than 5 in a row, are missing; a year's the sum of its twelve months | – | P >= threshold; with gaps a month's count is not a whole number (climdex.pcic counts the days it has) | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, R10mm and R20mm: the annual count of days with RR >= 10 mm and >= 20 mm |
 | `precipitation_intensity` | `meteorolog.precipitation.precipitation_intensity` | sdii of each month and year with every day, and of each calendar month over those months of the period together; the mean annual sum and the mean SDII of the years with one | – | an accumulated total is a missing day for sdii and counts in the annual sum; PRCPTOT rounded to 1e-6 mm; a month or year without a wet day has W = 0 and no SDII | ETCCDI (2009). Climate Change Indices: definitions of the 27 core indices. Expert Team on Climate Change Detection and Indices, SDII: the precipitation of the wet days (RR >= 1 mm) of a period over their number; PRCPTOT: the precipitation of the wet days of the year; R95pTOT: the annual total of the days with RR > RRwn95, the 95th percentile of the precipitation of the wet days of the base period 1961-1990 |
-| `heavy_precipitation_thresholds` | `meteorolog.precipitation.heavy_precipitation` | the thresholds: wet_day_percentile of the wet days of the reference period at each percentile, from at least 100 wet days; each year with every day: heavy_precipitation_share at each threshold, and the mean share of those years | – | the reference period is by default the analysed years (the ETCCDI's base is 1961-1990); the minimum of 100 wet days is Hydrolog's (ADR-0032), no source gives one | Bronaugh, D. (2020). climdex.pcic 1.1-11: PCIC implementation of Climdex routines, R package, R/climdex.r: the percentiles of the wet days (not NA, at least 1 mm) of the base period by quantile type 8 |
+| `heavy_precipitation_thresholds` | `meteorolog.precipitation.heavy_precipitation` | the thresholds: wet_day_percentile of the wet days of the reference period at each percentile, from at least 100 wet days; each year with every day: heavy_precipitation_share at each threshold, and the mean share of those years | – | the reference period is by default the analysed years (the ETCCDI's base is 1961-1990); the minimum of 100 wet days is Hydrolog's, no source gives one | Bronaugh, D. (2020). climdex.pcic 1.1-11: PCIC implementation of Climdex routines, R package, R/climdex.r: the percentiles of the wet days (not NA, at least 1 mm) of the base period by quantile type 8 |
 | `precipitation_regime` | `meteorolog.precipitation.precipitation_seasonality` | each monthly normal of the reference period in % of their sum and over their mean; precipitation_concentration_index and seasonality_index, with their classes, of the twelve normals and of each year with its twelve monthly sums, and the means of the yearly indices | – | the indices of the normals and the means of the yearly indices differ and both are given (Sumner et al. 2001); a total of 0 has no index | Sumner, G., Homar, V. and Ramis, C. (2001). Precipitation seasonality in eastern and southern coastal Spain. International Journal of Climatology 21, 219-247, p. 225: the SI of the mean monthly totals and the mean of the yearly SI |
 | `hydrothermal_months` | `meteorolog.hydrothermal.hydrothermal_coefficient` | sielianinov_coefficient of each month April to September: P its precipitation sum, sum t its mean daily temperature times its days, for a month with both and a mean above 0 °C | – | the months April to September (Radzka 2014); the sums of precipitation rounded to 1e-6 mm | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (a) and (c), pp. 7-8: a monthly mean needs fewer than 11 missing days and fewer than 5 in a row, a monthly sum every day or accumulated totals covering the missing days |
 | `hydrothermal_season` | `meteorolog.hydrothermal.hydrothermal_coefficient` | sielianinov_coefficient of the days of April to September with a mean temperature above 10 °C: P and sum t summed over them, in a year whose every day of April to September has both values | – | the day filter of Polish practice (Miś 2026), not the period between the stable transitions through 10 °C of Russian practice; an accumulated total is a missing day of the season | Miś, F. (2026). Spatiotemporal variability of atmospheric drought during the growing season in Poland: a multi-index analysis based on SPEI, VPD, and HTC (1980-2024). Theoretical and Applied Climatology 157(12), 790, section 2, eq. 4: the days with a mean temperature above 10 °C, calculated for the April-September period |
@@ -1536,12 +1536,12 @@ None.
 | `wmo_normal` | `meteorolog._climate.normal` | the normal of a calendar month: the mean of its values in the years of the reference period with one, when they are at least 80 % of its years | normal_share = 4/5 - (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9: 24 or more of 30 years) | every year of the reference period counts, those without data too; no consecutive-years criterion | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9 |
 | `multimonth_normal` | `meteorolog._climate.multimonth_normal` | the normal of a year, half-year or season: the sum of the normals of its months for a sum or a count, their mean for a mean | – | from the monthly normals, not from the annual values (WMO-No. 1203, 4.3.3: identical without missing months) | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.3.3, p. 6 |
 | `block_extreme` | `meteorolog._climate.block_extreme` | the extreme of a month from the days that have a value, with the first date it occurs | – | an annual extreme of a statistic that needs every day is taken by its series function from complete years only | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (b), p. 7: extremes regardless of missing data |
-| `rounded_sums` | `meteorolog._climate.round_sums` | every sum of daily precipitation rounded to 1e-6 mm | – | 0.1-mm data summed in binary depend on the order of the additions; rounded, sums equal in decimal are equal numbers (ties of the Mann-Kendall test, the first of equal windows); at most 5e-7 mm per sum | Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a station, the group meteo, the sums of daily precipitation |
+| `rounded_sums` | `meteorolog._climate.round_sums` | every sum of daily precipitation rounded to 1e-6 mm | – | 0.1-mm data summed in binary depend on the order of the additions; rounded, sums equal in decimal are equal numbers (ties of the Mann-Kendall test, the first of equal windows); at most 5e-7 mm per sum | Hydrolog (2026): meteorological statistics of a station, the group meteo, the sums of daily precipitation |
 | `years_of_a_series` | `meteorolog._climate.year_of` | the calendar year (January - December), the Polish hydrological year (November - October) named after the year it ends, or the snow season (August - July) named after the year it ends | – | a year is laid on the grid whole, its days without a value missing | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, chapter 2: normals of calendar months |
 | `speed_classes` | `meteorolog.wind.speed_classes` | the lower bounds of the speed classes of a rose: the bounds given above the calm threshold, after it; by default the lower bounds of the Beaufort forces 0 to 12, 0, 0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5 and 32.7 m/s | – | a class [b_k, b_(k+1)), the last open; a bound at or below the calm threshold is dropped and the threshold is the first bound, so every speed that is not a calm has a class | WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Table 5.1, Wind speed equivalents: Beaufort forces 0 (calm, 0-0.2 m/s) to 12 (hurricane, 32.7 m/s and over) at 10 m above open flat ground |
 | `wind_tables` | `meteorolog.wind.table_groups` | the observations of a table: every one of the period, those of a calendar year, of a season (DJF, MAM, JJA, SON) over all years or of a calendar month over all years | – | the year and month of an instant in UTC; a table whose every observation is missing is left out and named (tables_left_out) | WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva, section 4.3: wind roses of the frequencies of direction sectors and speed classes; section 4.4.2: the resultant vector and the prevailing (modal) direction; section 4.5.1: the joint frequency of wind speed and direction |
 | `wind_rose` | `meteorolog.wind.wind_rose` | the observations of each table by direction sector and speed class (statystyk.rose), the calms apart, their shares of the observations counted, the sums per sector and per class and the prevailing sector | – | sector 0 centred on north, each [c - w/2, c + w/2) and 360 north; a speed below the calm threshold is a calm whatever its direction; an observation without a speed, or above the threshold without a direction, is missing; the shares are of the observations counted, calms included | WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva, section 4.3: wind roses of the frequencies of direction sectors and speed classes; section 4.4.2: the resultant vector and the prevailing (modal) direction; section 4.5.1: the joint frequency of wind speed and direction |
-| `changed_step` | `meteorolog.wind.changed_step` | the tables with two calendar months whose steps differ by a factor of 1.5 or more; the step of a month is the median distance between its neighbouring observations with a speed | – | the tables are named in a notice, their observations are not weighted by time; a month with fewer than 10 pairs of neighbours has no step; a table by calendar month over all years holds that month of each year | WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva, section 4.3: wind roses of the frequencies of direction sectors and speed classes; section 4.4.2: the resultant vector and the prevailing (modal) direction; section 4.5.1: the joint frequency of wind speed and direction |
+| `changed_step` | `meteorolog.wind.changed_step` | the tables with two calendar months whose steps differ by a factor of 1.5 or more; the step of a month is the median distance between its neighbouring observations with a speed | – | the tables are named in a notice, their observations are not weighted by time; a month with fewer than 10 pairs of neighbours has no step; a table by calendar month over all years holds that month of each year | Meteorolog's own rule, no source gives a number: a factor of 1.5 lies between a clock that jitters and a step that doubles, 10 pairs show the step of a month |
 | `directions_in_tens_of_degrees` | `meteorolog.wind.tens_of_degrees` | the tables whose every direction, calms left out, is a multiple of 10 degrees, while the sectors hold different numbers of the directions 10, 20, ..., 360: 3 or 2 in 16 sectors, 5 or 4 in 8, 1 in 36 | – | the table is named in a notice, its counts are not corrected | Droppo, J. G. and Napier, B. A. (2008). Wind direction bias in generating wind roses and conducting sector-based air dispersion modeling. Journal of the Air and Waste Management Association 58(7), 913-918, abstract: a bias of about +30 % for the sectors of north, south, east and west and of about -10 % for the others |
 | `wind_speed_statistics` | `meteorolog.wind.wind_speed` | per table the count, mean, sample standard deviation (n - 1), minimum, maximum and its time, the percentiles, the share at or above each threshold, the mean power density (wind_power_density) and the Weibull fit of the speeds above zero (weibull_maximum_likelihood, weibull_moments) | – | the percentiles of Hyndman and Fan's definition 7 (NumPy's linear); calms are speeds like any other; the first instant of a tied maximum; no Weibull fit without two different speeds above zero | Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician 50(4), 361-365, definition 7: p(k) = (k - 1) / (n - 1), linear interpolation between the order statistics |
 | `gust_statistics` | `meteorolog.wind.wind_speed` | per table the highest gust and its time, and the mean gust factor (gust_factor) of the pairs of gust and mean speed whose mean speed is above a threshold and whose gust is not below it | – | the strong wind cases above 4 m/s by default; a pair needs both values; a gust below its mean speed is impossible (files write 0 for a gust not recorded), its pair is left out and counted; no factor without a pair | WMO (2024). Guide to Instruments and Methods of Observation, WMO-No. 8, Volume I: Measurement of Meteorological Variables, 2024 edition. World Meteorological Organization, Geneva, Chapter 5, Annex, p. 220: the strong wind cases, U > 4 m/s; the ratios of the maximum gusts to the averages of the same period (10 min or 1 h) are the gust factors |

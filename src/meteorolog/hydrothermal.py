@@ -317,7 +317,7 @@ SIELIANINOV: Final = FormulaSpec(
         "computed as 10 P / sum t, the factor 1 / 0.1 exact",
         "the series function gives a month's sum and mean times its days (April to "
         "September, a mean above 0 °C) or the sums over the days of April to September "
-        "above 10 °C (Miś 2026; Tier B hydrothermal_season)",
+        "above 10 °C (Miś 2026; hydrothermal_season)",
     ),
     traps={
         "singular_at_bound": "preconditions a_positive_temperature_sum and "
@@ -633,7 +633,7 @@ def hydrothermal_coefficient(
     dates: NDArray[np.datetime64] | Sequence[object],
     *,
     precipitation_mm: NDArray[np.float64] | Sequence[float],
-    tmean_c: NDArray[np.float64] | Sequence[float],
+    tmean_degc: NDArray[np.float64] | Sequence[float],
     accumulated: NDArray[np.bool_] | Sequence[bool] | None = None,
 ) -> HydrothermalCoefficient:
     """Sielianinov's hydrothermal coefficient of the months IV-IX and of the season.
@@ -647,7 +647,7 @@ def hydrothermal_coefficient(
         The days, strictly increasing (days may be absent).
     precipitation_mm : array_like of float
         Daily precipitation [mm]; ``NaN`` on a missing day.
-    tmean_c : array_like of float
+    tmean_degc : array_like of float
         Daily mean temperature [°C]; ``NaN`` on a missing day.
     accumulated : array_like of bool, optional
         Accumulated totals of precipitation: they stand for the missing days before
@@ -666,7 +666,7 @@ def hydrothermal_coefficient(
     """
     days = as_days(dates)
     rain = np.asarray(precipitation_mm, dtype=np.float64)
-    temperature = np.asarray(tmean_c, dtype=np.float64)
+    temperature = np.asarray(tmean_degc, dtype=np.float64)
     check_daily(days, rain, temperature)
     flags = (
         np.zeros(rain.size, dtype=bool)

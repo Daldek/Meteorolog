@@ -44,7 +44,7 @@ from szkarpawa import (
 
 from meteorolog import run_command
 from meteorolog._rose_svg import MARK_PATHS
-from meteorolog.wind import speed_classes, table_groups
+from meteorolog.wind import speed_classes, table_groups, wind_direction, wind_rose
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 COUNTED = str(FIXTURES / "wind_rose_counted.csv")
@@ -92,11 +92,81 @@ def test_the_rose_counts_sectors_classes_and_calms_as_by_hand():
     )
 
 
+def _variable(function):
+    """Eight hours: a direction, a calm, four variable winds, two gaps."""
+    nan = math.nan
+    return function(
+        [time.rstrip("Z") for time in _hours(8)],
+        [3.0, 5.0, 0.2, 2.0, 2.0, 1.0, 4.0, nan],
+        [90.0, 90.0, nan, nan, nan, nan, nan, 180.0],
+        direction_variable=[0, 1, 1, 1, 1, 1, 0, nan],
+    ).to_dict()["tables"]
+
+
+def test_a_variable_wind_is_counted_apart_and_not_missing():
+    (rose,) = _variable(wind_rose)
+    (direction,) = _variable(wind_direction)
+
+    # The direction beside the 1 of the second hour is not read; the third is a calm.
+    assert rose["sector_counts"][4] == sum(rose["sector_counts"]) == 1
+    assert (rose["calm_count"], rose["variable_count"], rose["missing"]) == (1, 4, 2)
+    assert rose["total"] == 6
+    assert rose["variable_share"] == pytest.approx(4 / 6, rel=1e-15)
+    shares = [*rose["sector_shares"], rose["calm_share"], rose["variable_share"]]
+    assert math.fsum(shares) == pytest.approx(1.0, rel=1e-15)
+    assert math.fsum(rose["class_shares"]) == math.fsum(rose["sector_shares"])
+    assert (direction["count"], direction["calm_count"]) == (1, 1)
+    assert (direction["variable_count"], direction["missing"]) == (4, 2)
+    assert direction["calm_share"] == rose["calm_share"]
+    assert direction["prevailing_share"] == 1.0
+
+
+def test_a_file_without_the_variable_column_counts_as_before(tmp_path: Path):
+    text = Path(COUNTED).read_text(encoding="utf-8")
+    table = _rose(input_file=COUNTED)["result"]["tables"][0]
+    assert (table["variable_count"], table["variable_share"]) == (0, 0.0)
+
+    # The row with a speed and no direction, now known to be a variable wind.
+    lines = [line for line in text.splitlines() if not line.startswith("#")]
+    header, rows = lines[0], lines[1:]
+    names = [name.partition(" [")[0] for name in header.split(",")]
+    speed, blows = names.index("wind_speed"), names.index("wind_direction")
+    file = tmp_path / "wind.csv"
+    out = [f"{header},wind_variable [0/1]"]
+    for row in rows:
+        cells = row.split(",")
+        varied = cells[speed] not in ("", "0.0") and not cells[blows]
+        out.append(f"{row},{int(varied)}")
+    file.write_text("\n".join(out) + "\n", encoding="utf-8")
+    drawing = tmp_path / "rose.svg"
+
+    found = _rose(input_file=str(file))["result"]["tables"][0]
+    _rose(input_file=str(file), output=str(drawing))
+
+    assert (found["variable_count"], found["missing"]) == (1, table["missing"] - 1)
+    assert found["counts"] == table["counts"]
+    assert "variable direction" in drawing.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("command", ["wind rose", "wind direction"])
+def test_a_variable_wind_is_0_or_1(command):
+    with pytest.raises(InvalidParameterError) as error:
+        run_command(
+            command,
+            times=_hours(2),
+            speed_m_per_s=[3.0, 4.0],
+            direction_deg=[90.0, 90.0],
+            direction_variable=[0, 0.5],
+        )
+    assert error.value.details["option"] == "direction_variable"
+    assert error.value.details["index"] == 1
+
+
 def test_the_classes_start_at_the_calm_threshold():
     result = _rose(input_file=COUNTED)["result"]
 
-    assert result["calm_ms"] == 0.5
-    assert result["class_bounds_ms"] == [
+    assert result["calm_m_per_s"] == 0.5
+    assert result["class_bounds_m_per_s"] == [
         0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7,
     ]  # fmt: skip
     assert speed_classes([1.0, 2.0], 0.5) == [0.5, 1.0, 2.0]
@@ -193,8 +263,8 @@ def test_opposed_winds_of_equal_speed_have_no_steadiness():
     ).to_dict()["result"]["tables"][0]
 
     assert table["steadiness"] == pytest.approx(0.0, abs=1e-15)
-    assert table["resultant_speed_ms"] == pytest.approx(0.0, abs=1e-14)
-    assert table["mean_speed_ms"] == 5.0
+    assert table["resultant_speed_m_per_s"] == pytest.approx(0.0, abs=1e-14)
+    assert table["mean_speed_m_per_s"] == 5.0
 
 
 def test_a_table_of_calms_only_has_no_direction():
@@ -223,10 +293,12 @@ def test_the_weibull_fit_leaves_the_calms_out():
     fit = plain["result"]["tables"][0]["weibull"]
     with_calms = calmer["result"]["tables"][0]["weibull"]
     assert with_calms["shape_k"] == pytest.approx(fit["shape_k"], rel=1e-12)
-    assert with_calms["scale_c_ms"] == pytest.approx(fit["scale_c_ms"], rel=1e-12)
+    assert with_calms["scale_c_m_per_s"] == pytest.approx(
+        fit["scale_c_m_per_s"], rel=1e-12
+    )
     assert with_calms["count"] == fit["count"] == 3000
     assert fit["shape_k"] == pytest.approx(2.0, rel=0.05)
-    assert fit["scale_c_ms"] == pytest.approx(6.0, rel=0.05)
+    assert fit["scale_c_m_per_s"] == pytest.approx(6.0, rel=0.05)
 
 
 def test_a_table_without_two_different_speeds_has_no_weibull_fit():
@@ -252,16 +324,16 @@ def test_the_speed_statistics_of_a_table():
     ).to_dict()["result"]["tables"][0]
 
     assert (table["count"], table["missing"]) == (5, 0)
-    assert table["mean_ms"] == pytest.approx(4.6, rel=1e-15)
-    assert table["std_ms"] == pytest.approx(math.sqrt(5.8), rel=1e-14)
-    assert (table["max_ms"], table["max_time"]) == (8.0, "2024-07-01T03:00:00Z")
-    assert table["percentiles_ms"] == [4.0, 8.0]
+    assert table["mean_m_per_s"] == pytest.approx(4.6, rel=1e-15)
+    assert table["std_m_per_s"] == pytest.approx(math.sqrt(5.8), rel=1e-14)
+    assert (table["max_m_per_s"], table["max_time"]) == (8.0, "2024-07-01T03:00:00Z")
+    assert table["percentiles_m_per_s"] == [4.0, 8.0]
     assert table["threshold_shares"] == [0.6, 0.0]
     # 0.5 * 1.0 * (8 + 64 + 216 + 512 + 27) / 5 = 82.7 W/m²
-    assert table["power_density_wm2"] == pytest.approx(82.7, rel=1e-14)
+    assert table["power_density_w_per_m2"] == pytest.approx(82.7, rel=1e-14)
     # The highest gust is beside 3 m/s; the factor takes only the mean speeds above
     # 4 m/s, 9/6 and 16/8, not 6/4.
-    assert (table["gust_max_ms"], table["gust_max_time"]) == (
+    assert (table["gust_max_m_per_s"], table["gust_max_time"]) == (
         20.0,
         "2024-07-01T04:00:00Z",
     )
@@ -285,7 +357,7 @@ def test_a_gust_below_its_mean_speed_is_left_out_and_counted():
     # 7.5 / 5 and 5 / 5; 3 m/s is no strong wind, so its gust of 0 is not counted.
     assert table["gust_factor"] == pytest.approx(1.25, rel=1e-15)
     assert (table["gust_factor_pairs"], table["gust_below_mean"]) == (2, 2)
-    assert (table["gust_count"], table["gust_max_ms"]) == (5, 7.9)
+    assert (table["gust_count"], table["gust_max_m_per_s"]) == (5, 7.9)
     found = {item["code"]: item["details"] for item in envelope["notices"]}
     assert found == {
         "gust_below_mean": {"by": "period", "tables": ["period"], "count": 2},
@@ -361,7 +433,7 @@ def test_a_speed_a_storm_can_have_is_a_code_only_when_it_repeats():
     """99.9 m/s is below the highest gust measured, 113.2 m/s."""
     storm = [60.0, 75.0, 99.9, 88.0, 99.9, 99.9, 80.0, 61.0]
     table = run_command("wind speed", times=_hours(8), speed_m_per_s=storm).to_dict()
-    assert table["result"]["tables"][0]["max_ms"] == 99.9
+    assert table["result"]["tables"][0]["max_m_per_s"] == 99.9
 
     gusts = [9.0, 99.9, 12.0, 99.9, 11.0, 8.0, 99.9, 10.0]
     with pytest.raises(InvalidParameterError) as caught:
@@ -598,3 +670,27 @@ def test_a_period_without_a_speed_is_a_calculation_error():
 
     assert caught.value.details["reason"] == "no_values_in_period"
     assert caught.value.details["available"] == [2024, 2024]
+
+
+@pytest.mark.parametrize("function", [wind_rose, wind_direction])
+def test_a_table_of_variable_winds_alone_is_counted(function):
+    """They are observations of a wind without one direction, not missing ones."""
+    nan = float("nan")
+    found = function(
+        ["2024-07-01T00", "2024-07-01T01", "2024-08-01T00", "2024-09-01T00"],
+        [1.0, 1.5, 2.0, 2.0],
+        [nan, nan, 90.0, nan],
+        direction_variable=[1.0, 1.0, 0.0, 0.0],
+        by="month",
+    )
+    july, august = found.tables
+    assert (july.month, july.variable_count, july.calm_count, july.missing) == (
+        7,
+        2,
+        0,
+        0,
+    )
+    assert july.calm_share == 0.0
+    assert july.prevailing_sector is None
+    assert august.variable_count == 0
+    assert found.tables_left_out == [9]

@@ -13,7 +13,7 @@
     "last_time",
     "sectors",
     "sector_width_deg",
-    "calm_ms",
+    "calm_m_per_s",
     "tables",
     "tables_left_out"
   ],
@@ -42,7 +42,7 @@
     "sector_width_deg": {
       "type": "number"
     },
-    "calm_ms": {
+    "calm_m_per_s": {
       "type": "number"
     },
     "tables": {

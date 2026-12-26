@@ -12,9 +12,9 @@
     "first_time",
     "last_time",
     "percentiles",
-    "thresholds_ms",
-    "air_density_kgm3",
-    "gust_factor_min_speed_ms",
+    "thresholds_m_per_s",
+    "air_density_kg_per_m3",
+    "gust_factor_min_speed_m_per_s",
     "tables",
     "tables_left_out"
   ],
@@ -40,13 +40,13 @@
     "percentiles": {
       "type": "array"
     },
-    "thresholds_ms": {
+    "thresholds_m_per_s": {
       "type": "array"
     },
-    "air_density_kgm3": {
+    "air_density_kg_per_m3": {
       "type": "number"
     },
-    "gust_factor_min_speed_ms": {
+    "gust_factor_min_speed_m_per_s": {
       "type": "number"
     },
     "tables": {

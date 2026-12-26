@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
     from meteorolog.tool import TOOL
 
-__version__ = "0.4.1"
+__version__ = "0.5.0.dev0"
 __author__ = "Piotr de Bever"
 
 __all__ = [
@@ -238,7 +238,7 @@ def run_command(command: str, /, **options: Any) -> CommandResult:
     >>> envelope = meteorolog.run_command(
     ...     "wind rose",
     ...     times=["2026-01-01T00:00:00Z", "2026-01-01T01:00:00Z"],
-    ...     speed_ms=[3.2, 0.2],
+    ...     speed_m_per_s=[3.2, 0.2],
     ...     direction_deg=[270.0, 90.0],
     ... )
     >>> envelope.to_dict()["result"]["tables"][0]["calm_count"]

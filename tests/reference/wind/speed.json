@@ -1,6 +1,6 @@
 {
   "command": "wind speed",
-  "computation_version": 4,
+  "computation_version": 6,
   "cases": [
     {
       "name": "example-1",
@@ -25,14 +25,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -40,12 +40,12 @@
               "month": null,
               "count": 4356,
               "missing": 12,
-              "mean_ms": 4.722910927456382,
-              "std_ms": 2.6815041741384436,
-              "min_ms": 0.0,
-              "max_ms": 15.1,
+              "mean_m_per_s": 4.722910927456382,
+              "std_m_per_s": 2.6815041741384436,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 15.1,
               "max_time": "2024-04-15T20:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.2,
                 2.8,
                 4.6,
@@ -60,17 +60,17 @@
                 0.0002295684113865932,
                 0.0
               ],
-              "power_density_wm2": 130.72051548438935,
+              "power_density_w_per_m2": 130.72051548438935,
               "weibull": {
                 "shape_k": 1.9708042448474805,
-                "scale_c_ms": 5.527749710142297,
+                "scale_c_m_per_s": 5.527749710142297,
                 "count": 4180,
                 "zero_count": 176,
-                "mean_ms": 4.900290271979908,
-                "power_density_wm2": 139.70940384471686
+                "mean_m_per_s": 4.900290271979908,
+                "power_density_w_per_m2": 139.70940384471686
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -81,7 +81,7 @@
         },
         "notices": []
       },
-      "sha256": "bb83f44dedbd4fb15d92cf9605acc8e3974780159a3403e92a4caa2f9858e751",
+      "sha256": "c833952536b5f8361daddde5c0e0f51d70981e0756680c864ec6b78059370fd9",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -113,13 +113,13 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             3.0,
             5.0,
             10.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -127,12 +127,12 @@
               "month": 1,
               "count": 732,
               "missing": 12,
-              "mean_ms": 4.118032786885245,
-              "std_ms": 2.2450681523061773,
-              "min_ms": 0.0,
-              "max_ms": 9.7,
+              "mean_m_per_s": 4.118032786885245,
+              "std_m_per_s": 2.2450681523061773,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 9.7,
               "max_time": "2024-01-03T17:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.0,
                 2.475,
                 4.2,
@@ -146,17 +146,17 @@
                 0.34289617486338797,
                 0.0
               ],
-              "power_density_wm2": 81.6047355532787,
+              "power_density_w_per_m2": 81.6047355532787,
               "weibull": {
                 "shape_k": 2.055030918768324,
-                "scale_c_ms": 4.802383029535213,
+                "scale_c_m_per_s": 4.802383029535213,
                 "count": 705,
                 "zero_count": 27,
-                "mean_ms": 4.254280157311022,
-                "power_density_wm2": 87.70396544422793
+                "mean_m_per_s": 4.254280157311022,
+                "power_density_w_per_m2": 87.70396544422793
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -168,12 +168,12 @@
               "month": 2,
               "count": 696,
               "missing": 0,
-              "mean_ms": 5.191954022988505,
-              "std_ms": 2.0570968376140977,
-              "min_ms": 0.0,
-              "max_ms": 10.9,
+              "mean_m_per_s": 5.191954022988505,
+              "std_m_per_s": 2.0570968376140977,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 10.9,
               "max_time": "2024-02-14T17:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 2.6,
                 3.7,
                 5.2,
@@ -187,17 +187,17 @@
                 0.5474137931034483,
                 0.022988505747126436
               ],
-              "power_density_wm2": 127.08723250718394,
+              "power_density_w_per_m2": 127.08723250718394,
               "weibull": {
                 "shape_k": 2.7613958479206557,
-                "scale_c_ms": 5.849893938013281,
+                "scale_c_m_per_s": 5.849893938013281,
                 "count": 694,
                 "zero_count": 2,
-                "mean_ms": 5.206350019283743,
-                "power_density_wm2": 127.48020219184156
+                "mean_m_per_s": 5.206350019283743,
+                "power_density_w_per_m2": 127.48020219184156
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -209,12 +209,12 @@
               "month": 3,
               "count": 744,
               "missing": 0,
-              "mean_ms": 4.44233870967742,
-              "std_ms": 2.6349642851809625,
-              "min_ms": 0.0,
-              "max_ms": 10.9,
+              "mean_m_per_s": 4.44233870967742,
+              "std_m_per_s": 2.6349642851809625,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 10.9,
               "max_time": "2024-03-20T21:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 0.6,
                 2.4,
                 4.5,
@@ -228,17 +228,17 @@
                 0.4381720430107527,
                 0.016129032258064516
               ],
-              "power_density_wm2": 111.5301818044355,
+              "power_density_w_per_m2": 111.5301818044355,
               "weibull": {
                 "shape_k": 2.0270425383746513,
-                "scale_c_ms": 5.379700155757122,
+                "scale_c_m_per_s": 5.379700155757122,
                 "count": 689,
                 "zero_count": 55,
-                "mean_ms": 4.766574132458148,
-                "power_density_wm2": 125.01101529263661
+                "mean_m_per_s": 4.766574132458148,
+                "power_density_w_per_m2": 125.01101529263661
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -250,12 +250,12 @@
               "month": 4,
               "count": 720,
               "missing": 0,
-              "mean_ms": 5.26375,
-              "std_ms": 3.319044359295427,
-              "min_ms": 0.0,
-              "max_ms": 15.1,
+              "mean_m_per_s": 5.26375,
+              "std_m_per_s": 3.319044359295427,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 15.1,
               "max_time": "2024-04-15T20:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.0900000000000007,
                 2.9,
                 4.8,
@@ -269,17 +269,17 @@
                 0.4888888888888889,
                 0.10555555555555556
               ],
-              "power_density_wm2": 207.36141817708332,
+              "power_density_w_per_m2": 207.36141817708332,
               "weibull": {
                 "shape_k": 1.7306741629614206,
-                "scale_c_ms": 6.135302023942295,
+                "scale_c_m_per_s": 6.135302023942295,
                 "count": 691,
                 "zero_count": 29,
-                "mean_ms": 5.467837133523712,
-                "power_density_wm2": 224.4551916559068
+                "mean_m_per_s": 5.467837133523712,
+                "power_density_w_per_m2": 224.4551916559068
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -291,12 +291,12 @@
               "month": 11,
               "count": 720,
               "missing": 0,
-              "mean_ms": 4.480555555555555,
-              "std_ms": 2.4464295966972673,
-              "min_ms": 0.0,
-              "max_ms": 11.3,
+              "mean_m_per_s": 4.480555555555555,
+              "std_m_per_s": 2.4464295966972673,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 11.3,
               "max_time": "2023-11-22T20:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.3,
                 2.6,
                 4.35,
@@ -310,17 +310,17 @@
                 0.4125,
                 0.020833333333333332
               ],
-              "power_density_wm2": 107.39392611111111,
+              "power_density_w_per_m2": 107.39392611111111,
               "weibull": {
                 "shape_k": 1.9676724432664703,
-                "scale_c_ms": 5.137522545609459,
+                "scale_c_m_per_s": 5.137522545609459,
                 "count": 706,
                 "zero_count": 14,
-                "mean_ms": 4.554519096027518,
-                "power_density_wm2": 112.35532054832541
+                "mean_m_per_s": 4.554519096027518,
+                "power_density_w_per_m2": 112.35532054832541
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -332,12 +332,12 @@
               "month": 12,
               "count": 744,
               "missing": 0,
-              "mean_ms": 4.870967741935484,
-              "std_ms": 2.9708844891175787,
-              "min_ms": 0.0,
-              "max_ms": 12.4,
+              "mean_m_per_s": 4.870967741935484,
+              "std_m_per_s": 2.9708844891175787,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 12.4,
               "max_time": "2023-12-11T12:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 0.6,
                 2.4,
                 5.0,
@@ -351,17 +351,17 @@
                 0.5067204301075269,
                 0.03225806451612903
               ],
-              "power_density_wm2": 150.03881995967743,
+              "power_density_w_per_m2": 150.03881995967743,
               "weibull": {
                 "shape_k": 1.8682077760210016,
-                "scale_c_ms": 5.825053548828376,
+                "scale_c_m_per_s": 5.825053548828376,
                 "count": 695,
                 "zero_count": 49,
-                "mean_ms": 5.17194373671055,
-                "power_density_wm2": 173.83158581081432
+                "mean_m_per_s": 5.17194373671055,
+                "power_density_w_per_m2": 173.83158581081432
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -372,7 +372,7 @@
         },
         "notices": []
       },
-      "sha256": "7d388d5617a234458089920b2d6ba1d0273306ddc07a61aec6b89bc100605574",
+      "sha256": "ba3f8ca90465ec46e6422d87a27cb7ba1fc1ae6909f2e8025c16242fbb496f04",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -398,14 +398,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -413,12 +413,12 @@
               "month": null,
               "count": 288,
               "missing": 0,
-              "mean_ms": 5.281944444444444,
-              "std_ms": 2.1462438716242636,
-              "min_ms": 0.4,
-              "max_ms": 10.1,
+              "mean_m_per_s": 5.281944444444444,
+              "std_m_per_s": 2.1462438716242636,
+              "min_m_per_s": 0.4,
+              "max_m_per_s": 10.1,
               "max_time": "2026-11-01T05:10:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 2.47,
                 3.5,
                 5.7,
@@ -433,17 +433,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 133.90372065972224,
+              "power_density_w_per_m2": 133.90372065972224,
               "weibull": {
                 "shape_k": 2.685284638890626,
-                "scale_c_ms": 5.929635717336106,
+                "scale_c_m_per_s": 5.929635717336106,
                 "count": 288,
                 "zero_count": 0,
-                "mean_ms": 5.272149364126744,
-                "power_density_wm2": 134.76829705207535
+                "mean_m_per_s": 5.272149364126744,
+                "power_density_w_per_m2": 134.76829705207535
               },
               "gust_count": 288,
-              "gust_max_ms": 13.9,
+              "gust_max_m_per_s": 13.9,
               "gust_max_time": "2026-11-01T01:50:00Z",
               "gust_factor": 1.3739029931385531,
               "gust_factor_pairs": 199,
@@ -454,7 +454,7 @@
         },
         "notices": []
       },
-      "sha256": "01d698eb300d6d31b64e0add7a23fd8b38a65fe820800c5a7499bf8cf847b26e",
+      "sha256": "62af7d45a3c5d94ac55ac83ee93221fff08fba7989d0d108a83f60edf913b70b",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -503,14 +503,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -518,12 +518,12 @@
               "month": null,
               "count": 6,
               "missing": 0,
-              "mean_ms": 4.533333333333332,
-              "std_ms": 2.505726774144912,
-              "min_ms": 0.3,
-              "max_ms": 7.1,
+              "mean_m_per_s": 4.533333333333332,
+              "std_m_per_s": 2.505726774144912,
+              "min_m_per_s": 0.3,
+              "max_m_per_s": 7.1,
               "max_time": "2024-07-01T03:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.75,
                 3.5,
                 5.1,
@@ -538,17 +538,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 95.25865416666666,
+              "power_density_w_per_m2": 95.25865416666666,
               "weibull": {
                 "shape_k": 1.7025026369977256,
-                "scale_c_ms": 4.9543346958723005,
+                "scale_c_m_per_s": 4.9543346958723005,
                 "count": 6,
                 "zero_count": 0,
-                "mean_ms": 4.420036343306696,
-                "power_density_wm2": 120.994780729563
+                "mean_m_per_s": 4.420036343306696,
+                "power_density_w_per_m2": 120.994780729563
               },
               "gust_count": 6,
-              "gust_max_ms": 11.4,
+              "gust_max_m_per_s": 11.4,
               "gust_max_time": "2024-07-01T03:00:00Z",
               "gust_factor": 1.5624218715506202,
               "gust_factor_pairs": 4,
@@ -567,7 +567,7 @@
           }
         ]
       },
-      "sha256": "f8aa96f436dd376cafd700df1a10d4accc1ca92d9e56c98dfb526295278f07e1",
+      "sha256": "1461e47ae80d9a41b504a5955a0aa85c20f1a6bb3bc14ad2bff915f2617c04e4",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -594,14 +594,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": 2023,
@@ -609,12 +609,12 @@
               "month": null,
               "count": 1464,
               "missing": 0,
-              "mean_ms": 4.6789617486338795,
-              "std_ms": 2.7316569026769324,
-              "min_ms": 0.0,
-              "max_ms": 12.4,
+              "mean_m_per_s": 4.6789617486338795,
+              "std_m_per_s": 2.7316569026769324,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 12.4,
               "max_time": "2023-12-11T12:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.0,
                 2.5,
                 4.6,
@@ -629,17 +629,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 129.06592134562842,
+              "power_density_w_per_m2": 129.06592134562842,
               "weibull": {
                 "shape_k": 1.8986877520644723,
-                "scale_c_ms": 5.4804562905391725,
+                "scale_c_m_per_s": 5.4804562905391725,
                 "count": 1401,
                 "zero_count": 63,
-                "mean_ms": 4.86326372946675,
-                "power_density_wm2": 142.00640561933898
+                "mean_m_per_s": 4.86326372946675,
+                "power_density_w_per_m2": 142.00640561933898
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -651,12 +651,12 @@
               "month": null,
               "count": 2892,
               "missing": 12,
-              "mean_ms": 4.745159059474412,
-              "std_ms": 2.6559542126981457,
-              "min_ms": 0.0,
-              "max_ms": 15.1,
+              "mean_m_per_s": 4.745159059474412,
+              "std_m_per_s": 2.6559542126981457,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 15.1,
               "max_time": "2024-04-15T20:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.3,
                 2.9,
                 4.65,
@@ -671,17 +671,17 @@
                 0.00034578146611341634,
                 0.0
               ],
-              "power_density_wm2": 131.55811085753803,
+              "power_density_w_per_m2": 131.55811085753803,
               "weibull": {
                 "shape_k": 2.006980798681719,
-                "scale_c_ms": 5.550990601165744,
+                "scale_c_m_per_s": 5.550990601165744,
                 "count": 2779,
                 "zero_count": 113,
-                "mean_ms": 4.919132109918204,
-                "power_density_wm2": 138.7597149663002
+                "mean_m_per_s": 4.919132109918204,
+                "power_density_w_per_m2": 138.7597149663002
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -692,7 +692,7 @@
         },
         "notices": []
       },
-      "sha256": "896bce56e83dfa940c70250b8d4cc0787194d249714b96c650f5ac02592ec958",
+      "sha256": "49dc275fb2e0fdfb297df8120a4ed07bbffcf15e67c711155c952ec4bbfd471e",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -725,12 +725,12 @@
             50.0,
             95.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             2.5,
             7.5
           ],
-          "air_density_kgm3": 1.2,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.2,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -738,12 +738,12 @@
               "month": null,
               "count": 2172,
               "missing": 12,
-              "mean_ms": 4.720073664825046,
-              "std_ms": 2.504766969545147,
-              "min_ms": 0.0,
-              "max_ms": 12.4,
+              "mean_m_per_s": 4.720073664825046,
+              "std_m_per_s": 2.504766969545147,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 12.4,
               "max_time": "2023-12-11T12:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 0.4,
                 4.8,
                 8.8
@@ -752,17 +752,17 @@
                 0.7969613259668509,
                 0.1514732965009208
               ],
-              "power_density_wm2": 117.17950718232045,
+              "power_density_w_per_m2": 117.17950718232045,
               "weibull": {
                 "shape_k": 2.124591463882896,
-                "scale_c_ms": 5.500426052892565,
+                "scale_c_m_per_s": 5.500426052892565,
                 "count": 2094,
                 "zero_count": 78,
-                "mean_ms": 4.871387243517886,
-                "power_density_wm2": 125.01153710500404
+                "mean_m_per_s": 4.871387243517886,
+                "power_density_w_per_m2": 125.01153710500404
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -774,12 +774,12 @@
               "month": null,
               "count": 1464,
               "missing": 0,
-              "mean_ms": 4.846311475409836,
-              "std_ms": 3.018070443448604,
-              "min_ms": 0.0,
-              "max_ms": 15.1,
+              "mean_m_per_s": 4.846311475409836,
+              "std_m_per_s": 3.018070443448604,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 15.1,
               "max_time": "2024-04-15T20:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 0.0,
                 4.6,
                 10.18499999999999
@@ -788,17 +788,17 @@
                 0.7663934426229508,
                 0.1919398907103825
               ],
-              "power_density_wm2": 155.42233278688525,
+              "power_density_w_per_m2": 155.42233278688525,
               "weibull": {
                 "shape_k": 1.825659553952893,
-                "scale_c_ms": 5.761469906886959,
+                "scale_c_m_per_s": 5.761469906886959,
                 "count": 1380,
                 "zero_count": 84,
-                "mean_ms": 5.120251379386667,
-                "power_density_wm2": 169.5376862337069
+                "mean_m_per_s": 5.120251379386667,
+                "power_density_w_per_m2": 169.5376862337069
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -810,12 +810,12 @@
               "month": null,
               "count": 720,
               "missing": 0,
-              "mean_ms": 4.480555555555555,
-              "std_ms": 2.4464295966972673,
-              "min_ms": 0.0,
-              "max_ms": 11.3,
+              "mean_m_per_s": 4.480555555555555,
+              "std_m_per_s": 2.4464295966972673,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 11.3,
               "max_time": "2023-11-22T20:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 0.7,
                 4.35,
                 8.904999999999996
@@ -824,17 +824,17 @@
                 0.7708333333333334,
                 0.13333333333333333
               ],
-              "power_density_wm2": 105.20221333333332,
+              "power_density_w_per_m2": 105.20221333333332,
               "weibull": {
                 "shape_k": 1.9676724432664703,
-                "scale_c_ms": 5.137522545609459,
+                "scale_c_m_per_s": 5.137522545609459,
                 "count": 706,
                 "zero_count": 14,
-                "mean_ms": 4.554519096027518,
-                "power_density_wm2": 110.06235482284937
+                "mean_m_per_s": 4.554519096027518,
+                "power_density_w_per_m2": 110.06235482284937
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -845,7 +845,7 @@
         },
         "notices": []
       },
-      "sha256": "b2f074e9974b8de5f3244441e2b02df846a39d0bb8be75f70bc92b8de3bb6c31",
+      "sha256": "05da80a20f763cc278d164db43a1c468e9fadb21c304d872e5333effcf63b1d5",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -872,14 +872,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 6.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 6.0,
           "tables": [
             {
               "year": null,
@@ -887,12 +887,12 @@
               "month": null,
               "count": 288,
               "missing": 0,
-              "mean_ms": 5.281944444444444,
-              "std_ms": 2.1462438716242636,
-              "min_ms": 0.4,
-              "max_ms": 10.1,
+              "mean_m_per_s": 5.281944444444444,
+              "std_m_per_s": 2.1462438716242636,
+              "min_m_per_s": 0.4,
+              "max_m_per_s": 10.1,
               "max_time": "2026-11-01T05:10:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 2.47,
                 3.5,
                 5.7,
@@ -907,17 +907,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 133.90372065972224,
+              "power_density_w_per_m2": 133.90372065972224,
               "weibull": {
                 "shape_k": 2.685284638890626,
-                "scale_c_ms": 5.929635717336106,
+                "scale_c_m_per_s": 5.929635717336106,
                 "count": 288,
                 "zero_count": 0,
-                "mean_ms": 5.272149364126744,
-                "power_density_wm2": 134.76829705207535
+                "mean_m_per_s": 5.272149364126744,
+                "power_density_w_per_m2": 134.76829705207535
               },
               "gust_count": 288,
-              "gust_max_ms": 13.9,
+              "gust_max_m_per_s": 13.9,
               "gust_max_time": "2026-11-01T01:50:00Z",
               "gust_factor": 1.39330885514902,
               "gust_factor_pairs": 124,
@@ -928,7 +928,7 @@
         },
         "notices": []
       },
-      "sha256": "e5abbca7586e87929b5416c15c247e7d369b94cef1840bd38a8161832aaf3df1",
+      "sha256": "4c8a04d24c864fdb68f2a0a43b65048e8ac6f654ad93f1941aa22d3d0539334d",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -983,14 +983,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -998,12 +998,12 @@
               "month": null,
               "count": 8,
               "missing": 0,
-              "mean_ms": 4.825,
-              "std_ms": 2.962503767327321,
-              "min_ms": 0.3,
-              "max_ms": 9.5,
+              "mean_m_per_s": 4.825,
+              "std_m_per_s": 2.962503767327321,
+              "min_m_per_s": 0.3,
+              "max_m_per_s": 9.5,
               "max_time": "2024-07-01T06:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 1.4900000000000002,
                 2.9000000000000004,
                 5.1,
@@ -1018,17 +1018,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 136.7730875,
+              "power_density_w_per_m2": 136.7730875,
               "weibull": {
                 "shape_k": 1.5814810557120726,
-                "scale_c_ms": 5.2967308160150575,
+                "scale_c_m_per_s": 5.2967308160150575,
                 "count": 8,
                 "zero_count": 0,
-                "mean_ms": 4.75414148390394,
-                "power_density_wm2": 165.87728539203843
+                "mean_m_per_s": 4.75414148390394,
+                "power_density_w_per_m2": 165.87728539203843
               },
               "gust_count": 8,
-              "gust_max_ms": 14.2,
+              "gust_max_m_per_s": 14.2,
               "gust_max_time": "2024-07-01T06:00:00Z",
               "gust_factor": 1.5193078454595288,
               "gust_factor_pairs": 5,
@@ -1047,7 +1047,7 @@
           }
         ]
       },
-      "sha256": "3be5cc3aa5e3d54c482dfe875eb035a4989cb235c71daf666e7ed8231af09a5a",
+      "sha256": "552295001415ad12a456e76b776241caa0b243749a437d917e629a840daadf47",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -1084,14 +1084,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -1099,12 +1099,12 @@
               "month": null,
               "count": 4,
               "missing": 0,
-              "mean_ms": 0.0,
-              "std_ms": 0.0,
-              "min_ms": 0.0,
-              "max_ms": 0.0,
+              "mean_m_per_s": 0.0,
+              "std_m_per_s": 0.0,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 0.0,
               "max_time": "2024-07-01T00:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 0.0,
                 0.0,
                 0.0,
@@ -1119,10 +1119,10 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 0.0,
+              "power_density_w_per_m2": 0.0,
               "weibull": null,
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -1144,7 +1144,7 @@
           }
         ]
       },
-      "sha256": "5fe2025edc628cf1be6c4b8707778aed46e3e3be76a931f36b0ac333c77debb1"
+      "sha256": "027445d2c26909ac526249a38120d2d797f34c0490330924ef6ef53892657678"
     },
     {
       "name": "left-out-year",
@@ -1170,14 +1170,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": 2024,
@@ -1185,12 +1185,12 @@
               "month": null,
               "count": 3,
               "missing": 0,
-              "mean_ms": 5.166666666666667,
-              "std_ms": 1.2583057392117916,
-              "min_ms": 4.0,
-              "max_ms": 6.5,
+              "mean_m_per_s": 5.166666666666667,
+              "std_m_per_s": 1.2583057392117916,
+              "min_m_per_s": 4.0,
+              "max_m_per_s": 6.5,
               "max_time": "2024-06-01T01:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 4.2,
                 4.5,
                 5.0,
@@ -1205,17 +1205,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 94.65677083333334,
+              "power_density_w_per_m2": 94.65677083333334,
               "weibull": {
                 "shape_k": 5.611119436568098,
-                "scale_c_ms": 5.59618372414301,
+                "scale_c_m_per_s": 5.59618372414301,
                 "count": 3,
                 "zero_count": 0,
-                "mean_ms": 5.172261594826967,
-                "power_density_wm2": 95.30537004299414
+                "mean_m_per_s": 5.172261594826967,
+                "power_density_w_per_m2": 95.30537004299414
               },
               "gust_count": null,
-              "gust_max_ms": null,
+              "gust_max_m_per_s": null,
               "gust_max_time": null,
               "gust_factor": null,
               "gust_factor_pairs": null,
@@ -1239,7 +1239,7 @@
           }
         ]
       },
-      "sha256": "00d592637ef1625cce95d85f2605f9c326b024ff9b26dad99d8eacac5a54ce2a",
+      "sha256": "aa3b040dc2c10538628eadc85334f683ef77f52fecaf63222e02438cfc744e5e",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {
@@ -1323,14 +1323,14 @@
             95.0,
             99.0
           ],
-          "thresholds_ms": [
+          "thresholds_m_per_s": [
             5.0,
             10.0,
             15.0,
             20.0
           ],
-          "air_density_kgm3": 1.225,
-          "gust_factor_min_speed_ms": 4.0,
+          "air_density_kg_per_m3": 1.225,
+          "gust_factor_min_speed_m_per_s": 4.0,
           "tables": [
             {
               "year": null,
@@ -1338,12 +1338,12 @@
               "month": null,
               "count": 5,
               "missing": 0,
-              "mean_ms": 4.8,
-              "std_ms": 2.9495762407505253,
-              "min_ms": 0.0,
-              "max_ms": 8.0,
+              "mean_m_per_s": 4.8,
+              "std_m_per_s": 2.9495762407505253,
+              "min_m_per_s": 0.0,
+              "max_m_per_s": 8.0,
               "max_time": "2024-07-01T02:00:00Z",
-              "percentiles_ms": [
+              "percentiles_m_per_s": [
                 2.0,
                 5.0,
                 5.0,
@@ -1358,17 +1358,17 @@
                 0.0,
                 0.0
               ],
-              "power_density_wm2": 119.805,
+              "power_density_w_per_m2": 119.805,
               "weibull": {
                 "shape_k": 5.051930584977261,
-                "scale_c_ms": 6.517118049512217,
+                "scale_c_m_per_s": 6.517118049512217,
                 "count": 4,
                 "zero_count": 1,
-                "mean_ms": 5.987386943511454,
-                "power_density_wm2": 151.371582375627
+                "mean_m_per_s": 5.987386943511454,
+                "power_density_w_per_m2": 151.371582375627
               },
               "gust_count": 5,
-              "gust_max_ms": 7.9,
+              "gust_max_m_per_s": 7.9,
               "gust_max_time": "2024-07-01T02:00:00Z",
               "gust_factor": 1.25,
               "gust_factor_pairs": 2,
@@ -1398,7 +1398,7 @@
           }
         ]
       },
-      "sha256": "5b4df8d53a29e73424a9f54f5281af8c8b6d0eb2d5148e1914665123e7216863",
+      "sha256": "db308dbe2b99a6acf64e83490978bd82b118573cb0f5f54fc75eca01e2799c7d",
       "iterative": "scipy.optimize.brentq solves the Weibull shape's likelihood equation (eq. 4)"
     },
     {

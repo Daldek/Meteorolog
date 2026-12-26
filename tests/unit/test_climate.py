@@ -30,6 +30,28 @@ def _result(command: str, **options) -> dict:
     return TOOL.run_command(command, options).to_dict()["result"]
 
 
+def test_a_refusal_names_the_column_and_the_years_as_they_were_given(tmp_path):
+    path = tmp_path / "rain.csv"
+    path.write_text("date,rain\n2020-01-01,1.0\n2020-01-02,-3.0\n", encoding="utf-8")
+    with pytest.raises(InputDataError, match="row 2: rain = -3") as negative:
+        _result(
+            "climate precipitation",
+            index="sums",
+            input_file=str(path),
+            precipitation_column="rain",
+        )
+    with pytest.raises(CalculationError, match="No value in the years from 2025$"):
+        _result(
+            "climate precipitation",
+            index="sums",
+            dates=["2020-01-01"],
+            precipitation_mm=[1.0],
+            years="2025-",
+        )
+
+    assert negative.value.details["column"] == "rain"
+
+
 def _rows(year: int) -> list[dict[str, str]]:
     with FIXTURE.open(encoding="utf-8") as stream:
         return [row for row in csv.DictReader(stream) if row["year"] == str(year)]
