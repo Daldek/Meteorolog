@@ -19,8 +19,9 @@ compares a total with the totals of the same months in the years on record (WMO,
 2012, 5.1.1 and 5.1.2), which should be at least 30 years (WMO, 2012, chapter 2: 20-30
 years at least, 50-60 preferred, after Guttman, 1994); the Copernicus European Drought
 Observatory fits its gridded SPI on the baseline 1991-2020 and that of its synop
-stations on 1981-2010 (EDO, 2025). The k-month sums of each period stay within its own
-years.
+stations on 1981-2010 (EDO, 2025). The k-month sums of the
+reference period stay within its years, those of the analysed months take the months
+of the record before them.
 
 The relative precipitation is the sum in % of its normal, the mean of the reference
 period for a month and the sum of the twelve monthly normals for a year (WMO-No. 1203,
@@ -1233,7 +1234,9 @@ TIER_B: Final = (
         "they are known in at least 80 % of its years, those without data counted",
         convention="the k-month sums of the reference period stay within its years "
         "(climate_indices 3.2.0 lets those of its first k - 1 months reach before "
-        "it); every analysed month gets the SPI of its own sum under the fit of its "
+        "it), so a period fits the same in every record; the sum of an analysed month "
+        "takes the months of the record before the first analysed year, and the month "
+        "gets the SPI of that sum under the fit of its "
         "calendar month; a month whose sums the fit refuses has no SPI (notice "
         "spi_not_fitted)",
         source=_WMO_1090,
@@ -1436,7 +1439,8 @@ def standardized_precipitation_index(
     SPI of an analysed month is that of its own k-month sum under the fit, and its
     precipitation is in % of the normals of the reference period. A fit needs the
     sums in at least 80 % of the years of the reference period, those without data
-    too; the k-month sums of each period stay within its own years.
+    too; its k-month sums stay within its years, while the sum of an analysed month
+    takes the months of the record before the first analysed year.
 
     Parameters
     ----------
@@ -1506,11 +1510,17 @@ def standardized_precipitation_index(
     normals = dict(zip(grid.months, month_normals, strict=True))
     annual = round_sums(table.sum(axis=1))
     normal_mm = multimonth_normal(month_normals)
+    # the record from its first year to the analysed ones: the months before them
+    whole = periods.record.on_grid()
+    ahead = 12 * (grid.first_year - whole.grid.first_year)
+    run = np.concatenate((whole.monthly().reshape(-1)[:ahead], flat))
     spi_table = np.full((len(scales), flat.size), np.nan)
     scale_fits: list[SpiScale] = []
     for number, scale in enumerate(scales):
-        sums = rolling_sum(flat, scale)
-        base_sums = sums if same else rolling_sum(base_table.reshape(-1), scale)
+        sums = rolling_sum(run, scale)[ahead:]
+        base_sums = (
+            sums if same and not ahead else rolling_sum(base_table.reshape(-1), scale)
+        )
         fits: list[GammaFit] = []
         for month in range(1, 13):
             sample = base_sums[base_calendar == month]

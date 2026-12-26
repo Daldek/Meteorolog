@@ -249,6 +249,7 @@ The SPI of each month for `scales_months` (1 to 48; default 1, 3, 6, 12): per ca
 month a gamma distribution of the positive k-month sums with the probability of zero
 (Thom's estimates; McKee et al., 1993; WMO-No. 1090), fitted on the reference period
 when its sums are known in 80 % of its years; otherwise `null` with `spi_not_fitted`.
+With `--years` the sums of the first months take the months of the file before those years.
 The SPI is held within ±3.09 (probabilities of 0.001 and 0.999): every rarer sum reads
 ±3.09, so two of them cannot be ranked by it.
 Each month and year also in % of its normal with its class: years by Kaczorowska
