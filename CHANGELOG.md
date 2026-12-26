@@ -8,6 +8,14 @@ All notable changes to Meteorolog. The format follows
 
 ### Fixed
 
+- **A multi-day total at the start of the analysed years is judged on the days of the whole record.** With `years` 2020 the total of 1 January
+  2020 that covers 27 December to 1 January counted whole in January, though it is of more days than WMO-No. 1203 allows (4.4.1 c) and is
+  left out without `years`: January had a sum where it has none. A total that begins the record is left out too, since nothing says how many
+  days it covers. `climate precipitation` (`sums`, `seasonality`) has `computation_version` 5 and `climate spi` 4. Only the first months of
+  such a period change, and the normals and indices made of them. **Release 0.4.0 and those before are affected.**
+- The refusal of a negative precipitation or snow depth names the column of the file, not the default one, and that of a period without a
+  value is written as `from 2025` instead of `2025 to None`. `scales_months` and `min_duration_days` that are not numbers are refused as
+  invalid.
 - The Polish errors read more plainly: a time is „data z godziną” with the forms that are read, and a value outside the physical range
   names a gap code as a possible cause.
 - The Polish texts call a climate normal „norma”, as the handbook's glossary does; it was „normalna”.

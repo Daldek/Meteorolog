@@ -167,6 +167,8 @@ class _Station(NamedTuple):
     values: dict[str, NDArray[np.float64]]
     accumulated: NDArray[np.bool_] | None
     flag_column: str | None
+    columns: dict[str, str]
+    """The column of the file each series was read from, by inline option name."""
 
 
 # --- loading --------------------------------------------------------------------------
@@ -250,7 +252,7 @@ def _load(
         days = _file_dates(table, date_column)
         accumulated: NDArray[np.bool_] | None = None
         used_flags: str | None = None
-        read: list[str] = []
+        read: dict[str, str] = {}
         for item in wanted:
             name = item.column if item.column is not None else item.variable.default
             if (
@@ -269,12 +271,12 @@ def _load(
                 limits=item.variable.limits,
                 dates=days,
             )
-            read.append(resolved)
+            read[item.variable.inline] = resolved
             if item.variable is _P:
                 accumulated, used_flags = _accumulated(table, resolved, flag_column)
         if len(read) == 1:
-            table.describe(read[0])
-        return _Station(days, values, accumulated, used_flags)
+            table.describe(*read.values())
+        return _Station(days, values, accumulated, used_flags, read)
     for option, given in (
         ("date_column", date_column),
         ("precipitation_flag_column", flag_column),
@@ -335,7 +337,7 @@ def _load(
             dates=days,
         )
         values[item.variable.inline] = array
-    return _Station(days, values, None, None)
+    return _Station(days, values, None, None, {})
 
 
 def _check_not_negative(
@@ -350,13 +352,13 @@ def _check_not_negative(
         return
     at = int(bad[0])
     if input_file is not None:
+        column = station.columns[variable.inline]
         raise InputDataError(
-            f"{input_file}: row {at + 1}: {variable.default} = {values[at]:g} is "
-            "negative",
+            f"{input_file}: row {at + 1}: {column} = {values[at]:g} is negative",
             details={
                 "path": str(input_file),
                 "reason": "negative_value",
-                "column": variable.default,
+                "column": column,
                 "row": at + 1,
                 "value": f"{values[at]:g}",
             },
@@ -365,6 +367,13 @@ def _check_not_negative(
         f"Option {variable.inline!r}: item {at} is negative ({values[at]:g})",
         details={"option": variable.inline, "reason": "out_of_range", "minimum": 0},
     )
+
+
+def _years_text(first_year: int | None, last_year: int | None) -> str:
+    """Return a period in words, open at the end that is not given."""
+    if last_year is None:
+        return f"from {first_year}"
+    return f"to {last_year}" if first_year is None else f"{first_year} to {last_year}"
 
 
 def _select(
@@ -402,7 +411,7 @@ def _select(
     if not (keep & known).any():
         present = years[known]
         raise CalculationError(
-            f"No value in the years {first_year} to {last_year}",
+            f"No value in the years {_years_text(first_year, last_year)}",
             details={
                 "reason": "no_values_in_period",
                 "first_year": first_year,
@@ -414,11 +423,10 @@ def _select(
     if keep.all():
         return station
     accumulated = None if station.accumulated is None else station.accumulated[keep]
-    return _Station(
-        station.dates[keep],
-        {key: values[keep] for key, values in station.values.items()},
-        accumulated,
-        station.flag_column,
+    return station._replace(
+        dates=station.dates[keep],
+        values={key: values[keep] for key, values in station.values.items()},
+        accumulated=accumulated,
     )
 
 
@@ -488,11 +496,10 @@ def _in_periods(station: _Station, year_type: str, result: Any) -> _Station:
     if keep.all():
         return station
     accumulated = None if station.accumulated is None else station.accumulated[keep]
-    return _Station(
-        station.dates[keep],
-        {key: values[keep] for key, values in station.values.items()},
-        accumulated,
-        station.flag_column,
+    return station._replace(
+        dates=station.dates[keep],
+        values={key: values[keep] for key, values in station.values.items()},
+        accumulated=accumulated,
     )
 
 
@@ -619,8 +626,8 @@ def climate_precipitation(
     -------
     OperationOutput
         ``result`` is the index's result of the statistics modules; the notices
-        report accumulated totals (``accumulated_totals``), a normal that cannot be
-        computed (``normal_not_computed``) and a period, or another reference
+        report accumulated totals (``accumulated_totals``), a normal of ``sums`` that
+        cannot be computed (``normal_not_computed``) and a period, or another reference
         period, shorter than 30 years (``short_reference_period``).
 
     Raises
@@ -792,7 +799,7 @@ precipitation_flag_column
                 "value": str(threshold_mm),
             },
         )
-    if min_duration_days < 1:
+    if not min_duration_days >= 1:  # NaN too
         raise InvalidParameterError(
             f"Option 'min_duration_days': must be at least 1, got {min_duration_days}",
             details={
@@ -886,7 +893,7 @@ precipitation_flag_column
     cite(attribution)
     _year_type(year_type)
     for item in scales_months:
-        if isinstance(item, bool) or int(item) != item or not 1 <= item <= 48:
+        if isinstance(item, bool) or not 1 <= item <= 48 or int(item) != item:
             raise InvalidParameterError(
                 f"Option 'scales_months': each must be a whole number from 1 to 48, "
                 f"got {item!r}",
