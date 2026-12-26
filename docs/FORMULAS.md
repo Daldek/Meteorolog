@@ -10,7 +10,7 @@
 | [Standardized precipitation index of precipitation sums](#spi) | `meteorolog.spi.spi_values` | referenced | 1 | not measured |
 | [Kaczorowska's class of a year's precipitation in % of its normal](#kaczorowska_class) | `meteorolog.spi.year_precipitation_class` | referenced | 1 | not measured |
 | [Class of a month's precipitation in % of its normal](#month_precipitation_class) | `meteorolog.spi.month_precipitation_class` | referenced | 1 | not measured |
-| [Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day](#threshold_days) | `meteorolog.temperature.threshold_days` | referenced | 1 | not measured |
+| [Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day](#threshold_days) | `meteorolog.temperature.threshold_days` | referenced | 2 | not measured |
 | [Growing and heating degree days of each day](#degree_days) | `meteorolog.temperature.daily_degree_days` | referenced | 1 | not measured |
 | [The length of the dry or wet spell ending on each day](#spell_lengths) | `meteorolog.spells.spell_lengths` | oracle only | 1 | not measured |
 | [Simple daily intensity index: the mean precipitation of a wet day](#sdii) | `meteorolog.precipitation.wet_day_intensity` | oracle only | 1 | not measured |
@@ -340,7 +340,7 @@ None.
 <a id="threshold_days"></a>
 ### Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day
 
-`meteorolog.temperature.threshold_days` · family `classification` · formula_version 1 · status **referenced** · mutation score not measured
+`meteorolog.temperature.threshold_days` · family `classification` · formula_version 2 · status **referenced** · mutation score not measured
 
 $$
 \mathrm{FD} = [T_{n} < T_f],\ \mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\ \mathrm{ID} = [T_{x} < T_i],\ \mathrm{SU} = [T_{x} > T_s],\ \mathrm{HD} = [T_{x} > T_h],\ \mathrm{TR} = [T_{n} > T_t]
@@ -387,7 +387,7 @@ Plain text: `frost: Tmin < Tf; freeze-thaw: Tmin < Tf and Tmax > Ti; ice: Tmax <
 
 - strict signs as the ETCCDI: a day exactly at a threshold is none of these days; IMGW-PIB's yearbooks count Tmin <= 0 and Tmax >= 25 or 30 °C
 - the freeze-thaw day is the „dzień przymrozkowy” of the Słownik meteorologiczny and of IMGW-PIB's normals (PRZYMROZKI); the frost day is FD
-- a flag is missing (NaN) where a temperature it needs is; the series function gives an all-missing series for one it lacks
+- a flag is missing (NaN) where a temperature it needs is; a day whose Tmin is not below Tf, or whose Tmax is not above Ti, is no freeze-thaw day whatever the other was, so no month has more of them than frost days for a missing Tmax; the series function gives an all-missing series for one it lacks
 
 **Assumptions**
 
@@ -1532,7 +1532,7 @@ None.
 | `wmo_monthly_mean` | `meteorolog._climate.monthly_means` | the mean of the daily values of a month with fewer than 11 missing days and fewer than 5 missing in a row, and at least one value | missing_days = 11.0 d (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (a) and footnote 4, p. 7: a mean is not calculated when 11 or more days are missing or 5 or more consecutive days); missing_run = 5.0 d (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (a) and footnote 4, p. 7: a mean is not calculated when 11 or more days are missing or 5 or more consecutive days) | a day of the grid without a date counts as missing | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (a) and footnote 4, p. 7: a mean is not calculated when 11 or more days are missing or 5 or more consecutive days |
 | `wmo_monthly_count` | `meteorolog._climate.monthly_counts` | the days of an event in a month whose mean could be calculated, scaled to the days of the month: the events over the days with a value times the days of the month | – | the scaling of every such month (WMO-No. 1203 gives the ratio for normals); a count is then not a whole number | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, sections 4.3.1 (d) and 4.4.1 (d), pp. 5-8 |
 | `wmo_monthly_sum` | `meteorolog._climate.monthly_totals` | the sum of the daily values of a month with every day | – | no sum of a month with a missing day | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, sections 4.3.1 (c) and 4.4.1 (c), pp. 5-8 |
-| `accumulated_totals` | `meteorolog._climate.monthly_precipitation` | a total flagged as accumulated stands for the missing days just before it when, with its own day, they are fewer than 5; a month's sum takes such totals when fewer than 11 of its days are covered by them | – | a block over the start of a month is judged on its whole length; the total counts in the month of its own day | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (c), pp. 7-8: accumulated observations that cover the full period of missing data, not 11 or more days nor 5 or more in a row |
+| `accumulated_totals` | `meteorolog._climate.monthly_precipitation` | a total flagged as accumulated stands for the missing days just before it when, with its own day, they are fewer than 5; a month's sum takes such totals when fewer than 11 of its days are covered by them | – | a block over the start of a month or of the analysed years is judged on its whole length, and a total that begins the record covers nothing; the total counts in the month of its own day | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (c), pp. 7-8: accumulated observations that cover the full period of missing data, not 11 or more days nor 5 or more in a row |
 | `wmo_normal` | `meteorolog._climate.normal` | the normal of a calendar month: the mean of its values in the years of the reference period with one, when they are at least 80 % of its years | normal_share = 4/5 - (WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9: 24 or more of 30 years) | every year of the reference period counts, those without data too; no consecutive-years criterion | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.2, pp. 8-9 |
 | `multimonth_normal` | `meteorolog._climate.multimonth_normal` | the normal of a year, half-year or season: the sum of the normals of its months for a sum or a count, their mean for a mean | – | from the monthly normals, not from the annual values (WMO-No. 1203, 4.3.3: identical without missing months) | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.3.3, p. 6 |
 | `block_extreme` | `meteorolog._climate.block_extreme` | the extreme of a month from the days that have a value, with the first date it occurs | – | an annual extreme of a statistic that needs every day is taken by its series function from complete years only | WMO (2017). WMO Guidelines on the Calculation of Climate Normals. WMO-No. 1203, Geneva, section 4.4.1 (b), p. 7: extremes regardless of missing data |

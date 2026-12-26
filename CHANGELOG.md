@@ -25,6 +25,37 @@ All notable changes to Meteorolog. The format follows
   is converted to m/s; Nogat's units table has them now. `computation_version` 5 of the
   three `wind` commands: such a file was refused before.
 
+## [0.4.1] - 2026-12-26
+
+A patch for daily series with gaps and with totals of several days. **After the upgrade,
+compute again:**
+
+- each `climate temperature` whose series has days with only one of Tmax and Tmin, if the
+  freeze-thaw days are of use;
+- each `climate precipitation` (`sums`, `seasonality`) and `climate spi` whose precipitation
+  has totals of several days (`precipitation_flag`), when it was computed for chosen `years`
+  or when the record begins with such a total.
+
+Every other result stays as it is.
+
+### Fixed
+
+- **`climate temperature`: a day that the temperature it has rules out is no missing
+  freeze-thaw day.** A day with a Tmin of 0 °C or more, or a Tmax of 0 °C or less, is not
+  one whatever the other was, but it counted as missing. In a March of 10 frost days and
+  five days without Tmax the month had 11.9 freeze-thaw days, more than frost days, or no
+  number, and with it the year, when the five days came in a row. A series without gaps
+  does not change. `formula_version` 2 of `threshold_days`, `computation_version` 4 of
+  `climate temperature`. Release 0.4.0 and those before are affected.
+- **A multi-day total at the start of the analysed years is judged on the days of the whole record.** With `years` 2020 a total
+  measured on 1 January 2020 for five or more days counted whole in January, though it is of more days than WMO-No. 1203 allows (4.4.1 c)
+  and is left out without `years`: January had a sum where it has none. A total that begins the record is left out too, since nothing
+  says how many days it covers. `climate precipitation` has `computation_version` 5 and `climate spi` 4. Only the first months of such a
+  period change, with the normals, quantiles and indices made of them. **Release 0.4.0 and those before are affected.** Compute
+  `climate precipitation` (`sums`, `seasonality`) and `climate spi` again where the precipitation has accumulated totals (`precipitation_flag`).
+
+## [0.4.0] - 2026-12-26
+
 ### Documentation
 
 - USAGE and SPEC of 0.3.0 gave the `computation_version` of the `wind` commands as 2; in
@@ -55,6 +86,13 @@ All notable changes to Meteorolog. The format follows
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes by the names.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
 
 ### Added
 

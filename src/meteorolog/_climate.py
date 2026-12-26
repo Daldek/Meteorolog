@@ -915,6 +915,9 @@ class DailyPrecipitation(NamedTuple):
         The days of the accumulated totals.
     present : NDArray[np.bool_]
         For each year of the grid, whether a day has a value.
+    too_long : NDArray[np.bool_]
+        The accumulated totals of 5 or more days by the whole record, whatever part of
+        it lies on the grid.
     """
 
     grid: DailyGrid
@@ -922,10 +925,13 @@ class DailyPrecipitation(NamedTuple):
     daily: NDArray[np.float64]
     accumulated: NDArray[np.bool_]
     present: NDArray[np.bool_]
+    too_long: NDArray[np.bool_]
 
     def monthly(self) -> NDArray[np.float64]:
         """Return the monthly sums [mm], ``(years, 12)`` (WMO-No. 1203, 4.4.1 c)."""
-        return monthly_precipitation(self.grid, self.raw, self.accumulated)
+        return monthly_precipitation(
+            self.grid, np.where(self.too_long, np.nan, self.raw), self.accumulated
+        )
 
 
 class PrecipitationRecord(NamedTuple):
@@ -957,8 +963,10 @@ class PrecipitationRecord(NamedTuple):
             If no day of ``keep`` has a value.
         """
         days, values, flags = self.days, self.values, self.accumulated
+        too_long = flags & (self._days_of_value() >= WMO_MISSING_RUN)
         if keep is not None:
             days, values, flags = days[keep], values[keep], flags[keep]
+            too_long = too_long[keep]
         grid = grid_of_values(days, np.isfinite(values), self.year_type)
         raw = grid.place(days, values)
         totals = grid.place_flags(days, flags) & np.isfinite(raw)
@@ -968,7 +976,20 @@ class PrecipitationRecord(NamedTuple):
             np.where(totals, np.nan, raw),
             totals,
             years_with_values(grid, np.isfinite(raw)),
+            grid.place_flags(days, too_long),
         )
+
+    def _days_of_value(self) -> NDArray[np.int64]:
+        """Return the days from the previous value to each one, its own included.
+
+        The first value of the record has as many as an accumulated total may not have:
+        what came before it is not known.
+        """
+        known = np.flatnonzero(np.isfinite(self.values))
+        length = np.zeros(self.values.size, dtype=np.int64)
+        length[known[:1]] = WMO_MISSING_RUN
+        length[known[1:]] = np.diff(self.days[known]).astype(np.int64)
+        return length
 
 
 def precipitation_record(
@@ -1136,7 +1157,9 @@ TIER_B: Final = (
         definition="a total flagged as accumulated stands for the missing days just "
         "before it when, with its own day, they are fewer than 5; a month's sum takes "
         "such totals when fewer than 11 of its days are covered by them",
-        convention="a block over the start of a month is judged on its whole length; "
+        convention="a block over the start of a month or of the analysed years is "
+        "judged on its whole length, and a total that begins the record covers "
+        "nothing; "
         "the total counts in the month of its own day",
         source=_wmo(
             "section 4.4.1 (c), pp. 7-8: accumulated observations that cover the full "

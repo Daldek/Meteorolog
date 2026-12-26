@@ -265,7 +265,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate precipitation",
         operation_id="meteorolog_climate_precipitation",
-        computation_version=4,
+        computation_version=5,
         summary_pl=(
             "Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, "
             "natężenie, opady duże, reżim"
@@ -560,7 +560,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate spi",
         operation_id="meteorolog_climate_spi",
-        computation_version=3,
+        computation_version=4,
         summary_pl=(
             "Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach "
             "i latach"
@@ -654,7 +654,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="climate temperature",
         operation_id="meteorolog_climate_temperature",
-        computation_version=3,
+        computation_version=4,
         summary_pl=(
             "Oblicz statystyki temperatury powietrza: średnie i normalne, dni "
             "charakterystyczne, stopniodni"
