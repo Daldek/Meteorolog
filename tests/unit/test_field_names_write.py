@@ -45,7 +45,7 @@ def test_the_fields_of_the_wind_end_in_their_units():
 
     envelope = TOOL.run_command("wind speed", options).to_dict()
 
-    assert envelope["computation_version"] == 4
+    assert envelope["computation_version"] == 6
     (table,) = envelope["result"]["tables"]
     assert table["mean_m_per_s"] == 6.5
     assert table["power_density_w_per_m2"] > 0
