@@ -8,6 +8,10 @@ All notable changes to Meteorolog. The format follows
 
 ### Fixed
 
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
 - **`climate spi` with `--years`: the sums of k months take the months of the file before the
   first analysed year.** They stopped at its January, so the SPI-12 of 2024 in a file of
   1991 to 2024 was null from January to November, and its SPI-24 all year. The fits of the
