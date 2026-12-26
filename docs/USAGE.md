@@ -152,9 +152,8 @@ speed or a gust is refused as in a daily series (above), with `first_time` inste
 -999), always; 99 to 99.999 when it occurs three times or more, and more often than all the
 other values within a tenth of it, unless it stands beside values at least half as large.
 A direction outside 0 to 360 (999) is refused as `out_of_range`. The unit in a header is
-heeded as in a daily series: `wind_speed [km/h]`, `wind_gust [kn]` and
-`wind_direction [rad]` are refused (`unit_mismatch`). Give speeds in m/s (km/h divided by
-3.6, knots times 0.514444) and directions in degrees.
+heeded as in a daily series: `wind_speed [km/h]` and `wind_gust [kn]` are converted
+(`knots`, `kt` and `kts` too), `wind_direction [rad]` is refused (`unit_mismatch`).
 
 ### The providers' lines
 

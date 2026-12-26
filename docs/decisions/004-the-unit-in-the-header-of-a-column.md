@@ -16,11 +16,11 @@ dropped too. Hydrolog converts the unit of a header or refuses it.
    column's name, the `unit` of a `hydrolog-series/1`, or a known unit in parentheses
    (`P (cm)`; `wind (10 m)` declares nothing).
 2. **Another unit of the same quantity is converted** by Nogat's units table: mm, cm, m,
-   in; degC, K, degF. The result is rounded to 1e-9, so that 273.15 K is 0 °C and no
+   in; degC, K, degF; m/s, km/h, knots (the last two since the table has them). The result is rounded to 1e-9, so that 273.15 K is 0 °C and no
    frost.
 3. **Any other text in the brackets is refused**: `validation_error` with
    `details.reason` `unit_mismatch`, `unit`, `expected`, `path`, `column`. That holds for
-   units the table lacks (km/h, knots, 0.1 mm) and for directions in radians.
+   units the table lacks (mph, 0.1 mm) and for directions in radians.
 4. **A column without a unit is in the command's unit**, as the option's description says.
 5. The codes of a gap are looked for before the conversion, with the limits of ADR-003 in
    the unit of the file.

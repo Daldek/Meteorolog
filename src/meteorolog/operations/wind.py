@@ -7,9 +7,10 @@ Obserwator's export of a station (``obserwator series export``: ``time`` in UTC,
 export's name; the unit suffix may be left out), or from inline lists with ``times``
 (ISO 8601 instants; ``Z``, an offset, or no zone, which is UTC). The instants must
 increase strictly; a speed or gust is at least 0 and a direction lies from 0 to 360,
-or the call is refused naming the item or the row of the file, and so is a column in a
-unit that does not convert to these (``wind_speed [km/h]``). A provider's code of a
-gap in a speed or a gust (999.9) is refused too (``gap_code``,
+or the call is refused naming the item or the row of the file. A speed in km/h or
+knots is converted (``wind_speed [km/h]``), and a column in a unit that does not convert
+refused (``wind_direction [rad]``). A provider's code of a gap in a speed or a gust
+(999.9) is refused too (``gap_code``,
 :func:`meteorolog.catalog.inputs.refuse_gap_codes`).
 
 ``years`` choose calendar years in UTC (by default the whole

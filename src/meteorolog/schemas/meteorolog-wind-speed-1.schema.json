@@ -12,9 +12,6 @@
     "first_time",
     "last_time",
     "percentiles",
-    "thresholds_ms",
-    "air_density_kgm3",
-    "gust_factor_min_speed_ms",
     "tables",
     "tables_left_out"
   ],
@@ -40,14 +37,29 @@
     "percentiles": {
       "type": "array"
     },
-    "thresholds_ms": {
+    "thresholds_m_per_s": {
       "type": "array"
     },
+    "thresholds_ms": {
+      "type": "array",
+      "deprecated": true,
+      "description": "The old name of `thresholds_m_per_s`"
+    },
+    "air_density_kg_per_m3": {
+      "type": "number"
+    },
     "air_density_kgm3": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `air_density_kg_per_m3`"
+    },
+    "gust_factor_min_speed_m_per_s": {
       "type": "number"
     },
     "gust_factor_min_speed_ms": {
-      "type": "number"
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `gust_factor_min_speed_m_per_s`"
     },
     "tables": {
       "type": "array"
@@ -55,5 +67,49 @@
     "tables_left_out": {
       "type": "array"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "thresholds_m_per_s"
+          ]
+        },
+        {
+          "required": [
+            "thresholds_ms"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "air_density_kg_per_m3"
+          ]
+        },
+        {
+          "required": [
+            "air_density_kgm3"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "gust_factor_min_speed_m_per_s"
+          ]
+        },
+        {
+          "required": [
+            "gust_factor_min_speed_ms"
+          ]
+        }
+      ]
+    }
+  ]
 }

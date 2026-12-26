@@ -4488,7 +4488,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -4972,7 +4972,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` + `direction_deg` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"
@@ -5441,7 +5441,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`), and so is a column in a unit that does not convert (`wind_speed [km/h]`; `unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
+            "description": "CSV or JSON file with the station's hourly or ten-minute wind, e.g. Obserwator's export (`obserwator series export`): the columns `time` (UTC), `wind_speed [m/s]`, `wind_direction [deg]` and, when present, `wind_gust [m/s]`, found by the `*_column` options. A provider's code of a gap in a speed or gust (999.9, -999) is refused (`gap_code`). Speeds in km/h and knots (`wind_speed [km/h]`, `[kn]`) are converted; a column in a unit that does not convert (`[rad]`) is refused (`unit_mismatch`). Give exactly one of these alternatives: `times` + `speed_m_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-meteorolog-type": "path"

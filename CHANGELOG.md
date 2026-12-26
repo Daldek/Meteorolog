@@ -4,6 +4,27 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### The data model: both names are read (Nogat DAT)
+
+- A series `hydrolog-series/1` may name its `provider`, `station_code` (or `station`),
+  `dataset` and `interval`. A field the reader does not know no longer refuses the file:
+  it is passed over, with the notice `unknown_field` when the series is a file of its own.
+- The schemas of the `climate` and `wind` results name the fields that will end in
+  `_degc`, `_m_per_s` and `_kg_per_m3` beside those with `_c`, `_ms` and `_kgm3`, which
+  are `deprecated` in them and still written (Nogat AGI-4.1).
+- Times without a zone are read as UTC, as before, and the result now says so
+  (`assumed_utc`, DAT-3.2).
+- The hydrological year is Statystyk's (`statystyk.hydrological_year`, DAT-3.4); the
+  years are the same.
+
+### Speeds in km/h and knots
+
+- A `wind_speed` or `wind_gust` whose header declares `km/h` or `kn` (`knots`, `kt`, `kts`)
+  is converted to m/s; Nogat's units table has them now. `computation_version` 5 of the
+  three `wind` commands: such a file was refused before.
+
 ## [0.4.1] - 2026-12-26
 
 A patch for daily series with gaps and with totals of several days. **After the upgrade,
