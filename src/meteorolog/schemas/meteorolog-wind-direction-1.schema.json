@@ -13,7 +13,6 @@
     "last_time",
     "sectors",
     "sector_width_deg",
-    "calm_ms",
     "tables",
     "tables_left_out"
   ],
@@ -42,8 +41,13 @@
     "sector_width_deg": {
       "type": "number"
     },
-    "calm_ms": {
+    "calm_m_per_s": {
       "type": "number"
+    },
+    "calm_ms": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `calm_m_per_s`"
     },
     "tables": {
       "type": "array"
@@ -51,5 +55,21 @@
     "tables_left_out": {
       "type": "array"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "calm_m_per_s"
+          ]
+        },
+        {
+          "required": [
+            "calm_ms"
+          ]
+        }
+      ]
+    }
+  ]
 }

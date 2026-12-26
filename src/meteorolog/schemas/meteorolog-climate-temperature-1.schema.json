@@ -48,29 +48,69 @@
     "period": {
       "type": "object"
     },
+    "frost_tmin_degc": {
+      "type": "number"
+    },
     "frost_tmin_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `frost_tmin_degc`"
+    },
+    "ice_tmax_degc": {
       "type": "number"
     },
     "ice_tmax_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `ice_tmax_degc`"
+    },
+    "summer_tmax_degc": {
       "type": "number"
     },
     "summer_tmax_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `summer_tmax_degc`"
+    },
+    "hot_tmax_degc": {
       "type": "number"
     },
     "hot_tmax_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `hot_tmax_degc`"
+    },
+    "tropical_tmin_degc": {
       "type": "number"
     },
     "tropical_tmin_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `tropical_tmin_degc`"
+    },
+    "growing_base_degc": {
       "type": "number"
     },
     "growing_base_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `growing_base_degc`"
+    },
+    "heating_base_degc": {
       "type": "number"
     },
     "heating_base_c": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `heating_base_degc`"
+    },
+    "heating_limit_degc": {
       "type": "number"
     },
     "heating_limit_c": {
-      "type": "number"
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `heating_limit_degc`"
     }
   }
 }

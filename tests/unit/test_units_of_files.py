@@ -186,9 +186,8 @@ WIND = "time,wind_speed [{speed}],wind_direction [{direction}],wind_gust [{gust}
 @pytest.mark.parametrize(
     ("command", "changed"),
     [
-        ("wind speed", {"speed": "km/h"}),
-        ("wind speed", {"gust": "kn"}),
-        ("wind rose", {"speed": "kn"}),
+        ("wind speed", {"speed": "mph"}),
+        ("wind speed", {"gust": "deg"}),
         ("wind rose", {"direction": "rad"}),
         ("wind direction", {"direction": "rad"}),
     ],
@@ -207,6 +206,31 @@ def test_a_wind_in_a_unit_that_does_not_convert_is_refused(tmp_path, command, ch
         _result(command, path)
     assert caught.value.details["reason"] == "unit_mismatch"
     assert caught.value.details["unit"] == next(iter(changed.values()))
+
+
+@pytest.mark.parametrize(
+    ("unit", "metres_per_second"),
+    [("km/h", 1000 / 3600), ("kn", 1852 / 3600), ("knots", 1852 / 3600)],
+)
+@pytest.mark.parametrize("command", ["wind rose", "wind speed", "wind direction"])
+def test_a_wind_in_km_per_h_or_knots_gives_the_same_result(
+    tmp_path, command, unit, metres_per_second
+):
+    """Speeds on the bounds of the Beaufort classes stay in their classes."""
+    speeds = [0.3, 0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7]
+
+    def table(name: str, text: str, factor: float) -> Path:
+        rows = [
+            f"2024-01-01T{hour:02d}:00Z,{speed / factor!r},{hour * 15}"
+            for hour, speed in enumerate(speeds)
+        ]
+        path = tmp_path / name
+        header = f"time,wind_speed [{text}],wind_direction [deg]"
+        path.write_text("\n".join([header, *rows]), encoding="utf-8")
+        return path
+
+    expected = _result(command, table("a.csv", "m/s", 1.0))
+    assert _result(command, table("b.csv", unit, metres_per_second)) == expected
 
 
 def test_a_separator_of_thousands_is_refused(tmp_path):
