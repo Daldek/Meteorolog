@@ -16,6 +16,9 @@ fields by document id; a new field of an existing document goes there. The docum
 of Szkarpawa's own commands (``config show`` and the group ``commands``) and the plan
 of an example with ``check`` are the framework's, not generated here.
 
+A field that is being renamed (Nogat DAT-10) stands under its present name and, marked
+``deprecated``, under the old one it is still written with; a document has either.
+
 Usage::
 
     uv run scripts/generate_result_schemas.py            # write the schemas
@@ -31,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from szkarpawa import Command
+from szkarpawa.testing.schemas import with_both_names
 
 from meteorolog.tool import TOOL
 
@@ -96,7 +100,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         else:
             properties[key] = {"type": _merge_types(found)}
     stem = schema_id.replace("/", "-")
-    return {
+    written = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE}/{stem}.schema.json",
         "title": schema_id,
@@ -109,6 +113,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         "required": required,
         "properties": properties,
     }
+    return with_both_names(written, "Meteorolog")
 
 
 def _example_options(command: Command, number: int, scratch: Path) -> dict[str, Any]:

@@ -59,6 +59,7 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import hydrological_year, hydrological_year_start
 from szkarpawa import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
@@ -123,25 +124,27 @@ def calendar_month(dates: NDArray[np.datetime64]) -> NDArray[np.int64]:
 def year_of(dates: NDArray[np.datetime64], year_type: str) -> NDArray[np.int64]:
     """Return the year of each date.
 
-    Calendar, hydrological (November and December count in the year that follows) or
-    snow season (August to December do).
+    Calendar, hydrological (Statystyk's, Nogat DAT-3.4) or snow season (August to
+    December count in the year that follows).
     """
+    if year_type == "hydrological":
+        return hydrological_year(dates)
     years = calendar_year(dates)
-    start = _START_MONTHS[year_type]
-    if start == 1:
+    if year_type == "calendar":
         return years
     shifted: NDArray[np.int64] = np.where(
-        calendar_month(dates) >= start, years + 1, years
+        calendar_month(dates) >= _START_MONTHS[SNOW_SEASON], years + 1, years
     )
     return shifted
 
 
 def year_start(year: int, year_type: str) -> np.datetime64:
     """Return the first day of a year: 1 January, or 1 November or 1 August before."""
-    start = _START_MONTHS[year_type]
-    if start == 1:
+    if year_type == "hydrological":
+        return hydrological_year_start(year)
+    if year_type == "calendar":
         return np.datetime64(f"{year:04d}-01-01", "D")
-    return np.datetime64(f"{year - 1:04d}-{start:02d}-01", "D")
+    return np.datetime64(f"{year - 1:04d}-{_START_MONTHS[SNOW_SEASON]:02d}-01", "D")
 
 
 class DailyGrid(NamedTuple):
