@@ -670,3 +670,27 @@ def test_a_period_without_a_speed_is_a_calculation_error():
 
     assert caught.value.details["reason"] == "no_values_in_period"
     assert caught.value.details["available"] == [2024, 2024]
+
+
+@pytest.mark.parametrize("function", [wind_rose, wind_direction])
+def test_a_table_of_variable_winds_alone_is_counted(function):
+    """They are observations of a wind without one direction, not missing ones."""
+    nan = float("nan")
+    found = function(
+        ["2024-07-01T00", "2024-07-01T01", "2024-08-01T00", "2024-09-01T00"],
+        [1.0, 1.5, 2.0, 2.0],
+        [nan, nan, 90.0, nan],
+        direction_variable=[1.0, 1.0, 0.0, 0.0],
+        by="month",
+    )
+    july, august = found.tables
+    assert (july.month, july.variable_count, july.calm_count, july.missing) == (
+        7,
+        2,
+        0,
+        0,
+    )
+    assert july.calm_share == 0.0
+    assert july.prevailing_sector is None
+    assert august.variable_count == 0
+    assert found.tables_left_out == [9]

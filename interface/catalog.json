@@ -1364,7 +1364,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "One `index` per call: `means` (monthly and annual Tmean, Tmax, Tmin, the normal of a reference period and anomaly, extremes), `days` (frost days FD, freeze-thaw Tmin < 0 < Tmax, ice, summer, hot days, tropical nights), `degree_days` (growing above 5 °C; heating 18 − Tmean when Tmean ≤ 15 °C, Eurostat; whole year), `range` (mean daily range). Missing days by WMO-No. 1203.",
       "effects": {
         "destructive": false,
@@ -2397,7 +2397,7 @@
     },
     {
       "check": null,
-      "computation_version": 7,
+      "computation_version": 8,
       "description": "Per table (`by`), calms (`calm_m_per_s`) left out: the prevailing sector of `sectors` with its share, the speed-weighted resultant wind (direction, speed, the mean speed, the steadiness = resultant speed / mean speed; Berkovic, 2018) and the mean direction of the unit vectors. The resultant is `statystyk.mean_vector`.",
       "effects": {
         "destructive": false,
@@ -2747,7 +2747,7 @@
     },
     {
       "check": "wind rose",
-      "computation_version": 7,
+      "computation_version": 8,
       "description": "The observations of each table (`by`) in `sectors` direction sectors (sector 0 on north) and the speed classes `class_bounds_m_per_s` (default the Beaufort scale, WMO-No. 8) from the calm threshold `calm_m_per_s`; calms and variable winds apart. `output`: the roses as one SVG with the data's attribution.",
       "effects": {
         "destructive": true,

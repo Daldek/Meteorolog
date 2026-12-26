@@ -3,12 +3,12 @@ name = "threshold_days"
 title = "Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day"
 function = "meteorolog.temperature.threshold_days"
 family = "classification"
-formula_version = 1
+formula_version = 2
 status = "referenced"
 equation = "frost: Tmin < Tf; freeze-thaw: Tmin < Tf and Tmax > Ti; ice: Tmax < Ti; summer: Tmax > Ts; hot: Tmax > Th; tropical night: Tmin > Tt; 1 when it holds, else 0 (the ETCCDI: Tf = Ti = 0, Ts = 25, Tt = 20 °C; Th = 30 °C)"
 latex = "\\mathrm{FD} = [T_{n} < T_f],\\ \\mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\\ \\mathrm{ID} = [T_{x} < T_i],\\ \\mathrm{SU} = [T_{x} > T_s],\\ \\mathrm{HD} = [T_{x} > T_h],\\ \\mathrm{TR} = [T_{n} > T_t]"
 validation = "none: a classification of a day"
-conventions = ["strict signs as the ETCCDI: a day exactly at a threshold is none of these days; IMGW-PIB's yearbooks count Tmin <= 0 and Tmax >= 25 or 30 °C", "the freeze-thaw day is the „dzień przymrozkowy” of the Słownik meteorologiczny and of IMGW-PIB's normals (PRZYMROZKI); the frost day is FD", "a flag is missing (NaN) where a temperature it needs is; the series function gives an all-missing series for one it lacks"]
+conventions = ["strict signs as the ETCCDI: a day exactly at a threshold is none of these days; IMGW-PIB's yearbooks count Tmin <= 0 and Tmax >= 25 or 30 °C", "the freeze-thaw day is the „dzień przymrozkowy” of the Słownik meteorologiczny and of IMGW-PIB's normals (PRZYMROZKI); the frost day is FD", "a flag is missing (NaN) where a temperature it needs is; a day whose Tmin is not below Tf, or whose Tmax is not above Ti, is no freeze-thaw day whatever the other was, so no month has more of them than frost days for a missing Tmax; the series function gives an all-missing series for one it lacks"]
 assumptions = []
 notices = []
 reference_cases = ["tests/fixtures/formulas/meteo-indices-cases.json"]
@@ -267,7 +267,7 @@ high_inclusive = true
 name = "freeze_thaw"
 unit = "-"
 kind = "real_array"
-description = "1 on a freeze-thaw day; NaN without both."
+description = "1 on a freeze-thaw day; 0 where one temperature rules it out, NaN where the missing one decides."
 gaps_allowed = true
 
 [outputs.physical]

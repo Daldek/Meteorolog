@@ -8,6 +8,19 @@ All notable changes to Meteorolog. The format follows
 
 ### Fixed
 
+- **`climate temperature`: a day without Tmax whose Tmin is not below 0 °C is no freeze-thaw
+  day, not an unknown one** (and one without Tmin whose Tmax is not above 0 °C). Such days
+  shortened the month that the count is scaled to, so a month could have more freeze-thaw
+  than frost days: 11.9 for 10 with five days of a March without Tmax; five in a row left
+  the month and the year without a number. Months without gaps keep theirs. Releases up to
+  0.4.0 are affected.
+- **`wind rose` and `wind direction`: a table of variable winds alone is counted** with its
+  `variable_count`; it was left out (`tables_left_out`), and a whole record of them was
+  refused as missing (`calculation_error`).
+- The texts say that the DTR of a year weighs its months alike, where the ETCCDI weighs the
+  days; that McKee et al. (1993) start at 3 months; and that the limits of `step_changes`
+  are Meteorolog's own.
+- `formula_version` 2 of `threshold_days`; `computation_version` rises for the three commands.
 - The Polish errors read more plainly: a time is „data z godziną” with the forms that are read, and a value outside the physical range
   names a gap code as a possible cause.
 - The Polish texts call a climate normal „norma”, as the handbook's glossary does; it was „normalna”.
