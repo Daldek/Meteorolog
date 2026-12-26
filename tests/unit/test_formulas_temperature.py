@@ -32,6 +32,7 @@ from meteorolog.temperature import (
     THRESHOLD_DAYS,
     daily_degree_days,
     degree_days,
+    temperature_days,
     threshold_days,
 )
 from meteorolog.tool import TOOL
@@ -155,3 +156,29 @@ def test_the_days_record_the_version_of_their_formula():
     assert envelope["formula_versions"] == {
         "threshold_days": THRESHOLD_DAYS.formula_version
     }
+
+
+def test_a_month_has_no_more_freeze_thaw_than_frost_days_for_a_missing_tmax():
+    """Five days of a March without Tmax and a Tmin of 5 °C are no freeze-thaw days."""
+    dates = np.arange(np.datetime64("2021-01-01"), np.datetime64("2022-01-01"))
+    tmin, tmax = np.full(365, 5.0), np.full(365, 12.0)
+    tmin[59:69], tmax[59:69] = -2.0, 6.0
+    tmax[70:75] = np.nan
+    year = temperature_days(dates, tmax_c=tmax, tmin_c=tmin).years[0]
+    assert (year.months[2].frost_days, year.months[2].freeze_thaw_days) == (10.0, 10.0)
+    assert year.freeze_thaw_days == 10.0
+    assert year.summer_days is None  # Tmax decides alone, five in a row are missing
+
+
+def test_a_freeze_thaw_day_needs_the_temperature_that_decides():
+    nan = float("nan")
+    found = threshold_days(
+        [nan, nan, 5.0, -1.0, 5.0],
+        [-2.0, 1.0, nan, nan, -2.0],
+        0.0,
+        0.0,
+        25.0,
+        30.0,
+        20.0,
+    )
+    np.testing.assert_array_equal(found.freeze_thaw, [nan, 0.0, nan, 0.0, 1.0])

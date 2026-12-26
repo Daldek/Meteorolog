@@ -42,6 +42,36 @@ def _numbers(rows: list[dict[str, str]], column: str) -> list[float]:
 class TestMonthlyRulesOfWmo1203:
     """Sums need every day; a counted accumulated total stands for its days."""
 
+    @pytest.mark.parametrize(("missing", "january"), [(3, 25.0), (4, None)])
+    def test_a_total_at_the_start_of_the_years_has_its_whole_length(
+        self, missing, january
+    ):
+        """The days it covers in the year before were cut off with that year."""
+        dates = np.arange("2019-01-01", "2021-01-01", dtype="datetime64[D]")
+        values = np.zeros(dates.size)
+        first = int(np.flatnonzero(dates == np.datetime64("2020-01-01"))[0])
+        values[first - missing : first] = np.nan
+        values[first] = 25.0
+        flags = dates == np.datetime64("2020-01-01")
+
+        whole = precipitation_sums(values, dates, accumulated=flags)
+        year = precipitation_sums(
+            values, dates, accumulated=flags, first_year=2020, last_year=2020
+        )
+
+        assert whole.years[1].months[0].total_mm == january
+        assert year.years[0].months[0].total_mm == january
+
+    def test_a_total_that_begins_the_record_covers_an_unknown_time(self):
+        dates = np.arange("2020-01-01", "2020-03-01", dtype="datetime64[D]")
+        values = np.zeros(dates.size)
+        values[0] = 25.0
+        flags = values > 0
+
+        result = precipitation_sums(values, dates, accumulated=flags)
+
+        assert [m.total_mm for m in result.years[0].months[:2]] == [None, 0.0]
+
     def test_a_month_with_a_missing_day_has_no_sum(self):
         dates = _days("2001-01-01", 31)
         values = [1.0] * 31
