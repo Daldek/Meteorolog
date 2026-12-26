@@ -10,7 +10,7 @@
 | [Standardized precipitation index of precipitation sums](#spi) | `meteorolog.spi.spi_values` | referenced | 1 | not measured |
 | [Kaczorowska's class of a year's precipitation in % of its normal](#kaczorowska_class) | `meteorolog.spi.year_precipitation_class` | referenced | 1 | not measured |
 | [Class of a month's precipitation in % of its normal](#month_precipitation_class) | `meteorolog.spi.month_precipitation_class` | referenced | 1 | not measured |
-| [Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day](#threshold_days) | `meteorolog.temperature.threshold_days` | referenced | 1 | not measured |
+| [Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day](#threshold_days) | `meteorolog.temperature.threshold_days` | referenced | 2 | not measured |
 | [Growing and heating degree days of each day](#degree_days) | `meteorolog.temperature.daily_degree_days` | referenced | 1 | not measured |
 | [The length of the dry or wet spell ending on each day](#spell_lengths) | `meteorolog.spells.spell_lengths` | oracle only | 1 | not measured |
 | [Simple daily intensity index: the mean precipitation of a wet day](#sdii) | `meteorolog.precipitation.wet_day_intensity` | oracle only | 1 | not measured |
@@ -340,7 +340,7 @@ None.
 <a id="threshold_days"></a>
 ### Frost, freeze-thaw, ice, summer and hot days and tropical nights of a day
 
-`meteorolog.temperature.threshold_days` · family `classification` · formula_version 1 · status **referenced** · mutation score not measured
+`meteorolog.temperature.threshold_days` · family `classification` · formula_version 2 · status **referenced** · mutation score not measured
 
 $$
 \mathrm{FD} = [T_{n} < T_f],\ \mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\ \mathrm{ID} = [T_{x} < T_i],\ \mathrm{SU} = [T_{x} > T_s],\ \mathrm{HD} = [T_{x} > T_h],\ \mathrm{TR} = [T_{n} > T_t]
@@ -387,7 +387,7 @@ Plain text: `frost: Tmin < Tf; freeze-thaw: Tmin < Tf and Tmax > Ti; ice: Tmax <
 
 - strict signs as the ETCCDI: a day exactly at a threshold is none of these days; IMGW-PIB's yearbooks count Tmin <= 0 and Tmax >= 25 or 30 °C
 - the freeze-thaw day is the „dzień przymrozkowy” of the Słownik meteorologiczny and of IMGW-PIB's normals (PRZYMROZKI); the frost day is FD
-- a flag is missing (NaN) where a temperature it needs is; the series function gives an all-missing series for one it lacks
+- a flag is missing (NaN) where a temperature it needs is; a day whose Tmin is not below Tf, or whose Tmax is not above Ti, is no freeze-thaw day whatever the other was, so no month has more of them than frost days for a missing Tmax; the series function gives an all-missing series for one it lacks
 
 **Assumptions**
 
