@@ -1,14 +1,14 @@
 # Meteorolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.4.2` (tag `v0.4.2`, 2026-12-26): the
+**Status:** living specification of version `0.5.0` (tag `v0.5.0`, 2026-12-27): the
 meteorological statistics cut from Hydrolog `0.12.0` and the wind; decisions:
 [DECISIONS.md](DECISIONS.md); usage:
 [USAGE.md](USAGE.md); formulas: [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.8.1` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.9.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `meteorolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing` (corpus, formulas). Statystyk `v0.5.2` (git tag): the run logic of
+`szkarpawa.testing` (corpus, formulas). Statystyk `v0.6.0` (git tag): the run logic of
 the spells (`statystyk.events`), the counting of the rose and the resultant vector
 (`statystyk.directions`). NumPy and SciPy for the computations.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
@@ -469,7 +469,7 @@ provider's code of a gap; `0.4.0` (2026-12-26) gives the options the names of on
 convention; `0.4.1` (2026-12-26) counts no missing freeze-thaw day where one temperature
 rules it out, and judges an accumulated total on the whole record; `0.4.2` (2026-12-26)
 reads a document under the former and the present names of its fields, and a wind in km/h or
-knots. Semantic versioning
+knots; `0.5.0` (2026-12-27) writes the present names of the fields and takes the former names of options no more. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y.
