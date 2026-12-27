@@ -43,8 +43,8 @@ Four hours of wind, one of them a calm, in four sectors and two classes:
 >>> times = np.array(["2024-07-01T00", "2024-07-01T01", "2024-07-01T02",
 ...                   "2024-07-01T03"], dtype="datetime64[s]")
 >>> found = wind_rose(times, [3.2, 0.3, 5.8, 7.1], [270.0, 90.0, 255.0, 10.0],
-...                   sectors=8, class_bounds_ms=[0.0, 5.0])
->>> found.class_bounds_ms, found.tables[0].counts[6], found.tables[0].calm_count
+...                   sectors=8, class_bounds_m_per_s=[0.0, 5.0])
+>>> found.class_bounds_m_per_s, found.tables[0].counts[6], found.tables[0].calm_count
 ([0.5, 5.0], [1, 1], 1)
 >>> round(wind_power_density([2.0, 4.0], 1.25), 9)
 22.5
@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Any, Final, NamedTuple
 
@@ -256,7 +256,7 @@ def _number(option: str, value: float, *, minimum: float, exclusive: bool) -> fl
             f"Option {option!r}: must be {word} {minimum:g}, got {number:g}",
             details={
                 "option": option,
-                "reason": "out_of_range" if exclusive else "minimum",
+                "reason": "out_of_range",
                 "value": str(number),
             },
         )
@@ -417,7 +417,7 @@ def table_groups(
 
 
 def speed_classes(
-    class_bounds_ms: Sequence[float] | NDArray[Any], calm_ms: float
+    class_bounds_m_per_s: Sequence[float] | NDArray[Any], calm_m_per_s: float
 ) -> list[float]:
     """Return the lower bounds of the speed classes of a rose, from the calm threshold.
 
@@ -427,10 +427,10 @@ def speed_classes(
 
     Parameters
     ----------
-    class_bounds_ms : array_like of float
+    class_bounds_m_per_s : array_like of float
         Lower bounds of the classes [m/s], at least 0 and strictly increasing; the
         last class is open.
-    calm_ms : float
+    calm_m_per_s : float
         A speed below it is a calm [m/s], at least 0.
 
     Returns
@@ -442,7 +442,7 @@ def speed_classes(
     ------
     InvalidParameterError
         If a bound is missing, negative or not above the one before it, or
-        ``calm_ms`` is not a number of at least 0.
+        ``calm_m_per_s`` is not a number of at least 0.
 
     Examples
     --------
@@ -451,8 +451,8 @@ def speed_classes(
     >>> speed_classes([0.0, 2.0, 4.0], 0.0)
     [0.0, 2.0, 4.0]
     """
-    calm = _number("calm_m_per_s", calm_ms, minimum=0.0, exclusive=False)
-    bounds = check_bounds("class_bounds_m_per_s", class_bounds_ms)
+    calm = _number("calm_m_per_s", calm_m_per_s, minimum=0.0, exclusive=False)
+    bounds = check_bounds("class_bounds_m_per_s", class_bounds_m_per_s)
     return [calm, *(float(bound) for bound in bounds if bound > calm)]
 
 
@@ -490,17 +490,22 @@ class RoseTable(JsonResultMixin):
     year, season, month : int, str or None
         The key of the table (:class:`TableKey`); all ``None`` for the period.
     total : int
-        Observations counted, calms included.
+        Observations counted, calms and variable winds included.
     missing : int
-        Observations without a speed, or above the calm threshold without a
-        direction.
+        Observations without a speed, or above the calm threshold with neither a
+        direction nor the word that it varied.
     calm_count : int
         Calms: speeds below the threshold, whatever their direction.
     calm_share : float
         ``calm_count`` over ``total``.
+    variable_count : int
+        Variable winds: speeds at or above the threshold without one direction. They
+        are in no sector and no class.
+    variable_share : float
+        ``variable_count`` over ``total``.
     counts : list of list of int
         Observations per sector (rows, the first centred on north) and speed class
-        (columns), calms left out.
+        (columns), calms and variable winds left out.
     shares : list of list of float
         ``counts`` over ``total``.
     sector_counts, class_counts : list of int
@@ -509,7 +514,7 @@ class RoseTable(JsonResultMixin):
         Those sums over ``total``.
     prevailing_sector : int or None
         The sector with the most observations, the first of a tie; ``None`` when
-        every observation is a calm.
+        no observation has a direction.
     prevailing_direction_deg : float or None
         The centre of the prevailing sector [degrees].
     """
@@ -521,6 +526,8 @@ class RoseTable(JsonResultMixin):
     missing: int
     calm_count: int
     calm_share: float
+    variable_count: int
+    variable_share: float
     counts: list[list[int]]
     shares: list[list[float]]
     sector_counts: list[int]
@@ -552,13 +559,14 @@ class WindRose(JsonResultMixin):
         from].
     sector_edges_deg : list of list of float
         The anticlockwise (included) and clockwise (excluded) edge of each sector.
-    calm_ms : float
+    calm_m_per_s : float
         A speed below it is a calm [m/s].
-    class_bounds_ms : list of float
+    class_bounds_m_per_s : list of float
         The lower bound of each speed class [m/s], the first the calm threshold; the
         last class is open.
     tables : list of RoseTable
-        One rose per table with an observation counted, in time or calendar order.
+        One rose per table with an observation counted, a calm, a direction or a
+        variable wind, in time or calendar order.
     tables_left_out : list of int or str
         The keys of the tables whose every observation is missing.
     """
@@ -572,48 +580,53 @@ class WindRose(JsonResultMixin):
     sector_width_deg: float
     sector_centres_deg: list[float]
     sector_edges_deg: list[list[float]]
-    calm_ms: float
-    class_bounds_ms: list[float]
+    calm_m_per_s: float
+    class_bounds_m_per_s: list[float]
     tables: list[RoseTable]
     tables_left_out: list[int | str]
 
 
 def wind_rose(
     times: NDArray[np.datetime64] | Sequence[object],
-    speeds_ms: NDArray[np.float64] | Sequence[float],
+    speeds_m_per_s: NDArray[np.float64] | Sequence[float],
     directions_deg: NDArray[np.float64] | Sequence[float],
     *,
     sectors: int = DEFAULT_SECTORS,
-    class_bounds_ms: Sequence[float] | NDArray[Any] = BEAUFORT_BOUNDS_MS,
-    calm_ms: float = DEFAULT_CALM_MS,
+    class_bounds_m_per_s: Sequence[float] | NDArray[Any] = BEAUFORT_BOUNDS_MS,
+    calm_m_per_s: float = DEFAULT_CALM_MS,
     by: str = "period",
+    direction_variable: NDArray[np.float64] | Sequence[float] | None = None,
 ) -> WindRose:
     """Count the observations of each table by direction sector and speed class.
 
-    Each table is :func:`statystyk.rose` of its observations: sector 0
-    centred on north, each sector half-open ``[c - w/2, c + w/2)`` and 360 north;
-    the classes of :func:`speed_classes`, half-open, the last open; a speed below
-    ``calm_ms`` is a calm whatever its direction. An observation without a speed, or
-    above the calm threshold without a direction, is missing.
+    Each table is :func:`statystyk.rose` of its observations: sector 0 centred on north,
+    each sector half-open ``[c - w/2, c + w/2)`` and 360 north; the classes of
+    :func:`speed_classes`, half-open, the last open; a speed below ``calm_m_per_s`` is a
+    calm whatever its direction, and one at or above it whose direction varied
+    (``direction_variable``) is counted apart like the calms. An observation without a
+    speed, or above the calm threshold with neither, is missing.
 
     Parameters
     ----------
     times : array_like of datetime64
         The instants of the observations, UTC.
-    speeds_ms : array_like of float
+    speeds_m_per_s : array_like of float
         The mean speed of each [m/s], at least 0; ``NaN`` is missing.
     directions_deg : array_like of float
         The direction the wind blows from [degrees clockwise from north, 0 to 360];
         ``NaN`` is missing.
     sectors : {8, 16, 36}, optional
         The number of direction sectors, by default 16.
-    class_bounds_ms : array_like of float, optional
+    class_bounds_m_per_s : array_like of float, optional
         The lower bounds of the speed classes [m/s], by default the Beaufort scale
         (:data:`BEAUFORT_BOUNDS_MS`).
-    calm_ms : float, optional
+    calm_m_per_s : float, optional
         The calm threshold [m/s], by default 0.5.
     by : {"period", "year", "season", "month"}, optional
         The tables (:func:`table_groups`), by default one of the whole period.
+    direction_variable : array_like of float, optional
+        1 where the wind had no one direction, else 0; ``NaN`` is not known. The
+        direction beside a 1 is not read.
 
     Returns
     -------
@@ -630,11 +643,12 @@ def wind_rose(
     """
     _choice("sectors", sectors, SECTOR_CHOICES)
     stamps = _times(times)
-    speeds = _series("speeds_ms", speeds_ms, stamps.size)
+    speeds = _series("speeds_m_per_s", speeds_m_per_s, stamps.size)
     directions = _series("directions_deg", directions_deg, stamps.size)
-    _outside("speeds_ms", speeds, 0.0, None)
+    _outside("speeds_m_per_s", speeds, 0.0, None)
     _outside("directions_deg", directions, 0.0, 360.0)
-    classes = speed_classes(class_bounds_ms, calm_ms)
+    classes = speed_classes(class_bounds_m_per_s, calm_m_per_s)
+    varied, directions = _varied(direction_variable, speeds, directions, classes[0])
     groups = table_groups(stamps, by)
     first_year, last_year, first_time, last_time = _period(stamps, speeds)
     tables: list[RoseTable] = []
@@ -650,23 +664,33 @@ def wind_rose(
                 calm=classes[0],
             )
         except CalculationError:
-            left_out.append(_key_value(key))
-            continue
+            if not varied[rows].any():
+                left_out.append(_key_value(key))
+                continue
+            # variable winds alone: a rose of zeros, from one calm taken out again
+            one_calm = rose([0.0], [0.0], sectors=int(sectors), bounds=classes, calm=1)
+            found = replace(
+                one_calm, calm_count=0, total=0, missing=int(speeds[rows].size)
+            )
+        variable = int(varied[rows].sum())
+        total = found.total + variable
         tables.append(
             RoseTable(
                 year=key.year,
                 season=key.season,
                 month=key.month,
-                total=found.total,
-                missing=found.missing,
+                total=total,
+                missing=found.missing - variable,
                 calm_count=found.calm_count,
-                calm_share=found.calm_share,
+                calm_share=found.calm_count / total,
+                variable_count=variable,
+                variable_share=variable / total,
                 counts=found.counts,
-                shares=found.shares,
+                shares=[_shares(counts, total) for counts in found.counts],
                 sector_counts=found.sector_counts,
-                sector_shares=found.sector_shares,
+                sector_shares=_shares(found.sector_counts, total),
                 class_counts=found.class_counts,
-                class_shares=found.class_shares,
+                class_shares=_shares(found.class_counts, total),
                 prevailing_sector=found.prevailing_sector,
                 prevailing_direction_deg=found.prevailing_direction,
             )
@@ -683,11 +707,42 @@ def wind_rose(
         sector_width_deg=found.sector_width,
         sector_centres_deg=found.sector_centres,
         sector_edges_deg=found.sector_edges,
-        calm_ms=classes[0],
-        class_bounds_ms=classes,
+        calm_m_per_s=classes[0],
+        class_bounds_m_per_s=classes,
         tables=tables,
         tables_left_out=left_out,
     )
+
+
+def _shares(counts: Sequence[int], total: int) -> list[float]:
+    return [count / total for count in counts]
+
+
+def _varied(
+    direction_variable: NDArray[np.float64] | Sequence[float] | None,
+    speeds: NDArray[np.float64],
+    directions: NDArray[np.float64],
+    calm: float,
+) -> tuple[NDArray[np.bool_], NDArray[np.float64]]:
+    """Return the variable winds, no calms, and the directions without theirs."""
+    if direction_variable is None:
+        return np.zeros(speeds.size, dtype=bool), directions
+    said = _series("direction_variable", direction_variable, speeds.size)
+    neither = np.flatnonzero(~np.isnan(said) & (said != 0.0) & (said != 1.0))
+    if neither.size:
+        index = int(neither[0])
+        raise InvalidParameterError(
+            f"Option 'direction_variable': item {index} ({said[index]:g}) is neither "
+            "0 nor 1",
+            details={
+                "option": "direction_variable",
+                "reason": "out_of_range",
+                "index": index,
+                "value": float(said[index]),
+            },
+        )
+    varies = said == 1.0
+    return varies & (speeds >= calm), np.where(varies, np.nan, directions)
 
 
 def _key_value(key: TableKey) -> int | str:
@@ -725,11 +780,11 @@ class TensOfDegrees(NamedTuple):
 
 def tens_of_degrees(
     times: NDArray[np.datetime64],
-    speeds_ms: NDArray[np.float64],
+    speeds_m_per_s: NDArray[np.float64],
     directions_deg: NDArray[np.float64],
     *,
     sectors: int,
-    calm_ms: float,
+    calm_m_per_s: float,
     by: str,
 ) -> TensOfDegrees | None:
     """Find the tables whose every direction is a multiple of ten degrees.
@@ -741,11 +796,11 @@ def tens_of_degrees(
 
     Parameters
     ----------
-    times, speeds_ms, directions_deg : numpy.ndarray
+    times, speeds_m_per_s, directions_deg : numpy.ndarray
         The series, as :func:`wind_rose` takes it.
     sectors : int
         The number of direction sectors.
-    calm_ms : float
+    calm_m_per_s : float
         The calm threshold: the directions of the calms are not looked at.
     by : str
         The tables (:func:`table_groups`).
@@ -755,7 +810,7 @@ def tens_of_degrees(
     TensOfDegrees or None
         The tables, ``None`` without one or when each sector holds as many tens.
     """
-    counted = speeds_ms >= calm_ms
+    counted = speeds_m_per_s >= calm_m_per_s
     tables: list[int | str] = []
     for key, rows in table_groups(times, by):
         held = tens_in_sectors(directions_deg[rows[counted[rows]]], sectors)
@@ -775,7 +830,7 @@ _EXACT_IN_BINARY: Final = Tolerance(
 
 
 def _finite_ratios(x: Values) -> bool:
-    speeds, gusts = x.array("speeds_ms"), x.array("gusts_ms")
+    speeds, gusts = x.array("speeds_m_per_s"), x.array("gusts_m_per_s")
     if speeds.shape != gusts.shape:
         return True  # the constraint same_length refuses them
     with np.errstate(over="ignore", divide="ignore"):
@@ -784,9 +839,9 @@ def _finite_ratios(x: Values) -> bool:
 
 
 def _power_density(x: Values) -> dict[str, float]:
-    speeds = x.array("speeds_ms")
-    density = x.real("air_density_kgm3")
-    return {"power_density_wm2": _HALF * density * float(np.mean(speeds**3))}
+    speeds = x.array("speeds_m_per_s")
+    density = x.real("air_density_kg_per_m3")
+    return {"power_density_w_per_m2": _HALF * density * float(np.mean(speeds**3))}
 
 
 def _exact_power_density(speeds: Sequence[float], density: float) -> float:
@@ -805,9 +860,9 @@ def _power_density_oracle(run: Callable[..., Values]) -> None:
         drawn = np.round(rng.weibull(2.0, size) * 7.0, 1)
         samples.append((drawn.tolist(), float(rng.uniform(0.9, 1.4))))
     for speeds, density in samples:
-        out = run(speeds_ms=speeds, air_density_kgm3=density)
+        out = run(speeds_m_per_s=speeds, air_density_kg_per_m3=density)
         assert_within(
-            out.real("power_density_wm2"),
+            out.real("power_density_w_per_m2"),
             _exact_power_density(speeds, density),
             rel=1e-13,
             reason="each cube rounded twice and NumPy's pairwise sum of 10,000 of "
@@ -825,7 +880,7 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
     latex=r"E = \frac{1}{2}\,\rho\,\frac{1}{n}\sum_{i=1}^{n} v_i^3",
     variables=(
         Variable(
-            name="speeds_ms",
+            name="speeds_m_per_s",
             symbol="v_i",
             unit="m/s",
             kind="real_array",
@@ -835,7 +890,7 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
             typical=Range(low=0.0, high=32.7, source=_BEAUFORT),
         ),
         Variable(
-            name="air_density_kgm3",
+            name="air_density_kg_per_m3",
             symbol=r"\rho",
             unit="kg/m³",
             description="The mean density of the air.",
@@ -852,7 +907,7 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
     ),
     outputs=(
         Output(
-            name="power_density_wm2",
+            name="power_density_w_per_m2",
             unit="W/m²",
             symbol="E",
             description="The mean power density of the wind.",
@@ -862,12 +917,12 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
     sources=(_EUROPEAN_WIND_ATLAS,),
     properties=Properties(
         units="homogeneous",
-        monotonic={"air_density_kgm3": 1},
+        monotonic={"air_density_kg_per_m3": 1},
         scalings=(
             Scaling(
                 name="speeds_in_another_unit",
-                inputs={"speeds_ms": 1.0},
-                outputs={"power_density_wm2": 3.0},
+                inputs={"speeds_m_per_s": 1.0},
+                outputs={"power_density_w_per_m2": 3.0},
                 tolerance=Tolerance(
                     abs=1e-300,
                     rel=1e-13,
@@ -879,8 +934,8 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
             ),
             Scaling(
                 name="density_in_another_unit",
-                inputs={"air_density_kgm3": 1.0},
-                outputs={"power_density_wm2": 1.0},
+                inputs={"air_density_kg_per_m3": 1.0},
+                outputs={"power_density_w_per_m2": 1.0},
                 tolerance=_EXACT_IN_BINARY,
             ),
         ),
@@ -889,11 +944,11 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
                 name="speeds_in_another_order",
                 text="the speeds in reverse order give the same power density",
                 inputs=lambda x: {
-                    "speeds_ms": x.array("speeds_ms")[::-1].copy(),
-                    "air_density_kgm3": x.real("air_density_kgm3"),
+                    "speeds_m_per_s": x.array("speeds_m_per_s")[::-1].copy(),
+                    "air_density_kg_per_m3": x.real("air_density_kg_per_m3"),
                 },
                 outputs=lambda out: {
-                    "power_density_wm2": out.real("power_density_wm2")
+                    "power_density_w_per_m2": out.real("power_density_w_per_m2")
                 },
                 tolerance=Tolerance(
                     abs=1e-300,
@@ -909,8 +964,11 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
                 name="steady_wind",
                 text="a steady wind of 10 m/s in air of 1.225 kg/m³ carries (1/2) "
                 "1.225 1000 = 612.5 W/m²",
-                inputs={"speeds_ms": [10.0, 10.0, 10.0], "air_density_kgm3": 1.225},
-                expected={"power_density_wm2": 612.5},
+                inputs={
+                    "speeds_m_per_s": [10.0, 10.0, 10.0],
+                    "air_density_kg_per_m3": 1.225,
+                },
+                expected={"power_density_w_per_m2": 612.5},
                 tolerance=Tolerance(
                     rel=1e-15, reason="one rounding of rho, exact cubes and halving"
                 ),
@@ -918,8 +976,8 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
             Limit(
                 name="calm",
                 text="calm air carries no power",
-                inputs={"speeds_ms": [0.0, 0.0], "air_density_kgm3": 1.225},
-                expected={"power_density_wm2": 0.0},
+                inputs={"speeds_m_per_s": [0.0, 0.0], "air_density_kg_per_m3": 1.225},
+                expected={"power_density_w_per_m2": 0.0},
                 tolerance=Tolerance(abs=0.0, reason="cubes of 0 are exactly 0"),
             ),
             Limit(
@@ -946,7 +1004,7 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
         "observations is the mean over time",
     ),
     traps={
-        "gap_propagation": "type case speeds_ms-nan: a gap is refused, the caller "
+        "gap_propagation": "type case speeds_m_per_s-nan: a gap is refused, the caller "
         "leaves missing speeds out",
         "many_small_terms": "limit exact_sums: 10,000 cubes against their exact sum "
         "in fractions",
@@ -958,12 +1016,12 @@ WIND_POWER_DENSITY: Final = FormulaSpec(
             test="tests/unit/test_formulas_wind.py (limit exact_sums)",
         ),
     ),
-    base={"speeds_ms": list(_BASE_SPEEDS), "air_density_kgm3": 1.225},
+    base={"speeds_m_per_s": list(_BASE_SPEEDS), "air_density_kg_per_m3": 1.225},
 )
 
 
 def wind_power_density(
-    speeds_ms: NDArray[np.float64] | Sequence[float], air_density_kgm3: float
+    speeds_m_per_s: NDArray[np.float64] | Sequence[float], air_density_kg_per_m3: float
 ) -> float:
     """Return the mean power density of wind speeds, spec wind_power_density.
 
@@ -974,7 +1032,7 @@ def wind_power_density(
 
     Parameters
     ----------
-    speeds_ms : array_like of float
+    speeds_m_per_s : array_like of float
         Wind speeds [m/s], calms included, no gap.
 
     Returns
@@ -989,14 +1047,16 @@ def wind_power_density(
         or a density that is not above zero.
     """
     x = checked_inputs(
-        WIND_POWER_DENSITY, speeds_ms=speeds_ms, air_density_kgm3=air_density_kgm3
+        WIND_POWER_DENSITY,
+        speeds_m_per_s=speeds_m_per_s,
+        air_density_kg_per_m3=air_density_kg_per_m3,
     )
     out = checked_outputs(WIND_POWER_DENSITY, _power_density(x))
-    return out.real("power_density_wm2")
+    return out.real("power_density_w_per_m2")
 
 
 def _gust_factor(x: Values) -> dict[str, float]:
-    ratios = x.array("gusts_ms") / x.array("speeds_ms")
+    ratios = x.array("gusts_m_per_s") / x.array("speeds_m_per_s")
     return {"gust_factor": float(np.mean(ratios))}
 
 
@@ -1020,7 +1080,7 @@ def _gust_factor_oracle(run: Callable[..., Values]) -> None:
         drawn_gusts = np.round(drawn * rng.uniform(1.1, 2.2, size), 1)
         samples.append((drawn.tolist(), drawn_gusts.tolist()))
     for speeds, gusts in samples:
-        out = run(speeds_ms=speeds, gusts_ms=gusts)
+        out = run(speeds_m_per_s=speeds, gusts_m_per_s=gusts)
         assert_within(
             out.real("gust_factor"),
             _exact_gust_factor(speeds, gusts),
@@ -1039,7 +1099,7 @@ GUST_FACTOR: Final = FormulaSpec(
     latex=r"G = \frac{1}{n}\sum_{i=1}^{n} \frac{g_i}{u_i}",
     variables=(
         Variable(
-            name="speeds_ms",
+            name="speeds_m_per_s",
             symbol="u_i",
             unit="m/s",
             kind="real_array",
@@ -1054,7 +1114,7 @@ GUST_FACTOR: Final = FormulaSpec(
             typical=Range(low=4.0, high=32.7, source=_GUSTS),
         ),
         Variable(
-            name="gusts_ms",
+            name="gusts_m_per_s",
             symbol="g_i",
             unit="m/s",
             kind="real_array",
@@ -1078,11 +1138,13 @@ GUST_FACTOR: Final = FormulaSpec(
         Constraint(
             name="same_length",
             cls="physical",
-            check=lambda x: x.array("speeds_ms").shape == x.array("gusts_ms").shape,
+            check=lambda x: (
+                x.array("speeds_m_per_s").shape == x.array("gusts_m_per_s").shape
+            ),
             text="one gust per mean speed",
             source=_GUSTS,
-            satisfied={"gusts_ms": list(_BASE_GUSTS)},
-            violated={"gusts_ms": list(_BASE_GUSTS[:-1])},
+            satisfied={"gusts_m_per_s": list(_BASE_GUSTS)},
+            violated={"gusts_m_per_s": list(_BASE_GUSTS[:-1])},
         ),
         Constraint(
             name="finite_ratios",
@@ -1091,8 +1153,8 @@ GUST_FACTOR: Final = FormulaSpec(
             text="every gust over its mean speed, and their mean, is a finite number: "
             "no mean speed vanishingly small beside its gust",
             source=_GUSTS,
-            satisfied={"speeds_ms": list(_BASE_SPEEDS)},
-            violated={"speeds_ms": [5e-324, *_BASE_SPEEDS[1:]]},
+            satisfied={"speeds_m_per_s": list(_BASE_SPEEDS)},
+            violated={"speeds_m_per_s": [5e-324, *_BASE_SPEEDS[1:]]},
         ),
     ),
     properties=Properties(
@@ -1100,13 +1162,13 @@ GUST_FACTOR: Final = FormulaSpec(
         scalings=(
             Scaling(
                 name="speeds_in_another_unit",
-                inputs={"speeds_ms": 1.0, "gusts_ms": 1.0},
+                inputs={"speeds_m_per_s": 1.0, "gusts_m_per_s": 1.0},
                 outputs={"gust_factor": 0.0},
                 tolerance=_EXACT_IN_BINARY,
             ),
             Scaling(
                 name="gusts_doubled",
-                inputs={"gusts_ms": 1.0},
+                inputs={"gusts_m_per_s": 1.0},
                 outputs={"gust_factor": 1.0},
                 tolerance=_EXACT_IN_BINARY,
             ),
@@ -1116,8 +1178,8 @@ GUST_FACTOR: Final = FormulaSpec(
                 name="pairs_in_another_order",
                 text="the pairs in reverse order give the same gust factor",
                 inputs=lambda x: {
-                    "speeds_ms": x.array("speeds_ms")[::-1].copy(),
-                    "gusts_ms": x.array("gusts_ms")[::-1].copy(),
+                    "speeds_m_per_s": x.array("speeds_m_per_s")[::-1].copy(),
+                    "gusts_m_per_s": x.array("gusts_m_per_s")[::-1].copy(),
                 },
                 outputs=lambda out: {"gust_factor": out.real("gust_factor")},
                 tolerance=Tolerance(
@@ -1133,7 +1195,10 @@ GUST_FACTOR: Final = FormulaSpec(
             Limit(
                 name="steady_wind",
                 text="gusts equal to the mean speeds give a gust factor of 1",
-                inputs={"speeds_ms": [5.0, 7.5, 9.1], "gusts_ms": [5.0, 7.5, 9.1]},
+                inputs={
+                    "speeds_m_per_s": [5.0, 7.5, 9.1],
+                    "gusts_m_per_s": [5.0, 7.5, 9.1],
+                },
                 expected={"gust_factor": 1.0},
                 tolerance=Tolerance(abs=0.0, reason="x / x is exactly 1"),
             ),
@@ -1162,9 +1227,9 @@ GUST_FACTOR: Final = FormulaSpec(
         "or 1 h)",
     ),
     traps={
-        "singular_at_bound": "range cases of speeds_ms at 0: a mean speed of 0 is "
+        "singular_at_bound": "range cases of speeds_m_per_s at 0: a mean speed of 0 is "
         "refused, its ratio has no value",
-        "gap_propagation": "type case speeds_ms-nan: a gap is refused, the caller "
+        "gap_propagation": "type case speeds_m_per_s-nan: a gap is refused, the caller "
         "leaves incomplete pairs out",
         "many_small_terms": "limit exact_sums: 10,000 ratios against their exact sum "
         "in fractions",
@@ -1176,13 +1241,13 @@ GUST_FACTOR: Final = FormulaSpec(
             test="tests/unit/test_formulas_wind.py (limit exact_sums)",
         ),
     ),
-    base={"speeds_ms": list(_BASE_SPEEDS), "gusts_ms": list(_BASE_GUSTS)},
+    base={"speeds_m_per_s": list(_BASE_SPEEDS), "gusts_m_per_s": list(_BASE_GUSTS)},
 )
 
 
 def gust_factor(
-    speeds_ms: NDArray[np.float64] | Sequence[float],
-    gusts_ms: NDArray[np.float64] | Sequence[float],
+    speeds_m_per_s: NDArray[np.float64] | Sequence[float],
+    gusts_m_per_s: NDArray[np.float64] | Sequence[float],
 ) -> float:
     """Return the mean ratio of the gusts to the mean speeds, spec gust_factor.
 
@@ -1191,9 +1256,9 @@ def gust_factor(
 
     Parameters
     ----------
-    speeds_ms : array_like of float
+    speeds_m_per_s : array_like of float
         The mean speed of each interval [m/s], above zero.
-    gusts_ms : array_like of float
+    gusts_m_per_s : array_like of float
         The largest gust of each interval [m/s].
 
     Returns
@@ -1207,7 +1272,9 @@ def gust_factor(
         If the pairs are refused by the spec: none, a gap, a mean speed that is not
         above zero, a negative gust or lists of different lengths.
     """
-    x = checked_inputs(GUST_FACTOR, speeds_ms=speeds_ms, gusts_ms=gusts_ms)
+    x = checked_inputs(
+        GUST_FACTOR, speeds_m_per_s=speeds_m_per_s, gusts_m_per_s=gusts_m_per_s
+    )
     out = checked_outputs(GUST_FACTOR, _gust_factor(x))
     return out.real("gust_factor")
 
@@ -1227,26 +1294,26 @@ class SpeedWeibull(JsonResultMixin):
     ----------
     shape_k : float
         The shape parameter.
-    scale_c_ms : float
+    scale_c_m_per_s : float
         The scale parameter [m/s].
     count : int
         The speeds above zero it was fitted to.
     zero_count : int
-        The speeds of zero left out of the fit. ``mean_ms`` and
-        ``power_density_wm2`` are those of the wind when it blows; times
+        The speeds of zero left out of the fit. ``mean_m_per_s`` and
+        ``power_density_w_per_m2`` are those of the wind when it blows; times
         ``count / (count + zero_count)`` they stand for every observation.
-    mean_ms : float
+    mean_m_per_s : float
         The distribution's mean speed, ``c Γ(1 + 1/k)`` [m/s].
-    power_density_wm2 : float
+    power_density_w_per_m2 : float
         Its mean power density, ``ρ c³ Γ(1 + 3/k) / 2`` [W/m²].
     """
 
     shape_k: float
-    scale_c_ms: float
+    scale_c_m_per_s: float
     count: int
     zero_count: int
-    mean_ms: float
-    power_density_wm2: float
+    mean_m_per_s: float
+    power_density_w_per_m2: float
 
 
 @dataclass
@@ -1261,36 +1328,36 @@ class SpeedTable(JsonResultMixin):
         Observations with a speed, calms included.
     missing : int
         Observations without one.
-    mean_ms : float
+    mean_m_per_s : float
         The mean speed [m/s].
-    std_ms : float or None
+    std_m_per_s : float or None
         The sample standard deviation (n - 1) [m/s]; ``None`` for one speed.
-    min_ms, max_ms : float
+    min_m_per_s, max_m_per_s : float
         The lowest and the highest speed [m/s].
     max_time : str
         The first instant of the highest speed (ISO 8601, UTC).
-    percentiles_ms : list of float
+    percentiles_m_per_s : list of float
         The speed at each of the result's ``percentiles`` [m/s].
     threshold_shares : list of float
-        The share of the speeds at or above each of the result's ``thresholds_ms``.
-    power_density_wm2 : float
+        The share of the speeds at or above each of the result's ``thresholds_m_per_s``.
+    power_density_w_per_m2 : float
         The mean power density of the speeds, ``ρ mean(v³) / 2`` [W/m²].
     weibull : SpeedWeibull or None
         The Weibull fit; ``None`` with fewer than two different speeds above zero.
     gust_count : int or None
         Observations with a gust; ``None`` without a gust series.
-    gust_max_ms : float or None
+    gust_max_m_per_s : float or None
         The highest gust [m/s].
     gust_max_time : str or None
         Its first instant (ISO 8601, UTC).
     gust_factor : float or None
         The mean gust factor of the pairs whose mean speed is above the result's
-        ``gust_factor_min_speed_ms`` and whose gust is not below it; ``None`` without
-        such a pair.
+        ``gust_factor_min_speed_m_per_s`` and whose gust is not below it; ``None``
+        without such a pair.
     gust_factor_pairs : int or None
         Those pairs.
     gust_below_mean : int or None
-        The pairs above ``gust_factor_min_speed_ms`` left out because their gust is
+        The pairs above ``gust_factor_min_speed_m_per_s`` left out because their gust is
         below their mean speed; ``None`` without a gust series.
     """
 
@@ -1299,17 +1366,17 @@ class SpeedTable(JsonResultMixin):
     month: int | None
     count: int
     missing: int
-    mean_ms: float
-    std_ms: float | None
-    min_ms: float
-    max_ms: float
+    mean_m_per_s: float
+    std_m_per_s: float | None
+    min_m_per_s: float
+    max_m_per_s: float
     max_time: str
-    percentiles_ms: list[float]
+    percentiles_m_per_s: list[float]
     threshold_shares: list[float]
-    power_density_wm2: float
+    power_density_w_per_m2: float
     weibull: SpeedWeibull | None
     gust_count: int | None
-    gust_max_ms: float | None
+    gust_max_m_per_s: float | None
     gust_max_time: str | None
     gust_factor: float | None
     gust_factor_pairs: int | None
@@ -1329,12 +1396,12 @@ class WindSpeed(JsonResultMixin):
     first_time, last_time : str
         Those observations' instants (ISO 8601, UTC).
     percentiles : list of float
-        The percentiles of each table's ``percentiles_ms`` [%].
-    thresholds_ms : list of float
+        The percentiles of each table's ``percentiles_m_per_s`` [%].
+    thresholds_m_per_s : list of float
         The thresholds of each table's ``threshold_shares`` [m/s].
-    air_density_kgm3 : float
+    air_density_kg_per_m3 : float
         The density of the air of the power densities [kg/m³].
-    gust_factor_min_speed_ms : float
+    gust_factor_min_speed_m_per_s : float
         The gust factor takes the pairs whose mean speed is above it [m/s].
     tables : list of SpeedTable
         One per table with a speed, in time or calendar order.
@@ -1348,9 +1415,9 @@ class WindSpeed(JsonResultMixin):
     first_time: str
     last_time: str
     percentiles: list[float]
-    thresholds_ms: list[float]
-    air_density_kgm3: float
-    gust_factor_min_speed_ms: float
+    thresholds_m_per_s: list[float]
+    air_density_kg_per_m3: float
+    gust_factor_min_speed_m_per_s: float
     tables: list[SpeedTable]
     tables_left_out: list[int | str]
 
@@ -1401,7 +1468,7 @@ _MONTH_STEPS: Final = 10
 
 
 def changed_step(
-    times: NDArray[np.datetime64], speeds_ms: NDArray[np.float64], by: str
+    times: NDArray[np.datetime64], speeds_m_per_s: NDArray[np.float64], by: str
 ) -> ChangedStep | None:
     """Find the tables whose months have different steps, hourly and then 10 minutes.
 
@@ -1412,7 +1479,7 @@ def changed_step(
 
     Parameters
     ----------
-    times, speeds_ms : numpy.ndarray
+    times, speeds_m_per_s : numpy.ndarray
         The series, as :func:`wind_speed` takes it.
     by : str
         The tables (:func:`table_groups`).
@@ -1422,7 +1489,7 @@ def changed_step(
     ChangedStep or None
         The tables, ``None`` without one.
     """
-    known = times[~np.isnan(speeds_ms)]
+    known = times[~np.isnan(speeds_m_per_s)]
     months = known.astype("datetime64[M]")
     inside = months[1:] == months[:-1]
     steps = np.diff(known.astype("datetime64[s]")).astype(np.float64)[inside] / 60.0
@@ -1460,16 +1527,16 @@ def _weibull(speeds: NDArray[np.float64], density: float) -> SpeedWeibull | None
         return None
     try:
         fit = weibull_maximum_likelihood(positive)
-        moments = weibull_moments(fit.shape_k, fit.scale_c_ms, density)
+        moments = weibull_moments(fit.shape_k, fit.scale_c_m_per_s, density)
     except InvalidParameterError:
         return None
     return SpeedWeibull(
         shape_k=fit.shape_k,
-        scale_c_ms=fit.scale_c_ms,
+        scale_c_m_per_s=fit.scale_c_m_per_s,
         count=fit.count,
         zero_count=int(speeds.size - positive.size),
-        mean_ms=moments.mean_ms,
-        power_density_wm2=moments.power_density_wm2,
+        mean_m_per_s=moments.mean_m_per_s,
+        power_density_w_per_m2=moments.power_density_w_per_m2,
     )
 
 
@@ -1532,19 +1599,22 @@ def _speed_table(
         month=key.month,
         count=int(values.size),
         missing=int(speeds.size - values.size),
-        mean_ms=float(np.mean(values)),
-        std_ms=float(np.std(values, ddof=1)) if values.size > 1 else None,
-        min_ms=float(values.min()),
-        max_ms=float(values[at]),
+        mean_m_per_s=float(np.mean(values)),
+        std_m_per_s=float(np.std(values, ddof=1)) if values.size > 1 else None,
+        min_m_per_s=float(values.min()),
+        max_m_per_s=float(values[at]),
         max_time=_iso(stamps[known][at]),
-        percentiles_ms=np.percentile(values, options.percentiles).tolist(),
+        percentiles_m_per_s=np.percentile(values, options.percentiles).tolist(),
         threshold_shares=[
-            float(np.mean(values >= threshold)) for threshold in options.thresholds_ms
+            float(np.mean(values >= threshold))
+            for threshold in options.thresholds_m_per_s
         ],
-        power_density_wm2=wind_power_density(values, options.air_density_kgm3),
-        weibull=_weibull(values, options.air_density_kgm3),
+        power_density_w_per_m2=wind_power_density(
+            values, options.air_density_kg_per_m3
+        ),
+        weibull=_weibull(values, options.air_density_kg_per_m3),
         gust_count=None,
-        gust_max_ms=None,
+        gust_max_m_per_s=None,
         gust_max_time=None,
         gust_factor=None,
         gust_factor_pairs=None,
@@ -1555,10 +1625,10 @@ def _speed_table(
         table.gust_count = int(has_gust.sum())
         if table.gust_count:
             top = int(np.argmax(np.where(has_gust, gusts, -np.inf)))
-            table.gust_max_ms = float(gusts[top])
+            table.gust_max_m_per_s = float(gusts[top])
             table.gust_max_time = _iso(stamps[top])
         strong = known & has_gust
-        strong[strong] = speeds[strong] > options.gust_factor_min_speed_ms
+        strong[strong] = speeds[strong] > options.gust_factor_min_speed_m_per_s
         below = np.zeros(strong.size, dtype=bool)
         below[strong] = gusts[strong] < speeds[strong]
         table.gust_below_mean = int(below.sum())
@@ -1571,13 +1641,13 @@ def _speed_table(
 
 def wind_speed(
     times: NDArray[np.datetime64] | Sequence[object],
-    speeds_ms: NDArray[np.float64] | Sequence[float],
-    gusts_ms: NDArray[np.float64] | Sequence[float] | None = None,
+    speeds_m_per_s: NDArray[np.float64] | Sequence[float],
+    gusts_m_per_s: NDArray[np.float64] | Sequence[float] | None = None,
     *,
     percentiles: Sequence[float] | NDArray[Any] | None = None,
-    thresholds_ms: Sequence[float] | NDArray[Any] | None = None,
-    air_density_kgm3: float = STANDARD_AIR_DENSITY_KGM3,
-    gust_factor_min_speed_ms: float = GUST_FACTOR_MIN_SPEED_MS,
+    thresholds_m_per_s: Sequence[float] | NDArray[Any] | None = None,
+    air_density_kg_per_m3: float = STANDARD_AIR_DENSITY_KGM3,
+    gust_factor_min_speed_m_per_s: float = GUST_FACTOR_MIN_SPEED_MS,
     by: str = "period",
 ) -> WindSpeed:
     """Summarise the speeds of each table: moments, percentiles, power, Weibull, gusts.
@@ -1589,25 +1659,25 @@ def wind_speed(
     by maximum likelihood with its mean and power density
     (:func:`meteorolog.weibull.weibull_maximum_likelihood`,
     :func:`meteorolog.weibull.weibull_moments`); with gusts, the highest with its
-    time and the mean gust factor (:func:`gust_factor`) of the pairs whose mean speed
-    is above ``gust_factor_min_speed_ms``; a pair whose gust is below its mean speed
+    time and the mean gust factor (:func:`gust_factor`) of the pairs whose mean speed is
+    above ``gust_factor_min_speed_m_per_s``; a pair whose gust is below its mean speed
     is impossible, so it is left out and counted. Calms are speeds like any other.
 
     Parameters
     ----------
     times : array_like of datetime64
         The instants of the observations, UTC.
-    speeds_ms : array_like of float
+    speeds_m_per_s : array_like of float
         The mean speed of each [m/s], at least 0; ``NaN`` is missing.
-    gusts_ms : array_like of float, optional
+    gusts_m_per_s : array_like of float, optional
         The largest gust of each [m/s], at least 0; ``NaN`` is missing.
     percentiles : array_like of float, optional
         Percentiles [%], 0 to 100; by default 10, 25, 50, 75, 90, 95 and 99.
-    thresholds_ms : array_like of float, optional
+    thresholds_m_per_s : array_like of float, optional
         Speeds [m/s], above 0; by default 5, 10, 15 and 20.
-    air_density_kgm3 : float, optional
+    air_density_kg_per_m3 : float, optional
         The density of the air, by default 1.225 kg/m³.
-    gust_factor_min_speed_ms : float, optional
+    gust_factor_min_speed_m_per_s : float, optional
         The gust factor takes the pairs whose mean speed is above it, by default
         4 m/s.
     by : {"period", "year", "season", "month"}, optional
@@ -1627,12 +1697,12 @@ def wind_speed(
         If no observation has a speed.
     """
     stamps = _times(times)
-    speeds = _series("speeds_ms", speeds_ms, stamps.size)
-    _outside("speeds_ms", speeds, 0.0, None)
+    speeds = _series("speeds_m_per_s", speeds_m_per_s, stamps.size)
+    _outside("speeds_m_per_s", speeds, 0.0, None)
     gusts = None
-    if gusts_ms is not None:
-        gusts = _series("gusts_ms", gusts_ms, stamps.size)
-        _outside("gusts_ms", gusts, 0.0, None)
+    if gusts_m_per_s is not None:
+        gusts = _series("gusts_m_per_s", gusts_m_per_s, stamps.size)
+        _outside("gusts_m_per_s", gusts, 0.0, None)
     options = WindSpeed(
         by=by,
         first_year=0,
@@ -1640,13 +1710,13 @@ def wind_speed(
         first_time="",
         last_time="",
         percentiles=_percentiles(percentiles),
-        thresholds_ms=_thresholds(thresholds_ms),
-        air_density_kgm3=_number(
-            "air_density_kg_per_m3", air_density_kgm3, minimum=0.0, exclusive=True
+        thresholds_m_per_s=_thresholds(thresholds_m_per_s),
+        air_density_kg_per_m3=_number(
+            "air_density_kg_per_m3", air_density_kg_per_m3, minimum=0.0, exclusive=True
         ),
-        gust_factor_min_speed_ms=_number(
+        gust_factor_min_speed_m_per_s=_number(
             "gust_factor_min_speed_m_per_s",
-            gust_factor_min_speed_ms,
+            gust_factor_min_speed_m_per_s,
             minimum=0.0,
             exclusive=False,
         ),
@@ -1691,13 +1761,17 @@ class DirectionTable(JsonResultMixin):
     calm_count : int
         Calms: speeds below the threshold, whatever their direction.
     calm_share : float
-        ``calm_count`` over ``count`` plus ``calm_count``.
+        ``calm_count`` over the sum of ``count``, ``calm_count`` and
+        ``variable_count``.
+    variable_count : int
+        Variable winds: speeds at or above the threshold without one direction. They
+        are in no other number but ``calm_share``.
     missing : int
-        Observations without a speed, or above the calm threshold without a
-        direction.
+        Observations without a speed, or above the calm threshold with neither a
+        direction nor the word that it varied.
     prevailing_sector : int or None
         The sector with the most observations, the first of a tie, sector 0 centred
-        on north; ``None`` when every observation is a calm.
+        on north; ``None`` when no observation has a direction.
     prevailing_direction_deg : float or None
         Its centre [degrees].
     prevailing_share : float or None
@@ -1705,12 +1779,12 @@ class DirectionTable(JsonResultMixin):
     resultant_direction_deg : float or None
         The direction of the speed-weighted mean wind vector, where it blows from
         [degrees]; ``None`` without one.
-    resultant_speed_ms : float or None
+    resultant_speed_m_per_s : float or None
         Its length [m/s].
-    mean_speed_ms : float or None
+    mean_speed_m_per_s : float or None
         The mean speed without regard to direction [m/s].
     steadiness : float or None
-        ``resultant_speed_ms`` over ``mean_speed_ms``: 1 when the wind always
+        ``resultant_speed_m_per_s`` over ``mean_speed_m_per_s``: 1 when the wind always
         blows from one direction, 0 when the directions cancel.
     mean_direction_deg : float or None
         The direction of the mean of the unit vectors [degrees].
@@ -1724,13 +1798,14 @@ class DirectionTable(JsonResultMixin):
     count: int
     calm_count: int
     calm_share: float
+    variable_count: int
     missing: int
     prevailing_sector: int | None
     prevailing_direction_deg: float | None
     prevailing_share: float | None
     resultant_direction_deg: float | None
-    resultant_speed_ms: float | None
-    mean_speed_ms: float | None
+    resultant_speed_m_per_s: float | None
+    mean_speed_m_per_s: float | None
     steadiness: float | None
     mean_direction_deg: float | None
     mean_resultant_length: float | None
@@ -1752,7 +1827,7 @@ class WindDirection(JsonResultMixin):
         The number of direction sectors of the prevailing direction.
     sector_width_deg : float
         Their width [degrees].
-    calm_ms : float
+    calm_m_per_s : float
         A speed below it is a calm [m/s], left out.
     tables : list of DirectionTable
         One per table with an observation counted, in time or calendar order.
@@ -1767,7 +1842,7 @@ class WindDirection(JsonResultMixin):
     last_time: str
     sectors: int
     sector_width_deg: float
-    calm_ms: float
+    calm_m_per_s: float
     tables: list[DirectionTable]
     tables_left_out: list[int | str]
 
@@ -1778,11 +1853,12 @@ def _direction_table(
     directions: NDArray[np.float64],
     sectors: int,
     calm: float,
+    variable: int,
 ) -> DirectionTable | None:
     calms = speeds < calm
     used = ~calms & ~np.isnan(speeds) & ~np.isnan(directions)
     count, calm_count = int(used.sum()), int(calms.sum())
-    if count + calm_count == 0:
+    if count + calm_count + variable == 0:
         return None
     table = DirectionTable(
         year=key.year,
@@ -1790,14 +1866,15 @@ def _direction_table(
         month=key.month,
         count=count,
         calm_count=calm_count,
-        calm_share=calm_count / (count + calm_count),
-        missing=int(speeds.size) - count - calm_count,
+        calm_share=calm_count / (count + calm_count + variable),
+        variable_count=variable,
+        missing=int(speeds.size) - count - calm_count - variable,
         prevailing_sector=None,
         prevailing_direction_deg=None,
         prevailing_share=None,
         resultant_direction_deg=None,
-        resultant_speed_ms=None,
-        mean_speed_ms=None,
+        resultant_speed_m_per_s=None,
+        mean_speed_m_per_s=None,
         steadiness=None,
         mean_direction_deg=None,
         mean_resultant_length=None,
@@ -1812,8 +1889,8 @@ def _direction_table(
     weighted = mean_vector(directions[used], speeds[used])
     unit = mean_vector(directions[used])
     table.resultant_direction_deg = weighted.resultant_direction
-    table.resultant_speed_ms = weighted.resultant_magnitude
-    table.mean_speed_ms = weighted.mean_magnitude
+    table.resultant_speed_m_per_s = weighted.resultant_magnitude
+    table.mean_speed_m_per_s = weighted.mean_magnitude
     table.steadiness = weighted.steadiness
     table.mean_direction_deg = unit.resultant_direction
     table.mean_resultant_length = unit.resultant_magnitude
@@ -1822,16 +1899,17 @@ def _direction_table(
 
 def wind_direction(
     times: NDArray[np.datetime64] | Sequence[object],
-    speeds_ms: NDArray[np.float64] | Sequence[float],
+    speeds_m_per_s: NDArray[np.float64] | Sequence[float],
     directions_deg: NDArray[np.float64] | Sequence[float],
     *,
     sectors: int = DEFAULT_SECTORS,
-    calm_ms: float = DEFAULT_CALM_MS,
+    calm_m_per_s: float = DEFAULT_CALM_MS,
     by: str = "period",
+    direction_variable: NDArray[np.float64] | Sequence[float] | None = None,
 ) -> WindDirection:
     """Summarise the directions of each table, the calms left out.
 
-    Per table, of the observations at or above ``calm_ms`` with a direction: the
+    Per table, of the observations at or above ``calm_m_per_s`` with a direction: the
     prevailing sector (the sector of :func:`statystyk.rose` with the most
     of them) and its share; the speed-weighted resultant wind, its speed, the mean
     speed and the steadiness (:func:`statystyk.mean_vector`; Berkovic,
@@ -1842,16 +1920,19 @@ def wind_direction(
     ----------
     times : array_like of datetime64
         The instants of the observations, UTC.
-    speeds_ms : array_like of float
+    speeds_m_per_s : array_like of float
         The mean speed of each [m/s], at least 0; ``NaN`` is missing.
     directions_deg : array_like of float
         The direction the wind blows from [degrees, 0 to 360]; ``NaN`` is missing.
     sectors : {8, 16, 36}, optional
         The number of direction sectors, by default 16.
-    calm_ms : float, optional
+    calm_m_per_s : float, optional
         The calm threshold [m/s], by default 0.5.
     by : {"period", "year", "season", "month"}, optional
         The tables (:func:`table_groups`), by default one of the whole period.
+    direction_variable : array_like of float, optional
+        1 where the wind had no one direction, else 0; ``NaN`` is not known. Such an
+        observation is counted, not missing, and the direction beside it not read.
 
     Returns
     -------
@@ -1867,19 +1948,25 @@ def wind_direction(
         If no observation has a speed, or every table's observations are missing.
     """
     _choice("sectors", sectors, SECTOR_CHOICES)
-    calm = _number("calm_m_per_s", calm_ms, minimum=0.0, exclusive=False)
+    calm = _number("calm_m_per_s", calm_m_per_s, minimum=0.0, exclusive=False)
     stamps = _times(times)
-    speeds = _series("speeds_ms", speeds_ms, stamps.size)
+    speeds = _series("speeds_m_per_s", speeds_m_per_s, stamps.size)
     directions = _series("directions_deg", directions_deg, stamps.size)
-    _outside("speeds_ms", speeds, 0.0, None)
+    _outside("speeds_m_per_s", speeds, 0.0, None)
     _outside("directions_deg", directions, 0.0, 360.0)
+    varied, directions = _varied(direction_variable, speeds, directions, calm)
     groups = table_groups(stamps, by)
     first_year, last_year, first_time, last_time = _period(stamps, speeds)
     tables: list[DirectionTable] = []
     left_out: list[int | str] = []
     for key, rows in groups:
         table = _direction_table(
-            key, speeds[rows], directions[rows], int(sectors), calm
+            key,
+            speeds[rows],
+            directions[rows],
+            int(sectors),
+            calm,
+            int(varied[rows].sum()),
         )
         if table is None:
             left_out.append(_key_value(key))
@@ -1895,7 +1982,7 @@ def wind_direction(
         last_time=last_time,
         sectors=int(sectors),
         sector_width_deg=360.0 / int(sectors),
-        calm_ms=calm,
+        calm_m_per_s=calm,
         tables=tables,
         tables_left_out=left_out,
     )
@@ -1948,7 +2035,11 @@ TIER_B: Final = (
         convention="the tables are named in a notice, their observations are not "
         "weighted by time; a month with fewer than 10 pairs of neighbours has no step; "
         "a table by calendar month over all years holds that month of each year",
-        source=_WMO_100,
+        source=Source(
+            citation="Meteorolog's own rule",
+            locator="no source gives a number: a factor of 1.5 lies between a clock "
+            "that jitters and a step that doubles, 10 pairs show the step of a month",
+        ),
     ),
     TierBSpec(
         name="directions_in_tens_of_degrees",

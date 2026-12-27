@@ -23,8 +23,8 @@ limits = []
 conservation = []
 
 [properties.monotonic]
-tmean_c = 1
-growing_base_c = -1
+tmean_degc = 1
+growing_base_degc = -1
 
 [[properties.symmetries]]
 name = "shifted_temperatures"
@@ -46,7 +46,7 @@ access = "open"
 locator = "eq. 1, p. 50: GDD = sum of (T - Tbase) over the days with T > Tbase; the bases 0, 5 and 10 째C"
 
 [[variables]]
-name = "tmean_c"
+name = "tmean_degc"
 symbol = "T_m"
 unit = "째C"
 kind = "real_array"
@@ -74,7 +74,7 @@ access = "open"
 locator = "the daily mean temperature: -22.2 to 29.3 째C"
 
 [[variables]]
-name = "growing_base_c"
+name = "growing_base_degc"
 symbol = "T_b"
 unit = "째C"
 kind = "real"
@@ -99,7 +99,7 @@ access = "open"
 locator = "eq. 1, p. 50: GDD = sum of (T - Tbase) over the days with T > Tbase; the bases 0, 5 and 10 째C"
 
 [[variables]]
-name = "heating_base_c"
+name = "heating_base_degc"
 symbol = "T_r"
 unit = "째C"
 kind = "real"
@@ -125,7 +125,7 @@ locator = "section 3.4: HDD = 18 째C - Tm if Tm <= 15 째C, else 0; examples 12 �
 url = "https://ec.europa.eu/eurostat/cache/metadata/en/nrg_chdd_esms.htm"
 
 [[variables]]
-name = "heating_limit_c"
+name = "heating_limit_degc"
 symbol = "T_l"
 unit = "째C"
 kind = "real"
@@ -153,7 +153,7 @@ url = "https://ec.europa.eu/eurostat/cache/metadata/en/nrg_chdd_esms.htm"
 [[constraints]]
 name = "heating_limit_not_above_base"
 class = "precondition"
-text = "heating_limit_c <= heating_base_c: a heating day lies below the reference temperature, so its degree days are not negative"
+text = "heating_limit_degc <= heating_base_degc: a heating day lies below the reference temperature, so its degree days are not negative"
 
 [constraints.source]
 citation = "Eurostat (2024). Energy statistics - cooling and heating degree days (nrg_chdd), reference metadata, updated 25 October 2024"
@@ -168,7 +168,7 @@ kind = "real_array"
 symbol = "\\mathrm{GDD}"
 description = "Growing degree days of each day."
 gaps_allowed = true
-gaps_from = "tmean_c"
+gaps_from = "tmean_degc"
 
 [outputs.physical]
 low = 0.0
@@ -181,7 +181,7 @@ kind = "real_array"
 symbol = "\\mathrm{HDD}"
 description = "Heating degree days of each day."
 gaps_allowed = true
-gaps_from = "tmean_c"
+gaps_from = "tmean_degc"
 
 [outputs.physical]
 low = 0.0
@@ -190,7 +190,7 @@ low_inclusive = true
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type case tmean_c-nan_element: a missing day gives missing degree days and no other"
+test = "type case tmean_degc-nan_element: a missing day gives missing degree days and no other"
 
 [[traps]]
 name = "difference_denominator"

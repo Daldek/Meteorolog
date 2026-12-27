@@ -16,6 +16,7 @@ repository, not copied.
 | [002](decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md) | Impossible gusts left out of the gust factor, notices of directions in tens of degrees and of unknown gust periods, the percentile of the wet days exact, `computation_version` 2 | accepted | 2026-12-24 |
 | [003](decisions/003-a-providers-code-of-a-gap.md) | A provider's code of a gap in a daily series is refused (`gap_code`): always where the variable cannot have the value, else when it repeats more often than the values near it or is 999 and stands alone; `computation_version` + 1 for the six `climate` commands | accepted | 2026-12-24 |
 | [004](decisions/004-the-unit-in-the-header-of-a-column.md) | The unit in the header of a file's column is heeded: converted, or refused (`unit_mismatch`); a separator of thousands is refused; `computation_version` + 1 for every command | accepted | 2026-12-25 |
+| [005](decisions/005-variable-wind.md) | A variable wind, told by `direction_variable` or the column `wind_variable`, is counted apart like the calms in `wind rose` and `wind direction` instead of as missing; `computation_version` 7 of both | accepted | 2026-12-25 |
 
 ## Inherited records of Hydrolog
 

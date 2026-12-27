@@ -817,13 +817,13 @@
    "locator": "section 3.4: a daily mean of 12 °C gives an HDD of 6 (18 - 12), one of 16 °C gives 0"
   },
   "inputs": {
-   "tmean_c": [
+   "tmean_degc": [
     12.0,
     16.0
    ],
-   "growing_base_c": 5.0,
-   "heating_base_c": 18.0,
-   "heating_limit_c": 15.0
+   "growing_base_degc": 5.0,
+   "heating_base_degc": 18.0,
+   "heating_limit_degc": 15.0
   },
   "expected": {
    "heating_degree_days": [
@@ -852,13 +852,13 @@
    "locator": "section 3.4: 'If Tm <= 15 °C Then [HDD = sum (18 °C - Tim)]': a mean of 15 °C heats, 3 °C·d"
   },
   "inputs": {
-   "tmean_c": [
+   "tmean_degc": [
     15.0,
     15.1
    ],
-   "growing_base_c": 5.0,
-   "heating_base_c": 18.0,
-   "heating_limit_c": 15.0
+   "growing_base_degc": 5.0,
+   "heating_base_degc": 18.0,
+   "heating_limit_degc": 15.0
   },
   "expected": {
    "heating_degree_days": [
@@ -887,19 +887,19 @@
    "locator": "FD: the count of days when TN < 0 °C"
   },
   "inputs": {
-   "tmax_c": [
+   "tmax_degc": [
     5.0,
     5.0
    ],
-   "tmin_c": [
+   "tmin_degc": [
     0.0,
     -0.1
    ],
-   "frost_tmin_c": 0.0,
-   "ice_tmax_c": 0.0,
-   "summer_tmax_c": 25.0,
-   "hot_tmax_c": 30.0,
-   "tropical_tmin_c": 20.0
+   "frost_tmin_degc": 0.0,
+   "ice_tmax_degc": 0.0,
+   "summer_tmax_degc": 25.0,
+   "hot_tmax_degc": 30.0,
+   "tropical_tmin_degc": 20.0
   },
   "expected": {
    "frost": [
@@ -922,19 +922,19 @@
    "locator": "ID: the count of days when TX < 0 °C"
   },
   "inputs": {
-   "tmax_c": [
+   "tmax_degc": [
     0.0,
     -0.1
    ],
-   "tmin_c": [
+   "tmin_degc": [
     -5.0,
     -5.0
    ],
-   "frost_tmin_c": 0.0,
-   "ice_tmax_c": 0.0,
-   "summer_tmax_c": 25.0,
-   "hot_tmax_c": 30.0,
-   "tropical_tmin_c": 20.0
+   "frost_tmin_degc": 0.0,
+   "ice_tmax_degc": 0.0,
+   "summer_tmax_degc": 25.0,
+   "hot_tmax_degc": 30.0,
+   "tropical_tmin_degc": 20.0
   },
   "expected": {
    "ice": [
@@ -957,19 +957,19 @@
    "locator": "SU: the count of days when TX > 25 °C"
   },
   "inputs": {
-   "tmax_c": [
+   "tmax_degc": [
     25.0,
     25.1
    ],
-   "tmin_c": [
+   "tmin_degc": [
     10.0,
     10.0
    ],
-   "frost_tmin_c": 0.0,
-   "ice_tmax_c": 0.0,
-   "summer_tmax_c": 25.0,
-   "hot_tmax_c": 30.0,
-   "tropical_tmin_c": 20.0
+   "frost_tmin_degc": 0.0,
+   "ice_tmax_degc": 0.0,
+   "summer_tmax_degc": 25.0,
+   "hot_tmax_degc": 30.0,
+   "tropical_tmin_degc": 20.0
   },
   "expected": {
    "summer": [
@@ -992,19 +992,19 @@
    "locator": "TR: the count of days when TN > 20 °C"
   },
   "inputs": {
-   "tmax_c": [
+   "tmax_degc": [
     28.0,
     28.0
    ],
-   "tmin_c": [
+   "tmin_degc": [
     20.0,
     20.1
    ],
-   "frost_tmin_c": 0.0,
-   "ice_tmax_c": 0.0,
-   "summer_tmax_c": 25.0,
-   "hot_tmax_c": 30.0,
-   "tropical_tmin_c": 20.0
+   "frost_tmin_degc": 0.0,
+   "ice_tmax_degc": 0.0,
+   "summer_tmax_degc": 25.0,
+   "hot_tmax_degc": 30.0,
+   "tropical_tmin_degc": 20.0
   },
   "expected": {
    "tropical": [
@@ -1026,19 +1026,19 @@
    "locator": "p. 14, after the Słownik meteorologiczny (2003): a hot day („upalny”) has tmax > 30 °C"
   },
   "inputs": {
-   "tmax_c": [
+   "tmax_degc": [
     30.0,
     30.1
    ],
-   "tmin_c": [
+   "tmin_degc": [
     15.0,
     15.0
    ],
-   "frost_tmin_c": 0.0,
-   "ice_tmax_c": 0.0,
-   "summer_tmax_c": 25.0,
-   "hot_tmax_c": 30.0,
-   "tropical_tmin_c": 20.0
+   "frost_tmin_degc": 0.0,
+   "ice_tmax_degc": 0.0,
+   "summer_tmax_degc": 25.0,
+   "hot_tmax_degc": 30.0,
+   "tropical_tmin_degc": 20.0
   },
   "expected": {
    "hot": [
@@ -1060,21 +1060,21 @@
    "locator": "p. 14, after the Słownik meteorologiczny (2003): a freeze-thaw day („przymrozkowy”) has tmin < 0 °C and tmax > 0 °C"
   },
   "inputs": {
-   "tmax_c": [
+   "tmax_degc": [
     0.1,
     0.0,
     3.0
    ],
-   "tmin_c": [
+   "tmin_degc": [
     -0.1,
     -0.1,
     0.0
    ],
-   "frost_tmin_c": 0.0,
-   "ice_tmax_c": 0.0,
-   "summer_tmax_c": 25.0,
-   "hot_tmax_c": 30.0,
-   "tropical_tmin_c": 20.0
+   "frost_tmin_degc": 0.0,
+   "ice_tmax_degc": 0.0,
+   "summer_tmax_degc": 25.0,
+   "hot_tmax_degc": 30.0,
+   "tropical_tmin_degc": 20.0
   },
   "expected": {
    "freeze_thaw": [

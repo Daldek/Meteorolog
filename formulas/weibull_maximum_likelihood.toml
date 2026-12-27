@@ -25,10 +25,10 @@ conservation = []
 name = "speeds_in_another_unit"
 
 [properties.scalings.inputs]
-speeds_ms = 1.0
+speeds_m_per_s = 1.0
 
 [properties.scalings.outputs]
-scale_c_ms = 1.0
+scale_c_m_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every speed leaves each ratio to the largest exact, so k is the same and c doubles; a ratio below the smallest normal float takes two logarithms, each rounded"
@@ -63,7 +63,7 @@ locator = "section 4.1, eqs. (4) and (5): k from the likelihood equation, solved
 url = "https://doi.org/10.1016/S0167-6105(99)00122-1"
 
 [[variables]]
-name = "speeds_ms"
+name = "speeds_m_per_s"
 symbol = "v_i"
 unit = "m/s"
 kind = "real_array"
@@ -114,7 +114,7 @@ low = 0.0
 low_inclusive = false
 
 [[outputs]]
-name = "scale_c_ms"
+name = "scale_c_m_per_s"
 unit = "m/s"
 kind = "real"
 symbol = "c"

@@ -8,7 +8,7 @@ status = "referenced"
 equation = "k = P / (0.1 sum t): P the precipitation [mm] and sum t the sum of the daily mean temperatures [°C·d] of the same days"
 latex = "k = \\frac{P}{0.1\\,\\sum t}"
 validation = "none: an index of precipitation and temperature"
-conventions = ["computed as 10 P / sum t, the factor 1 / 0.1 exact", "the series function gives a month's sum and mean times its days (April to September, a mean above 0 °C) or the sums over the days of April to September above 10 °C (Miś 2026; Tier B hydrothermal_season)"]
+conventions = ["computed as 10 P / sum t, the factor 1 / 0.1 exact", "the series function gives a month's sum and mean times its days (April to September, a mean above 0 °C) or the sums over the days of April to September above 10 °C (Miś 2026; hydrothermal_season)"]
 assumptions = []
 notices = []
 reference_cases = ["tests/fixtures/formulas/meteo-indices-cases.json"]

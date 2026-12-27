@@ -49,15 +49,15 @@ class TestImgwNormals1991To2020:
     def test_temperature_normals(self):
         """TSR_AVE: the months and the year 9.0 °C, the mean of the months."""
         printed = [-1.5, -0.4, 3.2, 9.2, 14.3, 17.7, 19.7, 19.1, 14.0, 8.7, 3.8, -0.1]
-        period = temperature_means(DATES, tmean_c=TMEAN).period
-        normals = [month.normal_c for month in period.months]
+        period = temperature_means(DATES, tmean_degc=TMEAN).period
+        normals = [month.normal_degc for month in period.months]
         assert normals == pytest.approx(printed, abs=PRINTED)
-        assert period.normal_c == pytest.approx(9.0, abs=PRINTED)
+        assert period.normal_degc == pytest.approx(9.0, abs=PRINTED)
 
     def test_frost_days_and_dni_przymrozkowe(self):
         """TMIN_0 „Tmin < 0C” is FD, 97.9 days; PRZYMROZKI „Liczba dni przymrozkowych
         (TMAX>0 & TMIN<0)” the freeze-thaw days, 64.0 days (recount 64.03)."""
-        period = temperature_days(DATES, tmax_c=TMAX, tmin_c=TMIN).period
+        period = temperature_days(DATES, tmax_degc=TMAX, tmin_degc=TMIN).period
         assert period.frost_days == pytest.approx(97.9, abs=PRINTED)
         assert period.freeze_thaw_days == pytest.approx(64.0, abs=PRINTED)
 
@@ -82,7 +82,7 @@ class TestConventionsOnTheRecord:
     def test_the_hydrothermal_season_is_april_to_september(self):
         """Miś (2026), eq. 4: P and Σt of the days above 10 °C in IV-IX; the mean of
         1991-2020 by an independent recount is 1.154276982 (all-year days: 1.144)."""
-        result = hydrothermal_coefficient(DATES, precipitation_mm=P, tmean_c=TMEAN)
+        result = hydrothermal_coefficient(DATES, precipitation_mm=P, tmean_degc=TMEAN)
         assert result.period.n_years == 30
         assert result.period.mean_season_coefficient == pytest.approx(
             1.154276982001756, rel=1e-12

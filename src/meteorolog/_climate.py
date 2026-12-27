@@ -341,7 +341,7 @@ def check_daily(dates: NDArray[np.datetime64], *arrays: NDArray[np.float64]) -> 
         raise InvalidParameterError(
             "values and dates must be non-empty and of the same length"
         )
-    if dates.size > 1 and not bool(np.all(dates[1:] > dates[:-1])):
+    if np.isnat(dates).any() or not bool(np.all(dates[1:] > dates[:-1])):
         raise InvalidParameterError("dates must be strictly increasing")
 
 
@@ -1046,11 +1046,14 @@ class PrecipitationPeriods(NamedTuple):
         are the analysed years.
     period : ReferencePeriod
         The reference period.
+    record : PrecipitationRecord
+        The whole series, the years of neither period too.
     """
 
     data: DailyPrecipitation
     reference: DailyPrecipitation
     period: ReferencePeriod
+    record: PrecipitationRecord
 
     @property
     def reference_period_years(self) -> int:
@@ -1095,7 +1098,7 @@ def precipitation_periods(
         reference_last_year,
     )
     reference = data if period.is_period_of(data.grid) else record.on_grid(period.keep)
-    return PrecipitationPeriods(data, reference, period)
+    return PrecipitationPeriods(data, reference, period, record)
 
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
@@ -1211,7 +1214,7 @@ TIER_B: Final = (
         "rounded, sums equal in decimal are equal numbers (ties of the Mann-Kendall "
         "test, the first of equal windows); at most 5e-7 mm per sum",
         source=Source(
-            citation="Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a "
+            citation="Hydrolog (2026): meteorological statistics of a "
             "station, the group meteo",
             locator="the sums of daily precipitation",
             url="https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/"

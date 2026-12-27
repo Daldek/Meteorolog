@@ -149,8 +149,8 @@ GUIDE: Final = Guide(
                 ),
                 Step(
                     "the mean speed, its percentiles and the Weibull fit "
-                    "(`tables[].mean_ms`, `tables[].weibull`) with the mean power "
-                    "density (`tables[].power_density_wm2`).",
+                    "(`tables[].mean_m_per_s`, `tables[].weibull`) with the mean power "
+                    "density (`tables[].power_density_w_per_m2`).",
                     "wind speed",
                     {"input_file": _WIND},
                 ),

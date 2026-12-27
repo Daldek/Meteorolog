@@ -8,7 +8,7 @@ status = "referenced"
 equation = "R = the sum of P over the days with P > Pt (R95p for the 95th percentile of the wet days), D their number, PRCPTOT the sum of P over the days with P >= Pw; share = 100 R / PRCPTOT (ClimPACT's R95pTOT); Pt >= Pw"
 latex = "R = \\sum_{P_i > P_t} P_i,\\quad \\mathrm{PRCPTOT} = \\sum_{P_i \\ge P_w} P_i,\\quad s = \\frac{100\\,R}{\\mathrm{PRCPTOT}},\\quad P_t \\ge P_w"
 validation = "none: an index of the daily precipitation"
-conventions = ["a day counts above the threshold when P > Pt (strictly), a wet day when P >= Pw; a missing day (NaN) is left out", "R is R95p of ClimPACT and of the ETCCDI's list (a sum in mm), the share R95pTOT of ClimPACT (100 R / PRCPTOT); ECA&D's R95pTOT divides by the precipitation of every day", "the series function takes the days of a complete year, the threshold of wet_day_percentile, and rounds R and PRCPTOT to 1e-6 mm; a year without a wet day has no share"]
+conventions = ["a day counts above the threshold when P > Pt (strictly), a wet day when P >= Pw; a missing day (NaN) is left out", "R is R95p of ClimPACT and R95pTOT of the ETCCDI's list (a sum in mm), the share R95pTOT of ClimPACT (100 R / PRCPTOT); ECA&D's R95pTOT divides by the precipitation of every day", "the series function takes the days of a complete year, the threshold of wet_day_percentile, and rounds R and PRCPTOT to 1e-6 mm; a year without a wet day has no share"]
 assumptions = []
 notices = []
 reference_cases = ["tests/fixtures/formulas/meteo-indices-cases.json"]

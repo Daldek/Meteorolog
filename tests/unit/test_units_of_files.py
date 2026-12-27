@@ -117,6 +117,58 @@ def test_a_known_unit_in_parentheses_is_read_and_a_remark_is_not(tmp_path):
     assert _result("climate spells", path, precipitation_column="P (1 m)") == expected
 
 
+@pytest.mark.parametrize("unit", ["K", "k", "degF", "F"])
+def test_the_end_of_a_name_states_the_unit_of_a_temperature(tmp_path, unit):
+    to_other = (lambda t: t + 273.15) if unit in "Kk" else (lambda t: t * 1.8 + 32)
+    options = {f"{name.lower()}_column": f"{name}_{unit}" for name in TEMPERATURES}
+    path = _file(
+        tmp_path / "b.csv",
+        dict.fromkeys(TEMPERATURES, unit),
+        to_other,
+        "{name}_{unit}",
+    )
+    assert _result("climate temperature", path, index="days", **options) == _result(
+        "climate temperature", _file(tmp_path / "a.csv"), index="days"
+    )
+
+
+@pytest.mark.parametrize(
+    ("unit", "factor"), [("cm", 0.1), ("mm_per_d", 1.0), ("m", 1.0), ("mean", 1.0)]
+)
+def test_the_end_of_a_name_states_the_unit_of_a_precipitation(tmp_path, unit, factor):
+    path = _file(tmp_path / "b.csv", {"P": unit}, lambda p: p * factor, "{name}_{unit}")
+    found = _result("climate spells", path, precipitation_column=f"P_{unit}")
+    assert found == _result("climate spells", _file(tmp_path / "a.csv"))
+
+
+@pytest.mark.parametrize("name", ["P_mm_per_h", "P_m_per_s"])
+def test_a_rate_in_a_name_is_no_daily_sum(tmp_path, name):
+    path = _file(tmp_path / "a.csv", {"P": name[2:]}, header="{name}_{unit}")
+    with pytest.raises(InvalidParameterError) as caught:
+        _result("climate spells", path, precipitation_column=name)
+    assert caught.value.details["reason"] == "unit_mismatch"
+
+
+@pytest.mark.parametrize(
+    ("end", "factor"),
+    [("kmh", 3.6), ("km_per_h", 3.6), ("kn", 900 / 463), ("m_per_s", 1.0)],
+)
+def test_the_end_of_a_name_states_the_unit_of_a_wind(tmp_path, end, factor):
+    path = tmp_path / "w.csv"
+    rows = [f"2024-01-01T0{hour}:00Z,{speed}" for hour, speed in enumerate([3, 6, 9])]
+    path.write_text("\n".join([f"time,wind_speed_{end}", *rows]), encoding="utf-8")
+    found = _result("wind speed", path, speed_column=f"wind_speed_{end}")
+    assert found["tables"][0]["mean_m_per_s"] == pytest.approx(6 / factor)
+
+
+def test_miles_per_hour_in_a_name_are_refused(tmp_path):
+    path = tmp_path / "w.csv"
+    path.write_text("time,v_mph\n2024-01-01T00:00Z,3\n", encoding="utf-8")
+    with pytest.raises(InvalidParameterError) as caught:
+        _result("wind speed", path, speed_column="v_mph")
+    assert caught.value.details["reason"] == "unit_mismatch"
+
+
 @pytest.mark.parametrize(
     ("command", "options", "column", "unit"),
     [

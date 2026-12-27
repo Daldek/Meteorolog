@@ -41,9 +41,9 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "and the percentages of them are null",
         ("years", "required", "first_year", "last_year"),
         template_pl=(
-            "Normalna miesięczna z lat {first_year}–{last_year} wymaga wartości w "
+            "Norma miesięczna z lat {first_year}–{last_year} wymaga wartości w "
             "{required} z nich, a najuboższy miesiąc ma je w {years} (WMO-No. 1203, "
-            "4.4.2): ta normalna, złożone z niej normalne roczna, półroczne i pór roku "
+            "4.4.2): ta norma, złożone z niej normy roczna, półroczne i pór roku "
             "(4.3.3) oraz procenty od nich są puste (null)"
         ),
     ),

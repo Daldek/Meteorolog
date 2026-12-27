@@ -21,14 +21,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--input-file",
               "required": false,
               "type": "string"
@@ -41,14 +33,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -80,15 +64,6 @@
               "negative": null,
               "required": false,
               "type": "boolean"
-            },
-            {
-              "deprecated": true,
-              "name": "--tmean-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--tmean-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
             },
             {
               "name": "--tmean-column",
@@ -147,14 +122,6 @@
               "unit": "d"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--index",
               "required": false,
               "type": "string"
@@ -172,14 +139,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -211,22 +170,6 @@
               "required": false,
               "short": "-q",
               "type": "boolean"
-            },
-            {
-              "deprecated": true,
-              "name": "--reference-first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--reference-years",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--reference-last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--reference-years",
-              "required": false,
-              "type": "string"
             },
             {
               "name": "--reference-years",
@@ -296,14 +239,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--fresh-snow-cm",
               "required": false,
               "type": "string",
@@ -327,14 +262,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -402,14 +329,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--input-file",
               "required": false,
               "type": "string"
@@ -427,14 +346,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -524,14 +435,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--input-file",
               "required": false,
               "type": "string"
@@ -544,14 +447,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -577,22 +472,6 @@
               "required": false,
               "short": "-q",
               "type": "boolean"
-            },
-            {
-              "deprecated": true,
-              "name": "--reference-first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--reference-years",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--reference-last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--reference-years",
-              "required": false,
-              "type": "string"
             },
             {
               "name": "--reference-years",
@@ -656,33 +535,7 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--frost-tmin-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--frost-tmin-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
               "name": "--frost-tmin-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
-              "deprecated": true,
-              "name": "--growing-base-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--growing-base-degc",
               "required": false,
               "type": "string",
               "unit": "degC"
@@ -694,25 +547,7 @@
               "unit": "degC"
             },
             {
-              "deprecated": true,
-              "name": "--heating-base-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--heating-base-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
               "name": "--heating-base-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
-              "deprecated": true,
-              "name": "--heating-limit-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--heating-limit-degc",
               "required": false,
               "type": "string",
               "unit": "degC"
@@ -724,25 +559,7 @@
               "unit": "degC"
             },
             {
-              "deprecated": true,
-              "name": "--hot-tmax-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--hot-tmax-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
               "name": "--hot-tmax-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
-              "deprecated": true,
-              "name": "--ice-tmax-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--ice-tmax-degc",
               "required": false,
               "type": "string",
               "unit": "degC"
@@ -775,35 +592,11 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--quiet",
               "negative": null,
               "required": false,
               "short": "-q",
               "type": "boolean"
-            },
-            {
-              "deprecated": true,
-              "name": "--reference-first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--reference-years",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--reference-last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--reference-years",
-              "required": false,
-              "type": "string"
             },
             {
               "name": "--reference-years",
@@ -817,25 +610,7 @@
               "type": "boolean"
             },
             {
-              "deprecated": true,
-              "name": "--summer-tmax-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--summer-tmax-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
               "name": "--summer-tmax-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
-              "deprecated": true,
-              "name": "--tmax-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--tmax-degc",
               "required": false,
               "type": "string",
               "unit": "degC"
@@ -852,15 +627,6 @@
               "unit": "degC"
             },
             {
-              "deprecated": true,
-              "name": "--tmean-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--tmean-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
               "name": "--tmean-column",
               "required": false,
               "type": "string"
@@ -872,30 +638,12 @@
               "unit": "degC"
             },
             {
-              "deprecated": true,
-              "name": "--tmin-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--tmin-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
               "name": "--tmin-column",
               "required": false,
               "type": "string"
             },
             {
               "name": "--tmin-degc",
-              "required": false,
-              "type": "string",
-              "unit": "degC"
-            },
-            {
-              "deprecated": true,
-              "name": "--tropical-tmin-c",
-              "removed_in": "0.5.0",
-              "replaced_by": "--tropical-tmin-degc",
               "required": false,
               "type": "string",
               "unit": "degC"
@@ -1403,15 +1151,6 @@
               "unit": "m/s"
             },
             {
-              "deprecated": true,
-              "name": "--calm-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--calm-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
               "name": "--direction-column",
               "required": false,
               "type": "string"
@@ -1423,10 +1162,12 @@
               "unit": "deg"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
+              "name": "--direction-variable",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-variable-column",
               "required": false,
               "type": "string"
             },
@@ -1443,14 +1184,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -1479,15 +1212,6 @@
             },
             {
               "name": "--speed-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
-              "deprecated": true,
-              "name": "--speed-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--speed-m-per-s",
               "required": false,
               "type": "string",
               "unit": "m/s"
@@ -1543,15 +1267,6 @@
               "unit": "m/s"
             },
             {
-              "deprecated": true,
-              "name": "--calm-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--calm-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
               "name": "--check",
               "negative": "--no-check",
               "required": false,
@@ -1559,15 +1274,6 @@
             },
             {
               "name": "--class-bounds-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
-              "deprecated": true,
-              "name": "--class-bounds-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--class-bounds-m-per-s",
               "required": false,
               "type": "string",
               "unit": "m/s"
@@ -1584,10 +1290,12 @@
               "unit": "deg"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
+              "name": "--direction-variable",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-variable-column",
               "required": false,
               "type": "string"
             },
@@ -1610,14 +1318,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -1651,15 +1351,6 @@
             },
             {
               "name": "--speed-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
-              "deprecated": true,
-              "name": "--speed-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--speed-m-per-s",
               "required": false,
               "type": "string",
               "unit": "m/s"
@@ -1705,29 +1396,12 @@
               "unit": "kg/m3"
             },
             {
-              "deprecated": true,
-              "name": "--air-density-kgm3",
-              "removed_in": "0.5.0",
-              "replaced_by": "--air-density-kg-per-m3",
-              "required": false,
-              "type": "string",
-              "unit": "kg/m3"
-            },
-            {
               "name": "--attribution",
               "required": false,
               "type": "string"
             },
             {
               "name": "--by",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--first-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -1743,25 +1417,7 @@
               "unit": "m/s"
             },
             {
-              "deprecated": true,
-              "name": "--gust-factor-min-speed-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--gust-factor-min-speed-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
               "name": "--gust-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
-              "deprecated": true,
-              "name": "--gust-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--gust-m-per-s",
               "required": false,
               "type": "string",
               "unit": "m/s"
@@ -1779,14 +1435,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "removed_in": "0.5.0",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -1821,25 +1469,7 @@
               "unit": "m/s"
             },
             {
-              "deprecated": true,
-              "name": "--speed-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--speed-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
               "name": "--thresholds-m-per-s",
-              "required": false,
-              "type": "string",
-              "unit": "m/s"
-            },
-            {
-              "deprecated": true,
-              "name": "--thresholds-ms",
-              "removed_in": "0.5.0",
-              "replaced_by": "--thresholds-m-per-s",
               "required": false,
               "type": "string",
               "unit": "m/s"
