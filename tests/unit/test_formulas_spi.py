@@ -209,3 +209,32 @@ def test_the_formulas_record_their_versions():
         spec.name: spec.formula_version
         for spec in sorted(FAMILY_SPECS, key=lambda spec: spec.name)
     }
+
+
+def test_the_sums_of_the_analysed_years_reach_into_the_record_before_them():
+    """The SPI of 2020 alone is that of 2020 in the whole record of one reference."""
+    options = {
+        "scales_months": (1, 12, 24),
+        "reference_first_year": 1991,
+        "reference_last_year": 2019,
+    }
+    whole = standardized_precipitation_index(P, DATES, **options)
+    alone = standardized_precipitation_index(
+        P, DATES, first_year=2020, last_year=2020, **options
+    )
+    assert alone.period == whole.period
+    assert [month.month for month in alone.months] == list(range(1, 13))
+    of_2020 = [month.spi for month in whole.months[-12:]]
+    assert [month.spi for month in alone.months] == of_2020
+    assert all(None not in month.spi for month in alone.months)
+
+
+def test_the_sums_of_the_reference_period_stay_within_it():
+    """Analysed and reference years alike: 29 fits of January to November at a scale of
+    12, where January 1992 has its SPI from the months of 1991."""
+    found = standardized_precipitation_index(
+        P, DATES, scales_months=(12,), first_year=1992, last_year=2020
+    )
+    fits = found.period.scales[0].fits
+    assert [fit.n_values for fit in fits] == [28] * 11 + [29]
+    assert found.months[0].spi[0] is not None

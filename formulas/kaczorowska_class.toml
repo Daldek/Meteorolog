@@ -144,7 +144,7 @@ unit = "%"
 symbol = "1/2"
 
 [constants.source]
-citation = "Hydrolog ADR-0059 (2026-11-19): the meteorological indices declared by specs"
+citation = "Hydrolog (2026): the meteorological indices declared by specs"
 access = "open"
 locator = "the classes are ranges of whole percents: a percentage counts in the class of its rounding, a half up"
 url = "https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0059-the-meteorological-indices-by-specs.md"

@@ -14,7 +14,10 @@ dropped too. Hydrolog converts the unit of a header or refuses it.
 
 1. **A declared unit is heeded.** It is the text in square brackets at the end of the
    column's name, the `unit` of a `hydrolog-series/1`, or a known unit in parentheses
-   (`P (cm)`; `wind (10 m)` declares nothing).
+   (`P (cm)`; `wind (10 m)` declares nothing). The end of a name declares one too, as
+   Nogat's names do (DEV-8.2): `wind_speed_kmh`, `Tmean_K`, `P_cm`. It counts when it is a
+   unit of the command's quantity, or a rate (`P_mm_per_h`, refused); `_m` and `_in` do
+   not, since `P_m` may be a mean.
 2. **Another unit of the same quantity is converted** by Nogat's units table: mm, cm, m,
    in; degC, K, degF; m/s, km/h, knots (the last two since the table has them). The result is rounded to 1e-9, so that 273.15 K is 0 °C and no
    frost.

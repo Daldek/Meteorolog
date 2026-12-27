@@ -102,7 +102,7 @@ Obserwator's daily climate CSV (`date`, `P [mm]`, `P_flag`, `Tmax`, `Tmin`, `Tme
 Obserwator's hourly meteorological CSV (`time` in UTC, `wind_speed [m/s]`, `wind_direction [deg]`) loads as it is; a 10-minute series works the same.
 1. `obserwator series export --dataset pl.gdanskiewody.meteo_hourly --station CODE --variables wind_speed,wind_direction --format csv --output /data/meteorolog/wind_hourly.csv` - Obserwator: export the wind of one station.
 2. `meteorolog wind rose --input-file /data/meteorolog/wind_hourly.csv --output /data/meteorolog/wind_rose.svg` - the shares of the observations by 16 sectors and Beaufort classes, calms below 0.5 m/s apart (`tables[].shares`, `tables[].calm_share`, `tables[].prevailing_sector`), and the rose drawn as SVG.
-3. `meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv` - the mean speed, its percentiles and the Weibull fit (`tables[].mean_ms`, `tables[].weibull`) with the mean power density (`tables[].power_density_wm2`).
+3. `meteorolog wind speed --input-file /data/meteorolog/wind_hourly.csv` - the mean speed, its percentiles and the Weibull fit (`tables[].mean_m_per_s`, `tables[].weibull`) with the mean power density (`tables[].power_density_w_per_m2`).
 
 ## Things not to do
 

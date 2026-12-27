@@ -7,7 +7,7 @@ formula_version = 1
 status = "referenced"
 equation = "A = ln(mean x) - mean(ln x) over the positive sums x; alpha = (1 + sqrt(1 + 4A/3)) / (4A); beta = mean x / alpha; q = m / n, m sums of zero among n"
 latex = "A = \\ln\\bar{x} - \\overline{\\ln x},\\quad \\hat{\\alpha} = \\frac{1 + \\sqrt{1 + 4A/3}}{4A},\\quad \\hat{\\beta} = \\frac{\\bar{x}}{\\hat{\\alpha}},\\quad q = \\frac{m}{n}"
-validation = "Thom's estimate approximates the maximum likelihood shape: its relative error is 1e-4 at A = 0.1 (alpha near 5), 2e-3 at A = 0.3 and 2.7 % at A = 1 (alpha 0.62), against ln(alpha) - digamma(alpha) = A solved exactly (the audit of 2026-11-18); the sources give no test of the fit against observations"
+validation = "Thom's estimate approximates the maximum likelihood shape: its relative error is 1e-4 at A = 0.1 (alpha near 5), 2e-3 at A = 0.3 and 2.7 % at A = 1 (alpha 0.62), against ln(alpha) - digamma(alpha) = A solved exactly; the sources give no test of the fit against observations"
 conventions = ["the sums of one calendar month and scale over the years of the reference period; the caller leaves out the years without a sum", "q = m / n, the zero sums among all n sums (Edwards and McKee 1997, as Naresh Kumar et al. 2009 eq. A9 restate it); the shape and scale from the positive sums only", "Thom's approximation, not the exact maximum likelihood estimate, as climate_indices 3.2.0 and xclim 1.0.0 (method APP)", "A computed as the mean of d - ln(1 + d), d = x / mean x - 1, which equals ln(mean x) - mean(ln x) without its cancellation (ln x - ln(mean x) for a sum below half the mean)"]
 assumptions = []
 notices = []
@@ -104,7 +104,7 @@ class = "precondition"
 text = "at least three of the sums are positive"
 
 [constraints.source]
-citation = "Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a station, the group meteo"
+citation = "Hydrolog (2026): meteorological statistics of a station, the group meteo"
 access = "open"
 locator = "point 5: a calendar month is fitted when 3 of its sums are positive"
 url = "https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md"

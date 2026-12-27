@@ -58,8 +58,8 @@ finds ``Q [m3/s]``). A column of a file that has decimal points and a cell such 
 so is one with decimal commas and ``1.234``. Dates are ISO ``YYYY-MM-DD`` (a midnight
 time part is ignored).
 Instants are ISO 8601 ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z``, an offset (``+01:00``) or
-no zone, which is read as UTC with the notice ``assumed_utc`` (Obserwator writes
-``Z``); they are kept as UTC to the second.
+no zone, which is read as UTC with the notice ``assumed_utc`` in a file and refused in
+an option (``time_without_zone``, Nogat DAT-3.2); they are kept as UTC to the second.
 
 Units
 -----
@@ -110,7 +110,9 @@ from szkarpawa import (
     NotFoundError,
     UnknownField,
     cite,
+    describe_input,
     notify,
+    read_field,
     unknown_fields,
 )
 from szkarpawa.nogat_formulas import UNITS, Unit, convert
@@ -142,7 +144,7 @@ _TIME = re.compile(
     r"(?:Z|[+-]\d{2}:?\d{2})?",
     re.IGNORECASE,
 )
-_UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
+_UNIT_SUFFIX = re.compile(r"\s*\[([^\]]*)\]\s*$")
 _DECLARED_UNIT = re.compile(r"\[([^\]]*)\]\s*$")
 _IN_PARENTHESES = re.compile(r"\(([^()]*)\)\s*$")
 _THOUSANDS: Final = tuple(
@@ -221,6 +223,41 @@ _NOT_CONVERTED: Final = frozenset(
 _NOISE_DECIMALS: Final = 9
 """Converted values are rounded to them: 273.15 K, stored as 273.149999..., is 0 degC,
 no frost."""
+
+
+_NAME_ENDS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
+    {
+        **{
+            unit.suffix: (unit.text, unit.quantity)
+            for unit in UNITS.values()
+            if unit.suffix is not None and len(unit.suffix) > 1
+        },
+        "k": ("K", "temperature"),
+        "f": ("degF", "temperature"),
+        "kmh": ("km/h", "velocity"),
+        "kph": ("km/h", "velocity"),
+        "kt": ("kn", "velocity"),
+        "kts": ("kn", "velocity"),
+        "knots": ("kn", "velocity"),
+        "mph": ("mph", "velocity"),
+    }
+)
+"""The ends of a column's name that state a unit, with its quantity (Nogat DEV-8.2)."""
+
+
+def _unit_of_name(column: str, quantity: str) -> str | None:
+    """Return the unit that the end of a column's name states: ``wind_speed_kmh``.
+
+    It counts when it is a unit of ``quantity``, or a rate (``P_mm_per_h``), which no
+    name has by chance. ``_m`` and ``_in`` never do: ``P_m`` may be a mean.
+    """
+    name = column.strip().lower()
+    ends = [end for end in _NAME_ENDS if name.endswith(f"_{end}")]
+    if not ends:
+        return None
+    longest = max(ends, key=len)
+    text, measured = _NAME_ENDS[longest]
+    return text if measured == quantity or "_per_" in longest else None
 
 
 def _plain(unit: str) -> str:
@@ -348,6 +385,21 @@ class Table:
     def n_rows(self) -> int:
         """int: number of data rows."""
         return len(next(iter(self.data.values()), []))
+
+    def describe(self, column: str) -> None:
+        """Say that the running command computes from one variable (DAT-4.2, DAT-7.1).
+
+        Parameters
+        ----------
+        column : str
+            The name of its column in the file, ``P`` or ``P [mm]``.
+        """
+        unit = _UNIT_SUFFIX.search(column)
+        describe_input(
+            self.source,
+            variable=_UNIT_SUFFIX.sub("", column),
+            unit=None if unit is None else unit.group(1),
+        )
 
     def resolve_column(self, name: str, *, option: str | None = None) -> str:
         """Find a column by name.
@@ -560,7 +612,7 @@ class Table:
         self, column: str, target: Unit, also: Sequence[str], option: str
     ) -> Unit:
         """Return the unit of a column: ``target`` when it declares none."""
-        declared = self.unit_of(column)
+        declared = self.unit_of(column) or _unit_of_name(column, target.quantity)
         if declared is None or _plain(declared) in also:
             return target
         source = _UNITS_BY_TEXT.get(_plain(declared))
@@ -781,6 +833,27 @@ def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
     return payload
 
 
+def _origin(document: Mapping[str, Any], payload: object) -> dict[str, str]:
+    """Return what a series and its hand-off say of its origin (DAT-7.1).
+
+    The series itself comes first, then the hand-off's ``provenance``.
+    """
+    provenance = document.get("provenance")
+    said = provenance.get("series") if isinstance(provenance, Mapping) else None
+    known: dict[str, str] = {}
+    for source in (payload, said):
+        if not isinstance(source, Mapping):
+            continue
+        for name in ("provider", "station_code", "dataset", "variable", "unit"):
+            value = read_field(source, name)
+            if isinstance(value, str):
+                known.setdefault(name, value)
+        version = source.get("series_version")
+        if isinstance(version, str):
+            known.setdefault("version", version)
+    return known
+
+
 def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str:
     """Return a text field of a series document, refusing anything else."""
     value = payload[name]
@@ -944,6 +1017,7 @@ def _table_from_json(path: Path, document: Any) -> Table:
         attribution = lines_of_document(document)
         payload = _series_payload(document, source)
         if payload is not None:
+            describe_input(path, **_origin(document, payload))
             return _table_from_series(
                 path, payload, attribution, handed_off=payload is not document
             )
@@ -1203,8 +1277,8 @@ def _to_times(
 ) -> NDArray[np.datetime64]:
     """``datetime64[s]`` UTC instants of ISO 8601 cells (or ``datetime`` objects).
 
-    A text without a zone is read as UTC, with the notice ``assumed_utc`` (DAT-3.2);
-    fractions of a second are dropped.
+    A text without a zone is read as UTC, with the notice ``assumed_utc``; in an option
+    it is refused (DAT-3.2). Fractions of a second are dropped.
     """
     seconds: list[int] = []
     assumed = 0
@@ -1236,11 +1310,19 @@ def _to_times(
                 value=_shown(cell),
                 **({"column": column} if column else {}),
             )
+        if source.path is None and isinstance(cell, str) and instant.tzinfo is None:
+            source.fail(
+                f"row {row + 1}: the instant {_shown(cell)!r} has no zone",
+                reason="time_without_zone",
+                hint="Write UTC with Z, such as 2026-01-31T13:00:00Z, or an offset.",
+                row=row + 1,
+                value=_shown(cell),
+            )
         if instant.tzinfo is not None:
             instant = instant.astimezone(dt.UTC).replace(tzinfo=None)
         seconds.append(int((instant.replace(microsecond=0) - _EPOCH).total_seconds()))
     if assumed:
-        notify(AssumedUtc(column=column or source.option, count=assumed))
+        notify(AssumedUtc(column=column or "time", count=assumed))
     return np.array(seconds, dtype="datetime64[s]")
 
 
@@ -1285,8 +1367,9 @@ def parse_times(
     Parameters
     ----------
     times : sequence of str
-        Instants ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z``, an offset or no zone (UTC);
-        ``datetime.datetime`` objects and ``datetime64`` arrays are accepted too.
+        Instants ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z`` or an offset;
+        ``datetime.datetime`` objects (a naive one is UTC) and ``datetime64`` arrays are
+        accepted too.
     option : str, optional
         The option that gave them, for ``details.option``.
 
@@ -1298,7 +1381,8 @@ def parse_times(
     Raises
     ------
     InvalidParameterError
-        If ``times`` is not a list or an item is not an ISO 8601 instant.
+        If ``times`` is not a list, or an item is not an ISO 8601 instant or has no
+        zone (``time_without_zone``).
     """
     source = _Source(option=option)
     if isinstance(times, str) or not isinstance(times, Sequence | np.ndarray):

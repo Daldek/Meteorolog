@@ -49,7 +49,7 @@ FAMILY: tuple[tuple[FormulaSpec, object], ...] = (
 )
 NAMES = [spec.name for spec, _ in FAMILY]
 SEGURO_LAMBERT = load_cases(CASES, WEIBULL_MAXIMUM_LIKELIHOOD.name)[0].inputs[
-    "speeds_ms"
+    "speeds_m_per_s"
 ]
 
 
@@ -94,8 +94,8 @@ def test_fit_properties(inputs):
 @example(  # the power function rounds c^3 and (2c)^3 apart: E differs by an ulp
     inputs={
         "shape_k": 3.0,
-        "scale_c_ms": 44.868318397676134,
-        "air_density_kgm3": 1.225,
+        "scale_c_m_per_s": 44.868318397676134,
+        "air_density_kg_per_m3": 1.225,
     }
 )
 @given(inputs=strategies(WEIBULL_MOMENTS))
@@ -124,11 +124,11 @@ def test_scipy_finds_the_same_maximum(speeds):
     shape, location, scale = weibull_min.fit(np.asarray(speeds), floc=0.0)
     found = weibull_maximum_likelihood(speeds)
 
-    ours = weibull_min.logpdf(speeds, found.shape_k, scale=found.scale_c_ms).sum()
+    ours = weibull_min.logpdf(speeds, found.shape_k, scale=found.scale_c_m_per_s).sum()
     theirs = weibull_min.logpdf(speeds, shape, scale=scale).sum()
     assert location == 0.0
     assert found.shape_k == pytest.approx(shape, rel=1e-4)
-    assert found.scale_c_ms == pytest.approx(scale, rel=1e-4)
+    assert found.scale_c_m_per_s == pytest.approx(scale, rel=1e-4)
     assert ours >= theirs - 1e-9 * abs(theirs)
 
 
@@ -145,7 +145,7 @@ def test_a_known_weibull_sample_gives_its_parameters_back():
 
     assert found.count == 20_000
     assert found.shape_k == pytest.approx(2.0, rel=0.02)
-    assert found.scale_c_ms == pytest.approx(7.0, rel=0.02)
+    assert found.scale_c_m_per_s == pytest.approx(7.0, rel=0.02)
 
 
 def test_the_delegated_root_finder_finds_a_known_root():

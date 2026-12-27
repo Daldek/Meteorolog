@@ -15,6 +15,8 @@
     "sector_width_deg",
     "sector_centres_deg",
     "sector_edges_deg",
+    "calm_m_per_s",
+    "class_bounds_m_per_s",
     "tables",
     "tables_left_out"
   ],
@@ -52,18 +54,8 @@
     "calm_m_per_s": {
       "type": "number"
     },
-    "calm_ms": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `calm_m_per_s`"
-    },
     "class_bounds_m_per_s": {
       "type": "array"
-    },
-    "class_bounds_ms": {
-      "type": "array",
-      "deprecated": true,
-      "description": "The old name of `class_bounds_m_per_s`"
     },
     "tables": {
       "type": "array"
@@ -71,35 +63,5 @@
     "tables_left_out": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "calm_m_per_s"
-          ]
-        },
-        {
-          "required": [
-            "calm_ms"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "class_bounds_m_per_s"
-          ]
-        },
-        {
-          "required": [
-            "class_bounds_ms"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }
