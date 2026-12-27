@@ -864,11 +864,11 @@ dev = [
 requires-dist = [
     { name = "numpy", specifier = ">=1.24" },
     { name = "scipy", specifier = ">=1.10" },
-    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=7620d189d710dcd753f64276c7d59441485a8390" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2" },
-    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2" },
-    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2" },
-    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2" },
+    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=v0.6.0" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=v0.9.0" },
+    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.9.0" },
+    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.9.0" },
+    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.9.0" },
 ]
 provides-extras = ["mcp", "server", "all"]
 
@@ -1700,8 +1700,8 @@ wheels = [
 
 [[package]]
 name = "statystyk"
-version = "0.6.0.dev0"
-source = { git = "https://github.com/Daldek/Statystyk?rev=7620d189d710dcd753f64276c7d59441485a8390#7620d189d710dcd753f64276c7d59441485a8390" }
+version = "0.6.0"
+source = { git = "https://github.com/Daldek/Statystyk?rev=v0.6.0#3b4f5b220fe7feee4fd8da0c44d7e4dcf844051f" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
@@ -1710,8 +1710,8 @@ dependencies = [
 
 [[package]]
 name = "szkarpawa"
-version = "0.9.0.dev0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=5e2164657c1ac20a89b63f6492fb549c8d39eee2#5e2164657c1ac20a89b63f6492fb549c8d39eee2" }
+version = "0.9.0"
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=v0.9.0#4e5a1aefe572145afd8430852faceef558b0201f" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
@@ -1739,7 +1739,7 @@ wheels = [
 [[package]]
 name = "tuga"
 version = "0.1.1"
-source = { git = "https://github.com/Daldek/Tuga.git?rev=4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35#4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35" }
+source = { git = "https://github.com/Daldek/Tuga.git?rev=v0.1.1#4d2c2495a1162ca9a6f872e3e32ad033b0ac9b35" }
 
 [[package]]
 name = "typing-extensions"
