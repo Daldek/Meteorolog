@@ -4,6 +4,29 @@ All notable changes to Meteorolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.5.1] - 2026-12-29
+
+Update public servers to this release.
+
+### Fixed
+
+- The REST server bounds the work of a call. A client that asks for far more than any
+  use of a command gets a `validation_error`, `too_much_work`, with the `count` and the
+  `maximum`:
+
+  | Command | Limit on the server |
+  |---|---|
+  | every `climate` command | 500,000 days from the first date to the last |
+  | `climate precipitation` | 366 values each of `durations_days`, `thresholds_mm` and `percentiles` |
+
+  The command line, Python and MCP over stdio have no such limit, and no result changes.
+- Szkarpawa `v0.9.0` → `v0.9.1`, Statystyk `v0.6.0` → `v0.6.1`: an unexpected failure of
+  the REST server answers one fixed sentence with an `error_id`, no longer the
+  exception's text, in which a path of the server could stand; the server's log has the
+  cause under that id. The memory of the server is bounded: of request bodies, of
+  answers and of the results of ended jobs ([Szkarpawa's
+  changelog](https://github.com/Daldek/Szkarpawa/blob/v0.9.1/CHANGELOG.md)).
+
 ## [0.5.0] - 2026-12-27
 
 ### Fixed
