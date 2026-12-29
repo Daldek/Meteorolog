@@ -51,6 +51,7 @@ from szkarpawa import (
     InvalidParameterError,
     Notice,
     OperationOutput,
+    check_work,
     cite,
     year_bounds,
 )
@@ -111,6 +112,9 @@ __all__ = [
 
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
 _ACCUMULATED = "accumulated"
+# What a client of a server may ask for (szkarpawa.check_work)
+_MAX_DAYS = 500_000  # the longest daily series, since 1775, has 92,000
+_MAX_LISTED = 366  # each duration, threshold or percentile is a pass over the series
 
 
 class _Variable(NamedTuple):
@@ -250,6 +254,7 @@ def _load(
     if input_file is not None:
         table = read_table(input_file)
         days = _file_dates(table, date_column)
+        _check_span(days, "input_file")
         accumulated: NDArray[np.bool_] | None = None
         used_flags: str | None = None
         read: dict[str, str] = {}
@@ -306,6 +311,7 @@ def _load(
             },
             hint="Dates of a series must be strictly increasing (sorted, unique).",
         )
+    _check_span(days, "dates")
     for item in wanted:
         if item.values is None:
             if item.required:
@@ -338,6 +344,13 @@ def _load(
         )
         values[item.variable.inline] = array
     return _Station(days, values, None, None, {})
+
+
+def _check_span(days: NDArray[np.datetime64], option: str) -> None:
+    """Refuse a series whose calendar, which it is laid on, is too long to hold."""
+    if days.size:
+        count = int((days[-1] - days[0]) // np.timedelta64(1, "D")) + 1
+        check_work(option, count, _MAX_DAYS, "days from the first to the last")
 
 
 def _check_not_negative(
@@ -657,6 +670,12 @@ def climate_precipitation(
         },
         _PRECIPITATION_VARIANTS,
     )
+    for option, listed in (
+        ("durations_days", durations_days),
+        ("thresholds_mm", thresholds_mm),
+        ("percentiles", percentiles),
+    ):
+        check_work(option, len(listed or ()), _MAX_LISTED, "values")
     station = _load(
         dates=dates,
         input_file=input_file,
